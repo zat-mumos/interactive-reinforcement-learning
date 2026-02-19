@@ -125,7 +125,7 @@ class PPOAgent:
             mini_batch_size = len(indices) // self.num_mini_batch
 
             for start in range(0, len(indices), mini_batch_size):
-                end = start + self.num_mini_batch
+                end = start + mini_batch_size
                 idx = indices[start:end]
 
                 # Get batch
