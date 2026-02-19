@@ -29,11 +29,16 @@ namespace Managers
         [Header("AI / ML-Agents")] [SerializeField]
         private PepperAgent pepperAgent;
 
-        [Header("Debug")] [SerializeField] private bool logInteractions = false;
+        [Header("Debug")] [SerializeField] private bool logInteractions = true;
 
         private bool isHandshakeInProgress = false;
         private bool canHandshake = true;
         private Coroutine currentHandshakeCoroutine;
+
+        // Reward gating: only reward once per unique task event
+        private int lastRewardedTaskId = -1;
+        private NPCController.NPCState lastRewardedNPCState = NPCController.NPCState.Idle;
+        private bool taskRewardedThisEvent = false;
 
         public PepperController.PepperState CurrentPepperState =>
             pepperController != null ? pepperController.CurrentState : PepperController.PepperState.Idle;
@@ -59,7 +64,7 @@ namespace Managers
             get
             {
                 if (npcController == null || npcController.CurrentTask == null)
-                    return 0; // no task = 0
+                    return 0;
                 return npcController.CurrentTask.id;
             }
         }
@@ -100,18 +105,12 @@ namespace Managers
         private void Update()
         {
             HandleKeyboardInput();
-
-            if (logInteractions)
-            {
-                // Debug.Log($"[Comm Status] Pepper: {CurrentPepperState,-12} | NPC: {CurrentNPCState,-12} | Dist: {CurrentDistance:F1}m | HS: {(isHandshakeInProgress ? "active" : "ready")}");
-            }
         }
 
         private void ValidateReferences()
         {
             if (pepperController == null)
                 pepperController = FindFirstObjectByType<PepperController>();
-
             if (npcController == null)
                 npcController = FindFirstObjectByType<NPCController>();
         }
@@ -168,8 +167,7 @@ namespace Managers
 
         public void ExecutePepperAction(PepperController.AgentAction action)
         {
-            if (pepperController == null)
-                return;
+            if (pepperController == null) return;
 
             if (action == PepperController.AgentAction.HandShake && !canHandshake)
             {
@@ -178,8 +176,6 @@ namespace Managers
             }
 
             pepperController.ExecuteAction(action);
-
-            // TASK-BASED RL REWARD
             EvaluatePepperActionReward(action);
         }
 
@@ -189,58 +185,72 @@ namespace Managers
 
         private void EvaluatePepperActionReward(PepperController.AgentAction action)
         {
-            if (pepperAgent == null)
-                return;
+            if (pepperAgent == null) return;
 
             int taskId = CurrentNPCTaskId;
             float distance = CurrentDistance;
+            var npcState = npcController.CurrentState;
 
-            bool correct = false;
-            float rewardValue = 0f;
-
-            if (npcController.CurrentState != NPCController.NPCState.PerformingTask)
+            // Detect new task event (task id or NPC state changed)
+            bool isNewEvent = (taskId != lastRewardedTaskId) || (npcState != lastRewardedNPCState);
+            if (isNewEvent)
             {
-                correct = action == PepperController.AgentAction.DoNothing;
-                rewardValue = correct ? 0.5f : -0.1f;
-                pepperAgent.AddReward(rewardValue);
+                taskRewardedThisEvent = false;
+                lastRewardedTaskId = taskId;
+                lastRewardedNPCState = npcState;
+            }
+
+            // NPC not performing a task: penalise non-idle actions
+            if (npcState != NPCController.NPCState.PerformingTask)
+            {
+                if (action != PepperController.AgentAction.DoNothing)
+                    pepperAgent.AddReward(-0.1f);
                 return;
             }
+
+            // Gate: only reward the FIRST action per task event
+            if (taskRewardedThisEvent) return;
+
+            bool taskCorrect = false;
+            float taskReward = 0f;
 
             switch (taskId)
             {
                 case 2: // Handshake
-                    correct = action == PepperController.AgentAction.HandShake;
-                    rewardValue = correct ? 1.0f : -0.5f;
+                    taskCorrect = action == PepperController.AgentAction.HandShake;
+                    taskReward = taskCorrect ? 1.0f : -0.2f;
                     break;
 
                 case 7: // WaveFromDistance
-                    correct = action == PepperController.AgentAction.Wave;
-                    rewardValue = correct ? 1.0f : -0.5f;
+                    taskCorrect = action == PepperController.AgentAction.Wave;
+                    taskReward = taskCorrect ? 1.0f : -0.2f;
                     break;
 
                 case 6: // TalkInMiddle
-                    correct = action == PepperController.AgentAction.Talk;
-                    rewardValue = correct ? 1.0f : -0.5f;
+                    taskCorrect = action == PepperController.AgentAction.Talk;
+                    taskReward = taskCorrect ? 1.0f : -0.2f;
                     break;
 
                 default:
-                    if (distance <= 4.0f)
+                    if (distance <= 5.0f)
                     {
-                        correct = action == PepperController.AgentAction.Look;
-                        rewardValue = correct ? 1.0f : -0.1f;
+                        taskCorrect = action == PepperController.AgentAction.Look;
+                        taskReward = taskCorrect ? 1.0f : -0.05f;
                     }
                     else
                     {
-                        correct = action == PepperController.AgentAction.DoNothing;
-                        rewardValue = correct ? 0.0f : -0.1f;
+                        taskCorrect = action == PepperController.AgentAction.DoNothing;
+                        taskReward = taskCorrect ? 0.0f : -0.1f;
                     }
 
                     break;
             }
 
-            pepperAgent.AddReward(rewardValue);
+            pepperAgent.AddReward(taskReward);
+            taskRewardedThisEvent = true;
+
             if (logInteractions)
-                Debug.Log($"[Reward {rewardValue}] Task {taskId} | Action {action}");
+                Debug.Log($"[Reward {taskReward:F2}] Task {taskId} | Action {action} | Correct: {taskCorrect}");
         }
 
         #endregion
@@ -249,13 +259,9 @@ namespace Managers
 
         private void HandlePepperAction(PepperController.AgentAction action)
         {
-            float distance = CurrentDistance;
-
             if (action == PepperController.AgentAction.HandShake &&
-                canHandshake && distance <= interactionDistanceThreshold)
-            {
+                canHandshake && CurrentDistance <= interactionDistanceThreshold)
                 StartHandshakeInteraction();
-            }
         }
 
         private void HandlePepperStateChange(PepperController.PepperState state)
@@ -272,7 +278,16 @@ namespace Managers
 
         private void HandleNPCTaskChange(NPCTask task)
         {
-            // Task changes are handled implicitly by reward logic
+            // Fired from NPCController.UpdatePerformingState() — NPC state is
+            // guaranteed PerformingTask here. Reset the gate for the new task.
+            taskRewardedThisEvent = false;
+            lastRewardedTaskId = task != null ? task.id : -1;
+            lastRewardedNPCState = npcController != null
+                ? npcController.CurrentState
+                : NPCController.NPCState.Idle;
+
+            if (logInteractions)
+                Debug.Log($"[NPC Task] Started: {(task != null ? task.taskName : "none")} (id={lastRewardedTaskId})");
         }
 
         #endregion
@@ -286,15 +301,12 @@ namespace Managers
 
             if (currentHandshakeCoroutine != null)
                 StopCoroutine(currentHandshakeCoroutine);
-
             currentHandshakeCoroutine = StartCoroutine(HandshakeCooldown());
         }
 
         private void CompleteHandshake()
         {
-            if (!pepperAgent)
-                return;
-
+            if (!pepperAgent) return;
             ResetHandshake();
             pepperAgent.EndEpisodeWithReason("Handshake success");
         }
@@ -308,37 +320,39 @@ namespace Managers
 
         public void ResetSimulation()
         {
-            // 1. Reset handshake / interaction state
+            // 1. Handshake state
             ResetHandshake();
 
-            // 2. Reset Pepper look-at / animation state
+            // 2. Reward gate
+            ResetRewardGate();
+
+            // 3. Pepper: reset position and animation state
             if (pepperController != null)
             {
-                pepperController.CurrentState = PepperController.PepperState.Idle; // force idle
-
+                pepperController.CurrentState = PepperController.PepperState.Idle;
                 pepperController.StopLooking();
-
-                // teleport back to start position (prevents getting stuck far away)
                 pepperController.transform.SetPositionAndRotation(
-                    initialPepperPosition,
-                    initialPepperRotation
-                );
+                    initialPepperPosition, initialPepperRotation);
             }
 
-            // 3. Reset NPC task / movement / state
+            // 4. NPC: reset position, clear task, immediately start a new task.
+            //    ForceStartTask() skips timeBetweenTasks so every episode starts
+            //    with an active NPC task — the agent sees task observations from step 1.
             if (npcController != null)
             {
-                // stop NavMeshAgent movement immediately
                 npcController.StopNavMeshAgent();
-
                 npcController.ClearCurrentTask();
-
-                // reset position (especially useful if NPC wanders far)
                 npcController.transform.SetPositionAndRotation(
-                    initialNPCPosition,
-                    initialNPCRotation
-                );
+                    initialNPCPosition, initialNPCRotation);
+                npcController.ForceStartTask();
             }
+        }
+
+        public void ResetRewardGate()
+        {
+            lastRewardedTaskId = -1;
+            lastRewardedNPCState = NPCController.NPCState.Idle;
+            taskRewardedThisEvent = false;
         }
 
         private IEnumerator HandshakeCooldown()
@@ -355,19 +369,15 @@ namespace Managers
         {
             if (pepperController == null || npcController == null)
                 return float.MaxValue;
-
             return Vector3.Distance(
                 pepperController.transform.position,
-                npcController.transform.position
-            );
+                npcController.transform.position);
         }
 
         private void LogInteraction(string message)
         {
             if (logInteractions)
-            {
-                // Debug.Log($"[Interaction] {message}");
-            }
+                Debug.Log($"[Interaction] {message}");
         }
 
         #endregion
