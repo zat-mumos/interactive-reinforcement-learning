@@ -52,7 +52,7 @@ class PPOAgent:
         self.num_mini_batch = 4
         self.value_loss_coef = 0.5
         self.entropy_coef = 0.05 # todo: tune it
-        self.gamma = 0.2  # todo: tune (should be 0 in IRL)
+        self.gamma = 0.95  # todo: tune (should be 0 in IRL)
         self.tau = 0.95  # GAE parameter
         self.max_grad_norm = 0.5
 
