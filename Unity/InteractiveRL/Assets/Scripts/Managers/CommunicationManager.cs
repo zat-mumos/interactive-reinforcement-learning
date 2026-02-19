@@ -210,29 +210,29 @@ namespace Managers
             {
                 case 2: // Handshake
                     correct = action == PepperController.AgentAction.HandShake;
-                    rewardValue = correct ? 10.0f : -5f;
+                    rewardValue = correct ? 1.0f : -0.5f;
                     break;
 
                 case 7: // WaveFromDistance
                     correct = action == PepperController.AgentAction.Wave;
-                    rewardValue = correct ? 8f : -3f;
+                    rewardValue = correct ? 1.0f : -0.5f;
                     break;
 
                 case 6: // TalkInMiddle
                     correct = action == PepperController.AgentAction.Talk;
-                    rewardValue = correct ? 8f : -2f;
+                    rewardValue = correct ? 1.0f : -0.5f;
                     break;
 
                 default:
                     if (distance <= 4.0f)
                     {
                         correct = action == PepperController.AgentAction.Look;
-                        rewardValue = correct ? 5f : -2f;
+                        rewardValue = correct ? 1.0f : -0.5f;
                     }
                     else
                     {
                         correct = action == PepperController.AgentAction.DoNothing;
-                        rewardValue = correct ? 0.5f : -0.2f;
+                        rewardValue = correct ? 1.0f : -0.5f;
                     }
 
                     break;
