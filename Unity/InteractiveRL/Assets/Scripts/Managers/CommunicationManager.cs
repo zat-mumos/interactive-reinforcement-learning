@@ -232,7 +232,7 @@ namespace Managers
                     else
                     {
                         correct = action == PepperController.AgentAction.DoNothing;
-                        rewardValue = correct ? 1.0f : -0.5f;
+                        rewardValue = correct ? 0.0f : -0.5f;
                     }
 
                     break;
