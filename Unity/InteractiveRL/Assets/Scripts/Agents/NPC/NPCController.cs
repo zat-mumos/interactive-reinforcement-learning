@@ -11,7 +11,8 @@ namespace Agents.NPC
     {
         [Header("Tasks")] public List<NPCTask> allTasks = new List<NPCTask>();
 
-        [Header("Settings")] public float timeBetweenTasks = 3f;
+        [Header("Settings")] [Tooltip("Seconds to wait between tasks. Use 1f for training, 3-5f for deployment.")]
+        public float timeBetweenTasks = 1f;
 
         [Header("State Events")] public UnityEvent<NPCState> onStateChanged;
         public UnityEvent<NPCTask> onTaskChanged;
@@ -49,29 +50,16 @@ namespace Agents.NPC
                 {
                     currentState = value;
 
-                    // Reset timing flags when state changes
                     if (currentState == NPCState.MovingToTask)
-                    {
                         hasReachedTarget = false;
-                    }
                     else if (currentState == NPCState.PerformingTask)
-                    {
                         taskTimer = 0f;
-                    }
                     else if (currentState == NPCState.WaitingBetweenTasks)
-                    {
                         waitTimer = 0f;
-                    }
                     else if (currentState == NPCState.Transitioning)
-                    {
-                        // Reset task flag when transitioning to a new task
                         hasStartedTask = false;
-                    }
 
-                    if (onStateChanged != null)
-                    {
-                        onStateChanged.Invoke(currentState);
-                    }
+                    onStateChanged?.Invoke(currentState);
                 }
             }
         }
@@ -84,13 +72,9 @@ namespace Agents.NPC
             if (!animationController)
                 animationController = GetComponent<NPCAnimationController>();
 
-            // Initialize events if they're null
-            if (onStateChanged == null)
-                onStateChanged = new UnityEvent<NPCState>();
-            if (onTaskChanged == null)
-                onTaskChanged = new UnityEvent<NPCTask>();
+            if (onStateChanged == null) onStateChanged = new UnityEvent<NPCState>();
+            if (onTaskChanged == null) onTaskChanged = new UnityEvent<NPCTask>();
 
-            // Start with waiting between tasks
             CurrentState = NPCState.WaitingBetweenTasks;
             waitTimer = 0f;
         }
@@ -102,23 +86,18 @@ namespace Agents.NPC
                 case NPCState.WaitingBetweenTasks:
                     UpdateWaitingState();
                     break;
-
                 case NPCState.MovingToTask:
                     UpdateMovingState();
                     break;
-
                 case NPCState.PerformingTask:
                     UpdatePerformingState();
                     break;
-
                 case NPCState.SearchingForTarget:
                     UpdateSearchingState();
                     break;
-
                 case NPCState.Idle:
                     UpdateIdleState();
                     break;
-
                 case NPCState.Transitioning:
                     UpdateTransitioningState();
                     break;
@@ -128,12 +107,8 @@ namespace Agents.NPC
         void UpdateWaitingState()
         {
             waitTimer += Time.deltaTime;
-
             if (waitTimer >= timeBetweenTasks)
-            {
-                // Wait time complete, pick a new task
                 PickRandomTask();
-            }
         }
 
         void UpdateMovingState()
@@ -145,58 +120,41 @@ namespace Agents.NPC
             }
             
             agent.SetDestination(currentTarget.position);
-            
-            if (animationController != null)
-            {
-                animationController.PlayWalk();
-            }
+            animationController?.PlayWalk();
 
-            // Check if we've reached the target
             float distance = Vector3.Distance(transform.position, currentTarget.position);
             if (distance <= currentTask.acceptanceRadius && !hasReachedTarget)
             {
-                if (animationController != null)
-                {
-                    animationController.PlayIdle();
-                }
-                
+                animationController?.PlayIdle();
+               
                 StartCoroutine(RotateToTargetAndContinue());
-
-                // Fire task changed event when we first reach the target
-                if (onTaskChanged != null)
-                {
-                    onTaskChanged.Invoke(currentTask);
-                }
             }
         }
         
         IEnumerator RotateToTargetAndContinue()
         {
             if (animationController != null && currentTarget != null)
-            {
                 yield return animationController.RotateToTargetCoroutine(currentTarget, 0.5f);
-            }
-            
+
             hasReachedTarget = true;
             CurrentState = NPCState.PerformingTask;
         }
 
         void UpdatePerformingState()
         {
+            // CommunicationManager sees the correct NPC state when it resets the gate.
             if (!hasStartedTask)
             {
                 hasStartedTask = true;
                 taskTimer = 0f;
 
-                // Play task-specific animation
-                if (animationController != null && currentTask != null && !string.IsNullOrEmpty(currentTask.animationName))
-                {
+                onTaskChanged?.Invoke(currentTask);
+
+                if (animationController != null && currentTask != null &&
+                    !string.IsNullOrEmpty(currentTask.animationName))
                     animationController.PlayTaskAnimation(currentTask.animationName);
-                }
                 else if (currentTask != null)
-                {
                     Debug.Log($"No animation specified for task: {currentTask.taskName}");
-                }
             }
 
             taskTimer += Time.deltaTime;
@@ -208,30 +166,11 @@ namespace Agents.NPC
             }
             else if (!currentTask)
             {
-                Debug.Log($"No task available");
+                Debug.Log("No task available");
                 ClearCurrentTask();
             }
         }
 
-        public void ClearCurrentTask()
-        {
-            hasStartedTask = false;
-            currentTask = null;
-            currentTarget = null;
-            taskTimer = 0f;
-            CurrentState = NPCState.WaitingBetweenTasks;
-        }
-
-        public void StopNavMeshAgent()
-        {
-            
-            if (agent != null)
-            {
-                agent.ResetPath();
-                agent.velocity = Vector3.zero;
-            }
-        }
-        
         void UpdateSearchingState()
         {
             if (currentTask == null)
@@ -240,10 +179,8 @@ namespace Agents.NPC
                 return;
             }
 
-            // Try to find the target
             if (string.IsNullOrEmpty(currentTask.targetObjectName))
             {
-                // No target specified, just perform the task
                 CurrentState = NPCState.PerformingTask;
                 return;
             }
@@ -256,8 +193,8 @@ namespace Agents.NPC
             }
             else
             {
-                // Target not found, skip this task after a delay
-                if (taskTimer > 5f) // 5 second search timeout
+                taskTimer += Time.deltaTime;
+                if (taskTimer > 5f)
                 {
                     Debug.LogWarning(
                         $"Target '{currentTask.targetObjectName}' not found for task '{currentTask.taskName}'");
@@ -265,33 +202,23 @@ namespace Agents.NPC
                     currentTarget = null;
                     CurrentState = NPCState.WaitingBetweenTasks;
                 }
-
-                taskTimer += Time.deltaTime;
             }
         }
 
         void UpdateIdleState()
         {
-            // No tasks available, just idle
             if (allTasks.Count > 0)
-            {
                 CurrentState = NPCState.WaitingBetweenTasks;
-            }
         }
 
         void UpdateTransitioningState()
         {
-            // This state is for any transitions or setup
-            // Immediately move to next appropriate state
             if (currentTask != null)
-            {
                 CurrentState = NPCState.SearchingForTarget;
-            }
             else
-            {
                 CurrentState = NPCState.WaitingBetweenTasks;
-            }
         }
+
 
         void PickRandomTask()
         {
@@ -307,9 +234,52 @@ namespace Agents.NPC
             hasReachedTarget = false;
             hasStartedTask = false;
 
-            Debug.Log($"NPC now doing: {currentTask.taskName}");
-
+            Debug.Log($"NPC picked task: {currentTask.taskName}");
             CurrentState = NPCState.Transitioning;
+        }
+
+
+        /// Skips the wait timer and immediately starts a random task.
+        /// so every episode begins with an active task rather than a wait period.
+        public void ForceStartTask()
+        {
+            if (allTasks.Count == 0)
+            {
+                Debug.LogWarning("[NPCController] ForceStartTask: no tasks assigned.");
+                CurrentState = NPCState.Idle;
+                return;
+            }
+
+            int randomIndex = Random.Range(0, allTasks.Count);
+            currentTask = allTasks[randomIndex];
+            currentTarget = null;
+            hasReachedTarget = false;
+            hasStartedTask = false;
+            waitTimer = 0f;
+            taskTimer = 0f;
+
+            Debug.Log($"[Training] Force-starting task: {currentTask.taskName}");
+
+            // Skip WaitingBetweenTasks — go straight to target search
+            CurrentState = NPCState.Transitioning;
+        }
+
+        public void ClearCurrentTask()
+        {
+            hasStartedTask = false;
+            currentTask = null;
+            currentTarget = null;
+            taskTimer = 0f;
+            CurrentState = NPCState.WaitingBetweenTasks;
+        }
+
+        public void StopNavMeshAgent()
+        {
+            if (agent != null)
+            {
+                agent.ResetPath();
+                agent.velocity = Vector3.zero;
+            }
         }
     }
 }
