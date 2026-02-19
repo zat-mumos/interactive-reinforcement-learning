@@ -340,7 +340,7 @@ def train():
                     next_value = 0
 
                 # Update if we have enough experience
-                if len(agent.observations) > 0:
+                if len(agent.observations) > 256:
                     agent.update(next_value)
 
                 # Track statistics

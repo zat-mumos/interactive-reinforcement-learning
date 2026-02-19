@@ -29,7 +29,7 @@ namespace Managers
         [Header("AI / ML-Agents")] [SerializeField]
         private PepperAgent pepperAgent;
 
-        [Header("Debug")] [SerializeField] private bool logInteractions = true;
+        [Header("Debug")] [SerializeField] private bool logInteractions = false;
 
         private bool isHandshakeInProgress = false;
         private bool canHandshake = true;
