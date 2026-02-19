@@ -51,7 +51,7 @@ class PPOAgent:
         self.ppo_epoch = 4
         self.num_mini_batch = 4
         self.value_loss_coef = 0.5
-        self.entropy_coef = 0.05 # todo: tune it
+        self.entropy_coef = 0.1 # todo: tune it
         self.gamma = 0.95  # todo: tune (should be 0 in IRL)
         self.tau = 0.95  # GAE parameter
         self.max_grad_norm = 0.5
@@ -351,7 +351,7 @@ def train():
                     next_value = 0
 
                 # Update if we have enough experience
-                if len(agent.observations) > 256:
+                if len(agent.observations) > 512:
                     agent.update(next_value)
 
                 # Track statistics

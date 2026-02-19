@@ -38,6 +38,7 @@ namespace Agents.Robot
             if (communicationManager != null)
             {
                 communicationManager.ResetSimulation();
+                communicationManager.ResetRewardGate(); 
             }
 
             Debug.Log("[PepperAgent] Episode begin – environment reset");
@@ -47,7 +48,7 @@ namespace Agents.Robot
         {
             if (communicationManager == null)
             {
-                sensor.AddObservation(new float[16]); // safety padding
+                sensor.AddObservation(new float[18]); // safety padding
                 return;
             }
 
@@ -79,7 +80,7 @@ namespace Agents.Robot
                 sensor.AddObservation(0f);
             }
 
-            // Total ~ 5 + 1 + 1 + 2 + 2 = 11 observations 
+            // Total ~ 5 + 8 + 1 + 2 + 2 = 18 observations 
              // Debug.Log($"[ML-Agents] Collecting {sensor.GetObservationSpec().Shape[0]} observations");
 
         }
@@ -106,7 +107,7 @@ namespace Agents.Robot
             decisionStepCount++;
 
             // 2. Small living penalty → encourages finishing quickly
-            AddReward(-0.002f);  
+            AddReward(-0.001f);  
 
             // 3. Check termination conditions
             if (decisionStepCount >= maxDecisionSteps)

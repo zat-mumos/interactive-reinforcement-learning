@@ -125,5 +125,5 @@ def run(model_path):
 
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_20260219_142117/ppo_model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/run_20260219_171907/ppo_model_final.pt"
     run(model_path)
