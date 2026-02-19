@@ -2204,7 +2204,7 @@ MonoBehaviour:
   keyWave: 108
   keyHandshake: 114
   pepperAgent: {fileID: 6747602875816051998}
-  logInteractions: 1
+  logInteractions: 0
 --- !u!1 &1792271369
 GameObject:
   m_ObjectHideFlags: 0
@@ -2571,7 +2571,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4715299576254980323, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: m_BrainParameters.VectorObservationSize
-      value: 17
+      value: 18
       objectReference: {fileID: 0}
     - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: communicationManager

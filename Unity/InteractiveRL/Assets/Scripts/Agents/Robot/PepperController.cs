@@ -34,7 +34,7 @@ namespace Agents.Robot
             Talk = 1,
             Look = 2,
             Wave = 3,
-            HandShake = 6
+            HandShake = 4
         };
 
         public enum PepperState
