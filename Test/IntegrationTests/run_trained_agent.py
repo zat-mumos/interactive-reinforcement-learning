@@ -51,7 +51,11 @@ class PPOInferenceAgent:
 
         with torch.no_grad():
             logits, _ = self.model(obs_tensor)
+            probs = F.softmax(logits, dim=-1)
             action = torch.argmax(logits, dim=-1).item()
+
+        # Debug: print what the model sees and decides
+        print(f"Obs: {obs[:5].round(2)} | Probs: {probs.cpu().numpy()[0].round(3)} | Action: {action}")
 
         return action
 
@@ -125,5 +129,5 @@ def run(model_path):
 
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_20260219_171907/ppo_model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/run_20260219_195118/ppo_model_final.pt"
     run(model_path)
