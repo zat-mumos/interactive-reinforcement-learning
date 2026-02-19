@@ -54,8 +54,8 @@ namespace Agents.Robot
             // 1. Pepper state (one-hot) – 5 values
             sensor.AddOneHotObservation((int)communicationManager.CurrentPepperState, 5);
 
-            // 2. Current NPC Task - 1 value (task id)
-            sensor.AddObservation(communicationManager.CurrentNPCTaskId);                      // single float = task id (0 = no task)
+            // 2. Current NPC Task (one-hot) - 7 value (task id)
+            sensor.AddOneHotObservation((int)communicationManager.CurrentNPCTaskId, 7);                      // single float = task id (0 = no task)
 
             // 3. Normalized distance – 1 value
             float normDist = Mathf.Clamp01(communicationManager.CurrentDistance / 10f);
