@@ -14,7 +14,7 @@ from datetime import datetime
 
 # Simple PPO Model (Actor-Critic)
 class SimplePPO(nn.Module):
-    def __init__(self, obs_size=17, act_size=5, hidden_size=128):
+    def __init__(self, obs_size=18, act_size=5, hidden_size=128):
         super().__init__()
         # Shared backbone
         self.fc1 = nn.Linear(obs_size, hidden_size)
@@ -41,7 +41,7 @@ class SimplePPO(nn.Module):
 
 
 class PPOAgent:
-    def __init__(self, obs_size=17, act_size=5, hidden_size=128, device='cuda'):
+    def __init__(self, obs_size=18, act_size=5, hidden_size=128, device='cuda'):
         self.device = device
         self.actor_critic = SimplePPO(obs_size, act_size, hidden_size).to(device)
         self.optimizer = torch.optim.Adam(self.actor_critic.parameters(), lr=3e-4)
@@ -259,7 +259,7 @@ def train():
 
     # Initialize agent
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    agent = PPOAgent(obs_size=17, act_size=5, device=device)
+    agent = PPOAgent(obs_size=18, act_size=5, device=device)
 
     # SIMPLIFIED: Just track episode rewards
     episode_rewards = []
@@ -307,7 +307,7 @@ def train():
                 if len(terminal_steps) > 0:
                     reward = terminal_steps.reward[0]
                     done = True
-                    next_obs = terminal_steps.obs[0][0] if len(terminal_steps.obs) > 0 else np.zeros(17)
+                    next_obs = terminal_steps.obs[0][0] if len(terminal_steps.obs) > 0 else np.zeros(18)
                     next_value = 0  # terminal state
                 else:
                     reward = decision_steps.reward[0]
@@ -323,13 +323,24 @@ def train():
                 step_count += 1
                 total_steps += 1
 
+                if not hasattr(agent, 'action_counts'):
+                    agent.action_counts = np.zeros(5)
+                agent.action_counts[action] += 1
+
+
                 # Logging every 100 steps
                 if total_steps % 100 == 0:
                     print(f"Step {total_steps} | Episode {episode_count} | Reward: {episode_reward:.2f}")
+                    total_acts = agent.action_counts.sum()
+                    dist_str = " | ".join([f"A{i}:{100 * c / total_acts:.0f}%"
+                                           for i, c in enumerate(agent.action_counts)])
+                    print(f"Action dist: {dist_str}")
 
                 # Episode length limit
                 if step_count >= 1000:
                     done = True
+
+
 
             # End of episode - perform PPO update
             if done:
@@ -371,7 +382,7 @@ def train():
                 if len(decision_steps) > 0:
                     obs = decision_steps.obs[0][0]
                 else:
-                    obs = np.zeros(17)
+                    obs = np.zeros(18)
 
     except KeyboardInterrupt:
         print("\nTraining interrupted by user!")
