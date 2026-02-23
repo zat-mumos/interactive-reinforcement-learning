@@ -212,7 +212,7 @@ GameObject:
   - component: {fileID: 187426942}
   - component: {fileID: 187426941}
   m_Layer: 5
-  m_Name: Human Feedback Display
+  m_Name: Cumulative Reward Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
