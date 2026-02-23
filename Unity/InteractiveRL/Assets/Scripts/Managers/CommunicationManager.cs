@@ -25,9 +25,14 @@ namespace Managers
         [SerializeField] private KeyCode keyLook = KeyCode.H;
         [SerializeField] private KeyCode keyWave = KeyCode.L;
         [SerializeField] private KeyCode keyHandshake = KeyCode.R;
+        [SerializeField] private KeyCode feedbackPlus = KeyCode.UpArrow;
+        [SerializeField] private KeyCode feedbackMinus = KeyCode.DownArrow;
 
         [Header("AI / ML-Agents")] [SerializeField]
         private PepperAgent pepperAgent;
+
+        [SerializeField] private float keyboardFeedbackAmount = 1.0f;
+        private float currentFeedback = 0.0f;
 
         [Header("Debug")] [SerializeField] private bool logInteractions = true;
 
@@ -35,10 +40,13 @@ namespace Managers
         private bool canHandshake = true;
         private Coroutine currentHandshakeCoroutine;
 
+
         // Reward gating: only reward once per unique task event
         private int lastRewardedTaskId = -1;
         private NPCController.NPCState lastRewardedNPCState = NPCController.NPCState.Idle;
         private bool taskRewardedThisEvent = false;
+
+        public float CurrentFeedback => currentFeedback;
 
         public PepperController.PepperState CurrentPepperState =>
             pepperController != null ? pepperController.CurrentState : PepperController.PepperState.Idle;
@@ -53,6 +61,7 @@ namespace Managers
 
         public PepperController PepperController => pepperController;
         public NPCController NpcController => npcController;
+        public PepperAgent PepperAgent => pepperAgent;
 
         private Vector3 initialPepperPosition;
         private Quaternion initialPepperRotation;
@@ -159,6 +168,16 @@ namespace Managers
                 ExecutePepperAction(PepperController.AgentAction.Wave);
             else if (Input.GetKeyDown(keyHandshake) || Input.GetKeyDown(KeyCode.Alpha4))
                 ExecutePepperAction(PepperController.AgentAction.HandShake);
+            else if (Input.GetKeyDown(feedbackPlus) || Input.GetKeyDown(KeyCode.Plus))
+            {
+                currentFeedback = keyboardFeedbackAmount;
+                pepperAgent.AddReward(currentFeedback);
+            }
+            else if (Input.GetKeyDown(feedbackMinus) || Input.GetKeyDown(KeyCode.Minus))
+            {
+                currentFeedback = (-1 * keyboardFeedbackAmount);
+                pepperAgent.AddReward(currentFeedback);
+            }
         }
 
         #endregion
