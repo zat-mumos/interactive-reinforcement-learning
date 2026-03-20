@@ -313,26 +313,20 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
 # ── Training ────── ────────────────────────────────────────────────────────────
 
 def train():
-    # ══════════════════════════════════════════════════════════════════════════
-    # RESUME SETTINGS
-    # Point both to the same previous run's output files.
-    # The CSV's .meta file is the source of truth for step + episode counts.
     # Set both to None to start a completely fresh run.
-    #
     # Example:
     #   RESUME_FROM = "training_logs/run_20260219_210917/ppo_model_final.pt"
     #   RESUME_CSV  = "training_logs/run_20260219_210917/rewards_final.csv"
-    #
+
     RESUME_FROM = None
     RESUME_CSV  = None
-    # ══════════════════════════════════════════════════════════════════════════
 
     with open('config.yaml', 'r') as f:
         config = yaml.safe_load(f)
 
     max_total_steps = config['behaviors']['PepperGreeting']['max_steps']
 
-    # ── Connect to Unity ───────────────────────────────────────────────────────
+    # Connect to Unity
     channel = EngineConfigurationChannel()
     channel.set_configuration_parameters(time_scale=20.0)
     env = UnityEnvironment(file_name=None, side_channels=[channel])
@@ -340,11 +334,11 @@ def train():
 
     behavior_name = list(env.behavior_specs.keys())[0]
 
-    # ── Init agent ─────────────────────────────────────────────────────────────
+    # Init agent
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     agent  = PPOAgent(obs_size=18, act_size=5, device=device)
 
-    # ── Load previous state ────────────────────────────────────────────────────
+    # Load previous state
     prior_rewards  = []
     step_offset    = 0
     episode_offset = 0
@@ -371,7 +365,7 @@ def train():
     ENTROPY_END   = 0.02
     ROLLOUT_STEPS = 1024
 
-    # ── Output directory ───────────────────────────────────────────────────────
+    # Output directory
     timestamp  = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_label  = "resumed" if RESUME_FROM else "fresh"
     output_dir = f"training_logs/run_{timestamp}_{run_label}"
@@ -391,7 +385,7 @@ def train():
     print(f"Episodes : {episode_offset} → ...")
     print(f"Steps    : {step_offset} → {step_offset + max_total_steps}\n")
 
-    # ── Counters — all start from previous run's end ───────────────────────────
+    # Counters — all start from previous run's end
     all_rewards            = list(prior_rewards)   # full history for CSV
     this_run_rewards       = []                     # only new episodes
     episode_rewards_buffer = deque(maxlen=100)
@@ -405,7 +399,7 @@ def train():
     episode_reward = 0.0
     rollout_step   = 0
 
-    # ── Initial observation ────────────────────────────────────────────────────
+    # Initial observation
     env.reset()
     decision_steps, terminal_steps = env.get_steps(behavior_name)
     if len(decision_steps) == 0:
@@ -414,7 +408,7 @@ def train():
         return
     obs = decision_steps.obs[0][0]
 
-    # ── Main loop ──────────────────────────────────────────────────────────────
+    # Main loop
     try:
         while total_steps < step_offset + max_total_steps:
 
@@ -481,7 +475,7 @@ def train():
                              for i, c in enumerate(agent.action_counts)])
                         print(f"  [Step {total_steps}] Action dist: {dist_str}")
 
-            # ── PPO update ─────────────────────────────────────────────────────
+            # PPO update
             _, next_value, _ = agent.act(obs, deterministic=True)
             agent.update(next_value)
             rollout_step = 0
@@ -520,7 +514,7 @@ def train():
         final_csv = os.path.join(output_dir, 'rewards_final.csv')
         save_rewards_to_file(all_rewards, final_csv, total_steps=total_steps)
 
-        # ── Collect all hyperparameters for the plot annotation ────────────────
+        # Collect all hyperparameters for the plot annotation
         hyperparams = {
             'obs_size':          18,
             'act_size':          5,
