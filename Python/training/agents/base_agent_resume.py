@@ -12,14 +12,14 @@ import os
 from datetime import datetime
 
 
-# ── Config loader ──────────────────────────────────────────────────────────────
+# Config loader
 
 def load_config(path='config.yaml'):
     with open(path, 'r') as f:
         return yaml.safe_load(f)
 
 
-# ── Model ─────────────────────────────────────────────────────────────────────
+# Model
 
 class SimplePPO(nn.Module):
     def __init__(self, obs_size, act_size, hidden_size):
@@ -41,7 +41,7 @@ class SimplePPO(nn.Module):
         return self.actor(x), self.critic(x)
 
 
-# ── Agent ─────────────────────────────────────────────────────────────────────
+# Agent
 
 class PPOAgent:
     def __init__(self, cfg, device='cuda'):
@@ -186,7 +186,7 @@ class PPOAgent:
         return steps, episodes
 
 
-# ── CSV / metadata helpers ────────────────────────────────────────────────────
+# CSV / metadata helpers
 
 def save_rewards_to_file(all_rewards, filepath, total_steps=0):
     """Write the full reward history to CSV (episode numbers are 1-based row index).
@@ -247,7 +247,7 @@ def load_rewards_from_csv(filepath):
     return rewards, total_steps, total_episodes
 
 
-# ── Plotting ──────────────────────────────────────────────────────────────────
+# Plotting
 
 def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     if not episode_rewards:
@@ -287,7 +287,7 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     ax2.legend()
     ax2.grid(True, alpha=0.3)
 
-    # ── Hyperparameter table ───────────────────────────────────────────────────
+    # Hyperparameter table
     if hyperparams:
         ax_info.axis('off')
 
@@ -328,7 +328,7 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     plt.show()
 
 
-# ── Training ───────────────────────────────────────────────────────────────────
+# Training
 
 def train():
     # Set both to None to start a completely fresh run.
