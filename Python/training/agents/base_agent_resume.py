@@ -12,10 +12,17 @@ import os
 from datetime import datetime
 
 
+# ── Config loader ──────────────────────────────────────────────────────────────
+
+def load_config(path='config.yaml'):
+    with open(path, 'r') as f:
+        return yaml.safe_load(f)
+
+
 # ── Model ─────────────────────────────────────────────────────────────────────
 
 class SimplePPO(nn.Module):
-    def __init__(self, obs_size=18, act_size=5, hidden_size=128):
+    def __init__(self, obs_size, act_size, hidden_size):
         super().__init__()
         self.fc1 = nn.Linear(obs_size, hidden_size)
         self.fc2 = nn.Linear(hidden_size, hidden_size)
@@ -37,19 +44,32 @@ class SimplePPO(nn.Module):
 # ── Agent ─────────────────────────────────────────────────────────────────────
 
 class PPOAgent:
-    def __init__(self, obs_size=18, act_size=5, hidden_size=128, device='cuda'):
-        self.device = device
-        self.actor_critic = SimplePPO(obs_size, act_size, hidden_size).to(device)
-        self.optimizer = torch.optim.Adam(self.actor_critic.parameters(), lr=3e-4)
+    def __init__(self, cfg, device='cuda'):
+        behavior_cfg   = cfg['behaviors']['PepperGreeting']
+        hp             = behavior_cfg['hyperparameters']
+        net            = behavior_cfg['network_settings']
+        reward_cfg     = behavior_cfg['reward_signals']['extrinsic']
+        env_cfg        = cfg['env_settings']
 
-        self.clip_param      = 0.2
-        self.ppo_epoch       = 4
-        self.num_mini_batch  = 4
-        self.value_loss_coef = 0.5
-        self.entropy_coef    = 0.1
-        self.gamma           = 0.95
-        self.tau             = 0.95
-        self.max_grad_norm   = 0.5
+        self.device = device
+
+        obs_size    = env_cfg['obs_size']
+        act_size    = env_cfg['act_size']
+        hidden_size = net['hidden_units']
+
+        self.actor_critic = SimplePPO(obs_size, act_size, hidden_size).to(device)
+        self.optimizer    = torch.optim.Adam(
+            self.actor_critic.parameters(), lr=hp['learning_rate']
+        )
+
+        self.clip_param      = hp['epsilon']
+        self.ppo_epoch       = hp['num_epoch']
+        self.num_mini_batch  = hp['num_mini_batch']
+        self.value_loss_coef = hp['value_loss_coef']
+        self.entropy_coef    = hp['entropy_start']
+        self.gamma           = reward_cfg['gamma']
+        self.tau             = hp['lambd']
+        self.max_grad_norm   = behavior_cfg['max_grad_norm']
 
         self.observations = []
         self.actions      = []
@@ -302,15 +322,13 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
             cell.set_edgecolor('#cccccc')
             cell.set_facecolor('#f5f5f5' if row % 2 == 0 else '#ffffff')
 
-        # ax_info.set_title('Hyperparameters', fontsize=9, fontweight='bold', loc='left', pad=4, color='#333333')
-
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
         print(f"Plot saved to: {save_path}")
     plt.show()
 
 
-# ── Training ────── ────────────────────────────────────────────────────────────
+# ── Training ───────────────────────────────────────────────────────────────────
 
 def train():
     # Set both to None to start a completely fresh run.
@@ -321,14 +339,20 @@ def train():
     RESUME_FROM = None
     RESUME_CSV  = None
 
-    with open('config.yaml', 'r') as f:
-        config = yaml.safe_load(f)
+    cfg = load_config('config.yaml')
 
-    max_total_steps = config['behaviors']['PepperGreeting']['max_steps']
+    behavior_cfg  = cfg['behaviors']['PepperGreeting']
+    hp            = behavior_cfg['hyperparameters']
+    engine_cfg    = cfg['engine_settings']
+    env_cfg       = cfg['env_settings']
+
+    max_total_steps = behavior_cfg['max_steps']
+    ROLLOUT_STEPS   = behavior_cfg['rollout_steps']
+    ENTROPY_END     = hp['entropy_end']
 
     # Connect to Unity
     channel = EngineConfigurationChannel()
-    channel.set_configuration_parameters(time_scale=20.0)
+    channel.set_configuration_parameters(time_scale=engine_cfg['time_scale'])
     env = UnityEnvironment(file_name=None, side_channels=[channel])
     env.reset()
 
@@ -336,7 +360,7 @@ def train():
 
     # Init agent
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    agent  = PPOAgent(obs_size=18, act_size=5, device=device)
+    agent  = PPOAgent(cfg, device=device)
 
     # Load previous state
     prior_rewards  = []
@@ -357,13 +381,11 @@ def train():
         prior_rewards, step_offset, episode_offset = load_rewards_from_csv(RESUME_CSV)
         print(f"  Resuming from episode {episode_offset}, step {step_offset}")
 
-    # Fresh run: set entropy high
+    # Fresh run: reset entropy to configured start value
     if RESUME_FROM is None:
-        agent.entropy_coef = 0.1
+        agent.entropy_coef = hp['entropy_start']
 
     ENTROPY_START = agent.entropy_coef
-    ENTROPY_END   = 0.02
-    ROLLOUT_STEPS = 1024
 
     # Output directory
     timestamp  = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -430,7 +452,7 @@ def train():
                     done       = True
                     next_obs   = (terminal_steps.obs[0][0]
                                   if len(terminal_steps.obs) > 0
-                                  else np.zeros(18))
+                                  else np.zeros(env_cfg['obs_size']))
                     next_value = 0.0
 
                     episode_reward += reward
@@ -452,7 +474,7 @@ def train():
                     decision_steps, terminal_steps = env.get_steps(behavior_name)
                     next_obs = (decision_steps.obs[0][0]
                                 if len(decision_steps) > 0
-                                else np.zeros(18))
+                                else np.zeros(env_cfg['obs_size']))
 
                 else:
                     reward     = decision_steps.reward[0]
@@ -515,11 +537,12 @@ def train():
         save_rewards_to_file(all_rewards, final_csv, total_steps=total_steps)
 
         # Collect all hyperparameters for the plot annotation
+        net = behavior_cfg['network_settings']
         hyperparams = {
-            'obs_size':          18,
-            'act_size':          5,
-            'hidden_size':       128,
-            'learning_rate':     3e-4,
+            'obs_size':          env_cfg['obs_size'],
+            'act_size':          env_cfg['act_size'],
+            'hidden_size':       net['hidden_units'],
+            'learning_rate':     hp['learning_rate'],
             'gamma':             agent.gamma,
             'tau (GAE λ)':       agent.tau,
             'clip_param':        agent.clip_param,
