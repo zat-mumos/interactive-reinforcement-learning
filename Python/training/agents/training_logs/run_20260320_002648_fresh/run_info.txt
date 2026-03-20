@@ -1,0 +1,8 @@
+Run started      : 20260320_002648
+Device           : cuda
+Resumed model    : scratch
+Resumed CSV      : none
+Step offset      : 0
+Episode offset   : 0
+Max steps (run)  : 300000
+Entropy start    : 0.1000

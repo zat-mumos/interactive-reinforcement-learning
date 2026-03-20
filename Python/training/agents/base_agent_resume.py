@@ -229,7 +229,7 @@ def load_rewards_from_csv(filepath):
 
 # ── Plotting ──────────────────────────────────────────────────────────────────
 
-def plot_training_results(episode_rewards, save_path=None):
+def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     if not episode_rewards:
         print("No data to plot!")
         return
@@ -240,7 +240,15 @@ def plot_training_results(episode_rewards, save_path=None):
     moving_avg = [np.mean(episode_rewards[max(0, i - window + 1): i + 1])
                   for i in range(len(episode_rewards))]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+    # Add extra row at the bottom for the hyperparameter table if provided
+    if hyperparams:
+        fig = plt.figure(figsize=(14, 7))
+        gs  = fig.add_gridspec(2, 2, height_ratios=[5, 1.6], hspace=0.55, wspace=0.3)
+        ax1 = fig.add_subplot(gs[0, 0])
+        ax2 = fig.add_subplot(gs[0, 1])
+        ax_info = fig.add_subplot(gs[1, :])
+    else:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
     ax1.plot(episodes, cumulative, 'b-', linewidth=2)
     ax1.set_xlabel('Episode')
@@ -259,14 +267,50 @@ def plot_training_results(episode_rewards, save_path=None):
     ax2.legend()
     ax2.grid(True, alpha=0.3)
 
-    plt.tight_layout()
+    # ── Hyperparameter table ───────────────────────────────────────────────────
+    if hyperparams:
+        ax_info.axis('off')
+
+        # Split params into two columns for a compact two-row table layout
+        keys   = list(hyperparams.keys())
+        values = [str(v) for v in hyperparams.values()]
+        n      = len(keys)
+        mid    = (n + 1) // 2
+        col1_k, col1_v = keys[:mid],  values[:mid]
+        col2_k, col2_v = keys[mid:],  values[mid:]
+        # Pad shorter column so both have equal rows
+        while len(col2_k) < len(col1_k):
+            col2_k.append(''); col2_v.append('')
+
+        cell_text = [[f"{k}  =  {v}" if k else "" for k, v in zip(col1_k, col1_v)],
+                     [f"{k}  =  {v}" if k else "" for k, v in zip(col2_k, col2_v)]]
+        # Transpose so rows are parameter pairs, columns are the two groups
+        cell_text = list(map(list, zip(*cell_text)))
+
+        tbl = ax_info.table(
+            cellText=cell_text,
+            colWidths=[0.48, 0.48],
+            loc='center',
+            cellLoc='left',
+        )
+        tbl.auto_set_font_size(False)
+        tbl.set_fontsize(8.5)
+        tbl.scale(1, 1.5)
+
+        # Style: header-style top row, alternating shading
+        for (row, col), cell in tbl.get_celld().items():
+            cell.set_edgecolor('#cccccc')
+            cell.set_facecolor('#f5f5f5' if row % 2 == 0 else '#ffffff')
+
+        # ax_info.set_title('Hyperparameters', fontsize=9, fontweight='bold', loc='left', pad=4, color='#333333')
+
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
         print(f"Plot saved to: {save_path}")
     plt.show()
 
 
-# ── Training ──────────────────────────────────────────────────────────────────
+# ── Training ────── ────────────────────────────────────────────────────────────
 
 def train():
     # ══════════════════════════════════════════════════════════════════════════
@@ -476,9 +520,30 @@ def train():
         final_csv = os.path.join(output_dir, 'rewards_final.csv')
         save_rewards_to_file(all_rewards, final_csv, total_steps=total_steps)
 
+        # ── Collect all hyperparameters for the plot annotation ────────────────
+        hyperparams = {
+            'obs_size':          18,
+            'act_size':          5,
+            'hidden_size':       128,
+            'learning_rate':     3e-4,
+            'gamma':             agent.gamma,
+            'tau (GAE λ)':       agent.tau,
+            'clip_param':        agent.clip_param,
+            'ppo_epoch':         agent.ppo_epoch,
+            'num_mini_batch':    agent.num_mini_batch,
+            'rollout_steps':     ROLLOUT_STEPS,
+            'value_loss_coef':   agent.value_loss_coef,
+            'entropy_start':     ENTROPY_START,
+            'entropy_end':       ENTROPY_END,
+            'max_grad_norm':     agent.max_grad_norm,
+            'max_steps':         max_total_steps,
+            'device':            str(device),
+        }
+
         plot_training_results(
             all_rewards,
-            save_path=os.path.join(output_dir, 'training_plot_final.png'))
+            save_path=os.path.join(output_dir, 'training_plot_final.png'),
+            hyperparams=hyperparams)
 
         print("\n" + "=" * 55)
         print("TRAINING SUMMARY")
