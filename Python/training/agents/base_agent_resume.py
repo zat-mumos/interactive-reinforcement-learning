@@ -10,6 +10,7 @@ import torch.nn as nn
 import matplotlib.pyplot as plt
 import os
 from datetime import datetime
+from pathlib import Path
 
 
 # Config loader
@@ -17,6 +18,16 @@ from datetime import datetime
 def load_config(path='config.yaml'):
     with open(path, 'r') as f:
         return yaml.safe_load(f)
+
+
+def find_config_files(config_dir='configs'):
+    """Find all .yaml files in the config directory and return sorted list."""
+    config_path = Path(config_dir)
+    if not config_path.exists():
+        print(f"Config directory not found: {config_dir}")
+        return []
+    yaml_files = sorted(config_path.glob('*.yaml'))
+    return [str(f) for f in yaml_files]
 
 
 # Model
@@ -45,38 +56,38 @@ class SimplePPO(nn.Module):
 
 class PPOAgent:
     def __init__(self, cfg, device='cuda'):
-        behavior_cfg   = cfg['behaviors']['PepperGreeting']
-        hp             = behavior_cfg['hyperparameters']
-        net            = behavior_cfg['network_settings']
-        reward_cfg     = behavior_cfg['reward_signals']['extrinsic']
-        env_cfg        = cfg['env_settings']
+        behavior_cfg = cfg['behaviors']['PepperGreeting']
+        hp = behavior_cfg['hyperparameters']
+        net = behavior_cfg['network_settings']
+        reward_cfg = behavior_cfg['reward_signals']['extrinsic']
+        env_cfg = cfg['env_settings']
 
         self.device = device
 
-        obs_size    = env_cfg['obs_size']
-        act_size    = env_cfg['act_size']
+        obs_size = env_cfg['obs_size']
+        act_size = env_cfg['act_size']
         hidden_size = net['hidden_units']
 
         self.actor_critic = SimplePPO(obs_size, act_size, hidden_size).to(device)
-        self.optimizer    = torch.optim.Adam(
+        self.optimizer = torch.optim.Adam(
             self.actor_critic.parameters(), lr=hp['learning_rate']
         )
 
-        self.clip_param      = hp['epsilon']
-        self.ppo_epoch       = hp['num_epoch']
-        self.num_mini_batch  = hp['num_mini_batch']
+        self.clip_param = hp['epsilon']
+        self.ppo_epoch = hp['num_epoch']
+        self.num_mini_batch = hp['num_mini_batch']
         self.value_loss_coef = hp['value_loss_coef']
-        self.entropy_coef    = hp['entropy_start']
-        self.gamma           = reward_cfg['gamma']
-        self.tau             = hp['lambd']
-        self.max_grad_norm   = behavior_cfg['max_grad_norm']
+        self.entropy_coef = hp['entropy_start']
+        self.gamma = reward_cfg['gamma']
+        self.tau = hp['lambd']
+        self.max_grad_norm = behavior_cfg['max_grad_norm']
 
         self.observations = []
-        self.actions      = []
-        self.rewards      = []
-        self.values       = []
-        self.log_probs    = []
-        self.masks        = []
+        self.actions = []
+        self.rewards = []
+        self.values = []
+        self.log_probs = []
+        self.masks = []
 
         self.action_counts = np.zeros(act_size)
 
@@ -86,11 +97,11 @@ class PPOAgent:
             logits, value = self.actor_critic(obs_tensor)
             probs = F.softmax(logits, dim=-1)
             if deterministic:
-                action   = torch.argmax(probs, dim=-1).item()
+                action = torch.argmax(probs, dim=-1).item()
                 log_prob = 0.0
             else:
-                dist     = torch.distributions.Categorical(probs)
-                action   = dist.sample().item()
+                dist = torch.distributions.Categorical(probs)
+                action = dist.sample().item()
                 log_prob = dist.log_prob(torch.tensor(action).to(self.device)).item()
         return action, value.item(), log_prob
 
@@ -104,10 +115,10 @@ class PPOAgent:
         self.action_counts[action] += 1
 
     def compute_gae(self, next_value):
-        gae     = 0
+        gae = 0
         returns = []
-        advs    = []
-        values  = self.values + [next_value]
+        advs = []
+        values = self.values + [next_value]
         for step in reversed(range(len(self.rewards))):
             delta = (self.rewards[step]
                      + self.gamma * values[step + 1] * self.masks[step]
@@ -120,10 +131,10 @@ class PPOAgent:
     def update(self, next_value):
         returns, advantages = self.compute_gae(next_value)
 
-        returns       = torch.FloatTensor(returns).to(self.device)
-        advantages    = torch.FloatTensor(advantages).to(self.device)
-        observations  = torch.FloatTensor(np.array(self.observations)).to(self.device)
-        actions       = torch.LongTensor(self.actions).to(self.device)
+        returns = torch.FloatTensor(returns).to(self.device)
+        advantages = torch.FloatTensor(advantages).to(self.device)
+        observations = torch.FloatTensor(np.array(self.observations)).to(self.device)
+        actions = torch.LongTensor(self.actions).to(self.device)
         old_log_probs = torch.FloatTensor(self.log_probs).to(self.device)
 
         advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
@@ -137,18 +148,18 @@ class PPOAgent:
                 idx = indices[start: start + mini_batch_size]
 
                 logits, values_pred = self.actor_critic(observations[idx])
-                probs    = F.softmax(logits, dim=-1)
-                dist     = torch.distributions.Categorical(probs)
+                probs = F.softmax(logits, dim=-1)
+                dist = torch.distributions.Categorical(probs)
 
                 new_log_probs = dist.log_prob(actions[idx])
-                entropy       = dist.entropy().mean()
+                entropy = dist.entropy().mean()
 
-                ratio  = torch.exp(new_log_probs - old_log_probs[idx])
-                surr1  = ratio * advantages[idx]
-                surr2  = torch.clamp(ratio, 1.0 - self.clip_param,
-                                            1.0 + self.clip_param) * advantages[idx]
+                ratio = torch.exp(new_log_probs - old_log_probs[idx])
+                surr1 = ratio * advantages[idx]
+                surr2 = torch.clamp(ratio, 1.0 - self.clip_param,
+                                    1.0 + self.clip_param) * advantages[idx]
                 policy_loss = -torch.min(surr1, surr2).mean()
-                value_loss  = F.mse_loss(values_pred.squeeze(), returns[idx])
+                value_loss = F.mse_loss(values_pred.squeeze(), returns[idx])
                 loss = policy_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy
 
                 self.optimizer.zero_grad()
@@ -160,19 +171,19 @@ class PPOAgent:
 
     def clear_buffers(self):
         self.observations = []
-        self.actions      = []
-        self.rewards      = []
-        self.values       = []
-        self.log_probs    = []
-        self.masks        = []
+        self.actions = []
+        self.rewards = []
+        self.values = []
+        self.log_probs = []
+        self.masks = []
 
     def save(self, path, total_steps=0, episode_count=0):
         torch.save({
-            'model_state_dict':     self.actor_critic.state_dict(),
+            'model_state_dict': self.actor_critic.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),
-            'entropy_coef':         self.entropy_coef,
-            'total_steps':          total_steps,
-            'episode_count':        episode_count,
+            'entropy_coef': self.entropy_coef,
+            'total_steps': total_steps,
+            'episode_count': episode_count,
         }, path)
 
     def load(self, path):
@@ -181,7 +192,7 @@ class PPOAgent:
         self.optimizer.load_state_dict(ckpt['optimizer_state_dict'])
         if 'entropy_coef' in ckpt:
             self.entropy_coef = ckpt['entropy_coef']
-        steps    = ckpt.get('total_steps', 0)
+        steps = ckpt.get('total_steps', 0)
         episodes = ckpt.get('episode_count', 0)
         return steps, episodes
 
@@ -254,16 +265,16 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
         print("No data to plot!")
         return
 
-    episodes   = list(range(1, len(episode_rewards) + 1))
+    episodes = list(range(1, len(episode_rewards) + 1))
     cumulative = np.cumsum(episode_rewards)
-    window     = min(100, len(episode_rewards))
+    window = min(100, len(episode_rewards))
     moving_avg = [np.mean(episode_rewards[max(0, i - window + 1): i + 1])
                   for i in range(len(episode_rewards))]
 
     # Add extra row at the bottom for the hyperparameter table if provided
     if hyperparams:
         fig = plt.figure(figsize=(14, 7))
-        gs  = fig.add_gridspec(2, 2, height_ratios=[5, 1.6], hspace=0.55, wspace=0.3)
+        gs = fig.add_gridspec(2, 2, height_ratios=[5, 1.6], hspace=0.55, wspace=0.3)
         ax1 = fig.add_subplot(gs[0, 0])
         ax2 = fig.add_subplot(gs[0, 1])
         ax_info = fig.add_subplot(gs[1, :])
@@ -292,15 +303,16 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
         ax_info.axis('off')
 
         # Split params into two columns for a compact two-row table layout
-        keys   = list(hyperparams.keys())
+        keys = list(hyperparams.keys())
         values = [str(v) for v in hyperparams.values()]
-        n      = len(keys)
-        mid    = (n + 1) // 2
-        col1_k, col1_v = keys[:mid],  values[:mid]
-        col2_k, col2_v = keys[mid:],  values[mid:]
+        n = len(keys)
+        mid = (n + 1) // 2
+        col1_k, col1_v = keys[:mid], values[:mid]
+        col2_k, col2_v = keys[mid:], values[mid:]
         # Pad shorter column so both have equal rows
         while len(col2_k) < len(col1_k):
-            col2_k.append(''); col2_v.append('')
+            col2_k.append('');
+            col2_v.append('')
 
         cell_text = [[f"{k}  =  {v}" if k else "" for k, v in zip(col1_k, col1_v)],
                      [f"{k}  =  {v}" if k else "" for k, v in zip(col2_k, col2_v)]]
@@ -325,30 +337,27 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
         print(f"Plot saved to: {save_path}")
-    plt.show()
+    plt.close()
 
 
 # Training
 
-def train():
-    # Set both to None to start a completely fresh run.
-    # Example:
-    #   RESUME_FROM = "training_logs/run_20260219_210917/ppo_model_final.pt"
-    #   RESUME_CSV  = "training_logs/run_20260219_210917/rewards_final.csv"
+def train(config_path='configs/config.yaml'):
+    """Train with a single config file as default"""
 
     RESUME_FROM = None
-    RESUME_CSV  = None
+    RESUME_CSV = None
 
-    cfg = load_config('config.yaml')
+    cfg = load_config(config_path)
 
-    behavior_cfg  = cfg['behaviors']['PepperGreeting']
-    hp            = behavior_cfg['hyperparameters']
-    engine_cfg    = cfg['engine_settings']
-    env_cfg       = cfg['env_settings']
+    behavior_cfg = cfg['behaviors']['PepperGreeting']
+    hp = behavior_cfg['hyperparameters']
+    engine_cfg = cfg['engine_settings']
+    env_cfg = cfg['env_settings']
 
     max_total_steps = behavior_cfg['max_steps']
-    ROLLOUT_STEPS   = behavior_cfg['rollout_steps']
-    ENTROPY_END     = hp['entropy_end']
+    ROLLOUT_STEPS = behavior_cfg['rollout_steps']
+    ENTROPY_END = hp['entropy_end']
 
     # Connect to Unity
     channel = EngineConfigurationChannel()
@@ -360,11 +369,11 @@ def train():
 
     # Init agent
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    agent  = PPOAgent(cfg, device=device)
+    agent = PPOAgent(cfg, device=device)
 
     # Load previous state
-    prior_rewards  = []
-    step_offset    = 0
+    prior_rewards = []
+    step_offset = 0
     episode_offset = 0
 
     if RESUME_FROM is not None:
@@ -388,14 +397,15 @@ def train():
     ENTROPY_START = agent.entropy_coef
 
     # Output directory
-    timestamp  = datetime.now().strftime("%Y%m%d_%H%M%S")
-    run_label  = "resumed" if RESUME_FROM else "fresh"
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_label = "resumed" if RESUME_FROM else "fresh"
     output_dir = f"training_logs/run_{timestamp}_{run_label}"
     os.makedirs(output_dir, exist_ok=True)
 
     with open(os.path.join(output_dir, 'run_info.txt'), 'w') as f:
         f.write(f"Run started      : {timestamp}\n")
         f.write(f"Device           : {device}\n")
+        f.write(f"Config file      : {config_path}\n")
         f.write(f"Resumed model    : {RESUME_FROM or 'scratch'}\n")
         f.write(f"Resumed CSV      : {RESUME_CSV or 'none'}\n")
         f.write(f"Step offset      : {step_offset}\n")
@@ -404,22 +414,23 @@ def train():
         f.write(f"Entropy start    : {ENTROPY_START:.4f}\n")
 
     print(f"\nTraining on {device} | logs → {output_dir}")
+    print(f"Config: {config_path}")
     print(f"Episodes : {episode_offset} → ...")
     print(f"Steps    : {step_offset} → {step_offset + max_total_steps}\n")
 
     # Counters — all start from previous run's end
-    all_rewards            = list(prior_rewards)   # full history for CSV
-    this_run_rewards       = []                     # only new episodes
+    all_rewards = list(prior_rewards)  # full history for CSV
+    this_run_rewards = []  # only new episodes
     episode_rewards_buffer = deque(maxlen=100)
 
     # Pre-seed buffer with last 100 prior rewards for a smooth Avg(100)
     for r in prior_rewards[-100:]:
         episode_rewards_buffer.append(r)
 
-    total_steps    = step_offset       # absolute, continues from last run
-    episode_count  = episode_offset    # absolute, continues from last run
+    total_steps = step_offset  # absolute, continues from last run
+    episode_count = episode_offset  # absolute, continues from last run
     episode_reward = 0.0
-    rollout_step   = 0
+    rollout_step = 0
 
     # Initial observation
     env.reset()
@@ -448,11 +459,11 @@ def train():
                 decision_steps, terminal_steps = env.get_steps(behavior_name)
 
                 if len(terminal_steps) > 0:
-                    reward     = terminal_steps.reward[0]
-                    done       = True
-                    next_obs   = (terminal_steps.obs[0][0]
-                                  if len(terminal_steps.obs) > 0
-                                  else np.zeros(env_cfg['obs_size']))
+                    reward = terminal_steps.reward[0]
+                    done = True
+                    next_obs = (terminal_steps.obs[0][0]
+                                if len(terminal_steps.obs) > 0
+                                else np.zeros(env_cfg['obs_size']))
                     next_value = 0.0
 
                     episode_reward += reward
@@ -467,8 +478,8 @@ def train():
                           f"Avg(100): {avg100:7.3f} | "
                           f"Entropy: {agent.entropy_coef:.4f}")
 
-                    episode_count  += 1
-                    episode_reward  = 0.0
+                    episode_count += 1
+                    episode_reward = 0.0
 
                     env.reset()
                     decision_steps, terminal_steps = env.get_steps(behavior_name)
@@ -477,23 +488,23 @@ def train():
                                 else np.zeros(env_cfg['obs_size']))
 
                 else:
-                    reward     = decision_steps.reward[0]
-                    done       = False
-                    next_obs   = decision_steps.obs[0][0]
+                    reward = decision_steps.reward[0]
+                    done = False
+                    next_obs = decision_steps.obs[0][0]
                     _, next_value, _ = agent.act(next_obs, deterministic=True)
 
                 agent.store_transition(obs, action, reward, value, log_prob, done)
 
-                obs             = next_obs
+                obs = next_obs
                 episode_reward += reward
-                total_steps    += 1
-                rollout_step   += 1
+                total_steps += 1
+                rollout_step += 1
 
                 if total_steps % 500 == 0:
                     total_acts = agent.action_counts.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
-                            [f"A{i}:{100*c/total_acts:.0f}%"
+                            [f"A{i}:{100 * c / total_acts:.0f}%"
                              for i, c in enumerate(agent.action_counts)])
                         print(f"  [Step {total_steps}] Action dist: {dist_str}")
 
@@ -503,7 +514,7 @@ def train():
             rollout_step = 0
 
             # Entropy decays over this run's step budget only
-            run_progress       = (total_steps - step_offset) / max_total_steps
+            run_progress = (total_steps - step_offset) / max_total_steps
             agent.entropy_coef = ENTROPY_START + run_progress * (ENTROPY_END - ENTROPY_START)
 
             # Periodic checkpoint
@@ -539,22 +550,22 @@ def train():
         # Collect all hyperparameters for the plot annotation
         net = behavior_cfg['network_settings']
         hyperparams = {
-            'obs_size':          env_cfg['obs_size'],
-            'act_size':          env_cfg['act_size'],
-            'hidden_size':       net['hidden_units'],
-            'learning_rate':     hp['learning_rate'],
-            'gamma':             agent.gamma,
-            'tau (GAE λ)':       agent.tau,
-            'clip_param':        agent.clip_param,
-            'ppo_epoch':         agent.ppo_epoch,
-            'num_mini_batch':    agent.num_mini_batch,
-            'rollout_steps':     ROLLOUT_STEPS,
-            'value_loss_coef':   agent.value_loss_coef,
-            'entropy_start':     ENTROPY_START,
-            'entropy_end':       ENTROPY_END,
-            'max_grad_norm':     agent.max_grad_norm,
-            'max_steps':         max_total_steps,
-            'device':            str(device),
+            'obs_size': env_cfg['obs_size'],
+            'act_size': env_cfg['act_size'],
+            'hidden_size': net['hidden_units'],
+            'learning_rate': hp['learning_rate'],
+            'gamma': agent.gamma,
+            'tau (GAE λ)': agent.tau,
+            'clip_param': agent.clip_param,
+            'ppo_epoch': agent.ppo_epoch,
+            'num_mini_batch': agent.num_mini_batch,
+            'rollout_steps': ROLLOUT_STEPS,
+            'value_loss_coef': agent.value_loss_coef,
+            'entropy_start': ENTROPY_START,
+            'entropy_end': ENTROPY_END,
+            'max_grad_norm': agent.max_grad_norm,
+            'max_steps': max_total_steps,
+            'device': str(device),
         }
 
         plot_training_results(
@@ -565,7 +576,7 @@ def train():
         print("\n" + "=" * 55)
         print("TRAINING SUMMARY")
         print("=" * 55)
-        print(f"Resumed model    : {RESUME_FROM or 'scratch'}")
+        print(f"Config file      : {config_path}")
         print(f"Steps this run   : {total_steps - step_offset}")
         print(f"Steps total      : {total_steps}")
         print(f"Episodes this run: {episode_count - episode_offset}")
@@ -583,4 +594,22 @@ def train():
 
 
 if __name__ == '__main__':
-    train()
+    config_files = find_config_files('../../configs')
+
+    if not config_files:
+        print("No config files found in configs/ directory!")
+        exit(1)
+
+    print("\n" + "=" * 70)
+    print("MULTI-CONFIG TRAINING")
+    print("=" * 70)
+    print(f"Found {len(config_files)} config files:")
+    for i, cf in enumerate(config_files, 1):
+        print(f"  {i}. {cf}")
+    print("=" * 70 + "\n")
+
+    for i, config_file in enumerate(config_files, 1):
+        print(f"\n{'#' * 70}")
+        print(f"# Running config {i}/{len(config_files)}")
+        print(f"{'#' * 70}\n")
+        train(config_file)
