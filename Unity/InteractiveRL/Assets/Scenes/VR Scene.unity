@@ -257,7 +257,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 169664000}
-  - component: {fileID: 169664002}
   - component: {fileID: 169664001}
   m_Layer: 0
   m_Name: IntractionPointTV
@@ -303,23 +302,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &169664002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 169663999}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: 60eb84bff7c9f4b41a84c6bbe2a60899, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &172578334
 GameObject:
   m_ObjectHideFlags: 0
@@ -999,7 +981,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 314302512}
-  - component: {fileID: 314302513}
   - component: {fileID: 314302514}
   m_Layer: 0
   m_Name: IntractionPointFar
@@ -1024,23 +1005,6 @@ Transform:
   - {fileID: 2067198985}
   m_Father: {fileID: 365118533}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &314302513
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 314302511}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: 612a566f91b719e4a9274e28de6783fd, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!65 &314302514
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2027,7 +1991,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22240b3d9484ba045b7aa5efef5b6d31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  availableTasks: []
+  availableTasks:
+  - {fileID: 11400000, guid: 9a3cdf2271f95e5409863fd773384043, type: 2}
+  - {fileID: 11400000, guid: f9c9698352991654b8371b73ee974e0e, type: 2}
+  - {fileID: 11400000, guid: 53155b5c14a45e145ac8cacfc0744865, type: 2}
+  - {fileID: 11400000, guid: e1bc9741e902c0d479e803f86fe42f06, type: 2}
+  - {fileID: 11400000, guid: 60eb84bff7c9f4b41a84c6bbe2a60899, type: 2}
+  - {fileID: 11400000, guid: 4f2ea06ba42744843829d8db83adc2a2, type: 2}
+  - {fileID: 11400000, guid: 612a566f91b719e4a9274e28de6783fd, type: 2}
   cycleTaskKey: 9
   performTaskKey: 122
   rewardPlusKey: 273
@@ -2324,7 +2295,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 946235336}
-  - component: {fileID: 946235338}
   - component: {fileID: 946235337}
   m_Layer: 0
   m_Name: IntractionPointExit
@@ -2370,23 +2340,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &946235338
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 946235335}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: 9a3cdf2271f95e5409863fd773384043, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &959752517
 GameObject:
   m_ObjectHideFlags: 0
@@ -2435,7 +2388,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1028525873}
-  - component: {fileID: 1028525874}
   - component: {fileID: 1028525875}
   m_Layer: 0
   m_Name: IntractionPointClose
@@ -2460,23 +2412,6 @@ Transform:
   - {fileID: 1483705830}
   m_Father: {fileID: 365118533}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &1028525874
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1028525872}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: f9c9698352991654b8371b73ee974e0e, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!65 &1028525875
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2507,7 +2442,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1051149899}
-  - component: {fileID: 1051149901}
   - component: {fileID: 1051149900}
   m_Layer: 0
   m_Name: IntractionPointCouch
@@ -2553,23 +2487,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &1051149901
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1051149898}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: 53155b5c14a45e145ac8cacfc0744865, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1054337705
 GameObject:
   m_ObjectHideFlags: 0
@@ -3511,7 +3428,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1690877007}
-  - component: {fileID: 1690877008}
   - component: {fileID: 1690877009}
   m_Layer: 0
   m_Name: IntractionPointMiddle
@@ -3536,23 +3452,6 @@ Transform:
   - {fileID: 92174567}
   m_Father: {fileID: 365118533}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &1690877008
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1690877006}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: 4f2ea06ba42744843829d8db83adc2a2, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!65 &1690877009
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3697,7 +3596,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1804388910}
-  - component: {fileID: 1804388912}
   - component: {fileID: 1804388911}
   m_Layer: 0
   m_Name: IntractionPointTable
@@ -3743,23 +3641,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0.5, z: 0}
---- !u!114 &1804388912
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1804388909}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1516585e360d943a53d8d578df90b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  task: {fileID: 11400000, guid: e1bc9741e902c0d479e803f86fe42f06, type: 2}
-  playerTag: Player
-  spotRenderer: {fileID: 0}
-  inRangeColor: {r: 0, g: 1, b: 0, a: 1}
-  outOfRangeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1838763434
 GameObject:
   m_ObjectHideFlags: 0

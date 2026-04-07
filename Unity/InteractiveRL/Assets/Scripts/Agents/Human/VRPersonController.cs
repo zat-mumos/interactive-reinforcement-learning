@@ -65,11 +65,7 @@ namespace Agents.Human
             // Auto-collect tasks from TaskSpots in the scene
             if (availableTasks.Count == 0)
             {
-                foreach (var spot in FindObjectsByType<TaskSpot>(FindObjectsSortMode.None))
-                    if (spot?.task != null && !availableTasks.Contains(spot.task))
-                        availableTasks.Add(spot.task);
-
-                Debug.Log($"[VRPerson] Auto-collected {availableTasks.Count} task(s) from TaskSpots.");
+                Debug.Log($"[VRPerson] There is no available task.");
             }
 
             SetState(NPCController.NPCState.WaitingBetweenTasks);
