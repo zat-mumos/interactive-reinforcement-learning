@@ -13,7 +13,7 @@ namespace Agents.Robot
 
         [Header("Episode Settings")]
         [SerializeField, Tooltip("Max number of decisions before timeout")]
-        private int maxDecisionSteps = 400;           // ~8–25 seconds depending on Decision Period
+        private int maxDecisionSteps = 400;
 
         [SerializeField, Tooltip("Max real time per episode (safety)")]
         private float maxEpisodeDurationSeconds = 60f;
@@ -21,7 +21,6 @@ namespace Agents.Robot
         private float episodeStartTime;
         private int decisionStepCount;
 
-        
         private void Start()
         {
             if (pepperController == null)
@@ -38,7 +37,7 @@ namespace Agents.Robot
             if (communicationManager != null)
             {
                 communicationManager.ResetSimulation();
-                communicationManager.ResetRewardGate(); 
+                communicationManager.ResetRewardGate();
             }
 
             Debug.Log("[PepperAgent] Episode begin – environment reset");
@@ -55,18 +54,18 @@ namespace Agents.Robot
             // 1. Pepper state (one-hot) – 5 values
             sensor.AddOneHotObservation((int)communicationManager.CurrentPepperState, 5);
 
-            // 2. Current NPC Task (one-hot) - 8 value (task id)
-            sensor.AddOneHotObservation((int)communicationManager.CurrentNPCTaskId, 8);                      // single float = task id (0 = no task)
+            // 2. Current NPC Task (one-hot) – 8 values (task id)
+            sensor.AddOneHotObservation((int)communicationManager.CurrentNPCTaskId, 8);
 
             // 3. Normalized distance – 1 value
             float normDist = Mathf.Clamp01(communicationManager.CurrentDistance / 10f);
             sensor.AddObservation(normDist);
 
-            // 4. Handshake flags
+            // 4. Handshake flags – 2 values
             sensor.AddObservation(communicationManager.IsHandshakeInProgress ? 1f : 0f);
             sensor.AddObservation(communicationManager.CanHandshake ? 1f : 0f);
 
-            // 5. Relative position (x,z) normalized
+            // 5. Relative position (x,z) normalized – 2 values
             if (pepperController && communicationManager.NpcController)
             {
                 Vector3 relPos = communicationManager.NpcController.transform.position -
@@ -80,9 +79,7 @@ namespace Agents.Robot
                 sensor.AddObservation(0f);
             }
 
-            // Total ~ 5 + 8 + 1 + 2 + 2 = 18 observations 
-             // Debug.Log($"[ML-Agents] Collecting {sensor.GetObservationSpec().Shape[0]} observations");
-
+            // Total: 5 + 8 + 1 + 2 + 2 = 18 observations
         }
 
         public override void OnActionReceived(ActionBuffers actionBuffers)
@@ -102,28 +99,26 @@ namespace Agents.Robot
             };
 
             communicationManager.ExecutePepperAction(selectedAction);
-            
-            // 1. Count this decision
+
+            // Count this decision
             decisionStepCount++;
 
-            // 2. Small living penalty → encourages finishing quickly
-            AddReward(-0.001f);  
+            // Small living penalty — encourages finishing quickly.
+            // Skipped in VR mode: the human trainer controls all reward signals there.
+            if (!communicationManager.IsVRMode)
+                AddReward(-0.001f);
 
-            // 3. Check termination conditions
+            // Check termination conditions
             if (decisionStepCount >= maxDecisionSteps)
             {
-                // AddReward(-0.2f);
                 EndEpisodeWithReason("Timeout: max steps");
                 return;
             }
 
             if (Time.time - episodeStartTime >= maxEpisodeDurationSeconds)
-            {
-                // AddReward(-0.3f);
                 EndEpisodeWithReason("Timeout: max duration");
-            }
         }
-        
+
         public override void Heuristic(in ActionBuffers actionsOut)
         {
             var discrete = actionsOut.DiscreteActions;
@@ -131,17 +126,19 @@ namespace Agents.Robot
             discrete[0] = 0; // default = DoNothing
 
             if (Input.GetKey(KeyCode.Alpha1) || Input.GetKey(KeyCode.Keypad1)) discrete[0] = 0; // DoNothing
-            if (Input.GetKey(KeyCode.Alpha2) || Input.GetKey(KeyCode.Keypad2)) discrete[0] = 1; // Wait
+            if (Input.GetKey(KeyCode.Alpha2) || Input.GetKey(KeyCode.Keypad2)) discrete[0] = 1; // Talk
             if (Input.GetKey(KeyCode.Alpha3) || Input.GetKey(KeyCode.Keypad3)) discrete[0] = 2; // Look
             if (Input.GetKey(KeyCode.Alpha4) || Input.GetKey(KeyCode.Keypad4)) discrete[0] = 3; // Wave
             if (Input.GetKey(KeyCode.Alpha5) || Input.GetKey(KeyCode.Keypad5)) discrete[0] = 4; // HandShake
         }
 
-        // Public methods called from CommunicationManager
+        // ── Public helpers called from CommunicationManager ───────────────────
 
         public void EndEpisodeWithReason(string reason)
         {
-            Debug.Log($"[Episode End] {reason} | Step: {decisionStepCount} | Time: {(Time.time - episodeStartTime):F1}s | Reward so far: {GetCumulativeReward():F3}");
+            Debug.Log($"[Episode End] {reason} | Step: {decisionStepCount} | " +
+                      $"Time: {(Time.time - episodeStartTime):F1}s | " +
+                      $"Reward so far: {GetCumulativeReward():F3}");
             EndEpisode();
         }
 
