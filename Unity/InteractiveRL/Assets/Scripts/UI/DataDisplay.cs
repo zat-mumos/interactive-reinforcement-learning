@@ -1,3 +1,4 @@
+using Agents;
 using Agents.NPC;
 using Agents.Robot;
 using Managers;
@@ -11,7 +12,7 @@ public class DataDisplay : MonoBehaviour
     public TextMeshProUGUI pepperLogText;
     public TextMeshProUGUI feedbackText;
     public TextMeshProUGUI rewardText;
-    
+
     void Start()
     {
         // Get references if not set in inspector
@@ -19,29 +20,29 @@ public class DataDisplay : MonoBehaviour
         {
             communicationManager = FindFirstObjectByType<CommunicationManager>();
         }
-        
+
         // Display initial state
         UpdateDisplay();
     }
-    
+
     void Update()
     {
         // Update display every frame
         UpdateDisplay();
     }
-    
+
     private void UpdateDisplay()
     {
         if (!communicationManager)
             return;
-        
+
         // Update NPC Display
-        if (communicationManager.NpcController != null && npcLogText != null)
+        if (communicationManager.HumanTransform != null && npcLogText != null)
         {
-            NPCController npc = communicationManager.NpcController;
+            IHumanAgent npc = communicationManager.HumanTransform.GetComponent<IHumanAgent>();
             string stateText = npc.CurrentState.ToString();
             string taskText = npc.CurrentTask != null ? npc.CurrentTask.taskName : "None";
-            
+
             // Color code the state
             string stateColor = GetNPCStateColor(npc.CurrentState);
 
@@ -49,21 +50,21 @@ public class DataDisplay : MonoBehaviour
             npcLogText.text = $"NPC State: <color={stateColor}>{stateText}</color>\n" +
                               $"Task: {taskText}";
         }
-        
+
         // Update Pepper Display
         if (communicationManager.PepperController != null && pepperLogText != null)
         {
             PepperController pepper = communicationManager.PepperController;
             string stateText = pepper.CurrentState.ToString();
             string actionText = pepper.CurrentAction.ToString();
-            
+
             // Color code the state
             string stateColor = GetPepperStateColor(pepper.CurrentState);
 
             // Apply color using rich text tags
             pepperLogText.text = $"Pepper State: <color={stateColor}>{stateText}</color>\n" + $"Action: {actionText}";
         }
-        
+
         // Update Reward Display
         if (communicationManager.PepperAgent != null && rewardText != null)
         {
@@ -71,14 +72,14 @@ public class DataDisplay : MonoBehaviour
             string rewardString = reward.ToString();
             if (reward > 0)
                 rewardString = "+" + rewardString;
-            
+
             // Color code the state
             string stateColor = GetFeedbackColor(reward);
 
             // Apply color using rich text tags
             rewardText.text = $"Cumulative Reward: \n <color={stateColor}>{rewardString}</color>";
         }
-        
+
         // Update Feedback Display
         if (feedbackText != null)
         {
@@ -86,7 +87,7 @@ public class DataDisplay : MonoBehaviour
             string feedbackString = keyboardFeedback.ToString();
             if (keyboardFeedback > 0)
                 feedbackString = "+" + feedbackString;
-            
+
             // Color code the state
             string stateColor = GetFeedbackColor(keyboardFeedback);
 
@@ -94,7 +95,7 @@ public class DataDisplay : MonoBehaviour
             feedbackText.text = $"Last Feedback: <color={stateColor}>{feedbackString}</color>";
         }
     }
-    
+
     private string GetNPCStateColor(NPCController.NPCState state)
     {
         return state switch
@@ -132,7 +133,7 @@ public class DataDisplay : MonoBehaviour
             _ => "#FFFFFF"
         };
     }
-    
+
     private string GetFeedbackColor(float feedback)
     {
         return feedback switch

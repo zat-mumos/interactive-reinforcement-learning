@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using Agents;
 using Agents.NPC;
-using Managers;
 using Tasks;
 using TMPro;
 using UnityEngine;
@@ -8,318 +8,206 @@ using UnityEngine.Events;
 
 namespace Agents.Human
 {
-    public class VRPersonController : MonoBehaviour
+
+    public class VRPersonController : MonoBehaviour, IHumanAgent
     {
-        // ── Free-Task Mode ────────────────────────────────────────────────────
-        [Header("Free Task Mode")]
-        [Tooltip("All NPCTasks the VR player can perform freely, anywhere. " +
-                 "Leave empty to auto-collect one task from every TaskSpot in the scene.")]
-        public List<NPCTask> availableTasks = new List<NPCTask>();
+        // ── Inspector ─────────────────────────────────────────────────────────
+        [Header("Available Tasks")]
+        [Tooltip("Tasks the VR player can perform. Auto-collected from TaskSpots if left empty.")]
+        public List<NPCTask> availableTasks = new();
 
-        [Tooltip("Cycle through available tasks.")]
-        public KeyCode cycleTaskKey = KeyCode.Tab;
-
-        // ── Legacy Spot Mode (kept for non-VR scenes) ─────────────────────────
-        [Header("Task Spots (non-VR / legacy)")]
-        [Tooltip("Leave empty to auto-find all TaskSpots in the scene.")]
-        public List<TaskSpot> taskSpots = new List<TaskSpot>();
-
-        // ── Shared Settings ───────────────────────────────────────────────────
-        [Header("Settings")]
-        [Tooltip("Key the player presses to start the selected/nearby task.")]
+        [Header("Key Bindings")] public KeyCode cycleTaskKey = KeyCode.Tab;
         public KeyCode performTaskKey = KeyCode.Space;
-
-        // ── VR Reward Keys ────────────────────────────────────────────────────
-        [Header("VR Training – Reward Keys")]
-        [Tooltip("Give the agent a positive reward.")]
         public KeyCode rewardPlusKey = KeyCode.UpArrow;
-
-        [Tooltip("Give the agent a negative reward (punishment).")]
         public KeyCode rewardMinusKey = KeyCode.DownArrow;
 
-        [Tooltip("How much reward is added/subtracted per key press.")]
-        public float rewardAmount = 1.0f;
+        [Header("Reward Settings")] public float rewardAmount = 1f;
 
-        // ── State Events ──────────────────────────────────────────────────────
-        [Header("State Events")]
-        public UnityEvent<NPCController.NPCState> onStateChanged;
-        public UnityEvent<NPCTask> onTaskChanged;
+        [Header("References")] [SerializeField]
+        private Transform vrPlayerTransform;
 
-        // ── VR References ─────────────────────────────────────────────────────
-        [Header("VR References")]
-        [Tooltip("Assign the XR Origin / Camera Offset transform here.")]
-        [SerializeField] private Transform vrPlayerTransform;
-
-        [Tooltip("UI Text to show the player's current status.")]
         [SerializeField] private TextMeshProUGUI taskPromptText;
 
-        // ── Runtime State ─────────────────────────────────────────────────────
+        [Header("State Events")] [SerializeField]
+        private UnityEvent<NPCController.NPCState> onStateChanged = new();
+
+        [SerializeField] private UnityEvent<NPCTask> onTaskChanged = new();
+
+        public UnityEvent<NPCController.NPCState> OnStateChanged => onStateChanged;
+        public UnityEvent<NPCTask> OnTaskChanged => onTaskChanged;
+
+        public NPCTask CurrentTask => currentTask;
+        public Transform Transform => vrPlayerTransform != null ? vrPlayerTransform : transform;
+        public NPCController.NPCState CurrentState => currentState;
+
         private NPCTask currentTask;
-        private TaskSpot currentSpot;   // used only in legacy spot mode
-        private TaskSpot nearestSpot;   // used only in legacy spot mode
-
-        private int selectedTaskIndex = 0;
-
+        private int selectedTaskIndex;
         private float taskTimer;
         private bool hasStartedTask;
 
         private NPCController.NPCState currentState = NPCController.NPCState.Idle;
 
-        // Filled at Start if we are in VR mode
-        private CommunicationManager communicationManager;
-        private bool isVRMode = false;
+        // Set by CommunicationManager after it finds us, so we can give rewards.
+        private Agents.Robot.PepperAgent pepperAgent;
 
-        // ── Public API ────────────────────────────────────────────────────────
-        public NPCTask CurrentTask => currentTask;
-        public Transform Transform => vrPlayerTransform != null ? vrPlayerTransform : transform;
-        public void CompleteCurrentTask() => FinishTask();
-
-        public NPCController.NPCState CurrentState
+        private void Start()
         {
-            get => currentState;
-            set
-            {
-                if (currentState == value) return;
-                currentState = value;
-
-                if (currentState == NPCController.NPCState.PerformingTask)
-                    taskTimer = 0f;
-
-                onStateChanged?.Invoke(currentState);
-                UpdatePromptUI();
-            }
-        }
-
-        // ─────────────────────────────────────────────────────────────────────
-        void Start()
-        {
-            // Auto-find XR Origin if not assigned
+            // Auto-find XR Origin if transform not assigned
             if (vrPlayerTransform == null)
             {
                 var xrOrigin = FindFirstObjectByType<Unity.XR.CoreUtils.XROrigin>();
-                if (xrOrigin != null)
-                    vrPlayerTransform = xrOrigin.transform;
-                else
-                    Debug.LogWarning("[VRPersonController] vrPlayerTransform not assigned — using this transform.");
+                vrPlayerTransform = xrOrigin != null ? xrOrigin.transform : transform;
+
+                if (xrOrigin == null)
+                    Debug.LogWarning("[VRPerson] XROrigin not found — using own transform as player position.");
             }
 
-            // Detect VR mode: this component being present means we ARE in the VR scene.
-            // CommunicationManager will also pick this up to disable automated rewards.
-            communicationManager = FindFirstObjectByType<CommunicationManager>();
-            isVRMode = true; // this script only runs when we are in the VR scene
-
-            // Build the free-task list from TaskSpots if not manually assigned
+            // Auto-collect tasks from TaskSpots in the scene
             if (availableTasks.Count == 0)
             {
-                var spots = FindObjectsByType<TaskSpot>(FindObjectsSortMode.None);
-                foreach (var s in spots)
-                    if (s != null && s.task != null && !availableTasks.Contains(s.task))
-                        availableTasks.Add(s.task);
+                foreach (var spot in FindObjectsByType<TaskSpot>(FindObjectsSortMode.None))
+                    if (spot?.task != null && !availableTasks.Contains(spot.task))
+                        availableTasks.Add(spot.task);
 
                 Debug.Log($"[VRPerson] Auto-collected {availableTasks.Count} task(s) from TaskSpots.");
             }
 
-            // Also populate legacy spot list (still used if availableTasks is somehow empty)
-            if (taskSpots.Count == 0)
-            {
-                taskSpots = new List<TaskSpot>(FindObjectsByType<TaskSpot>(FindObjectsSortMode.None));
-            }
-
-            if (onStateChanged == null) onStateChanged = new UnityEvent<NPCController.NPCState>();
-            if (onTaskChanged == null) onTaskChanged = new UnityEvent<NPCTask>();
-
-            selectedTaskIndex = 0;
-            CurrentState = NPCController.NPCState.WaitingBetweenTasks;
+            SetState(NPCController.NPCState.WaitingBetweenTasks);
+            UpdateUI();
         }
 
-        // ─────────────────────────────────────────────────────────────────────
-        void Update()
+        private void Update()
         {
             HandleRewardKeys();
 
             switch (currentState)
             {
                 case NPCController.NPCState.WaitingBetweenTasks:
-                    if (isVRMode)
-                        UpdateWaitingFree();
-                    else
-                        UpdateWaitingSpot();
+                    UpdateWaiting();
                     break;
-
                 case NPCController.NPCState.PerformingTask:
                     UpdatePerforming();
                     break;
             }
         }
 
-        // ── VR free-task waiting ──────────────────────────────────────────────
-        void UpdateWaitingFree()
+        private void UpdateWaiting()
         {
             if (availableTasks.Count == 0) return;
 
-            // Cycle through the task list
             if (Input.GetKeyDown(cycleTaskKey))
             {
                 selectedTaskIndex = (selectedTaskIndex + 1) % availableTasks.Count;
-                UpdatePromptUI();
-                Debug.Log($"[VRPerson] Selected task: {availableTasks[selectedTaskIndex].taskName}");
+                UpdateUI();
+                Debug.Log($"[VRPerson] Selected: {availableTasks[selectedTaskIndex].taskName}");
             }
 
-            // Start the selected task anywhere, no spot required
             if (Input.GetKeyDown(performTaskKey))
-                BeginFreeTask(availableTasks[selectedTaskIndex]);
+                StartTask(availableTasks[selectedTaskIndex]);
         }
 
-        // ── Legacy spot-based waiting (unchanged) ─────────────────────────────
-        void UpdateWaitingSpot()
+        private void UpdatePerforming()
         {
-            TaskSpot insideSpot = null;
-            foreach (var spot in taskSpots)
-            {
-                if (spot != null && spot.PlayerInRange)
-                {
-                    insideSpot = spot;
-                    break;
-                }
-            }
-
-            if (nearestSpot != insideSpot)
-            {
-                nearestSpot = insideSpot;
-                UpdatePromptUI();
-            }
-
-            if (nearestSpot != null && Input.GetKeyDown(performTaskKey))
-                BeginSpotTask(nearestSpot);
-        }
-
-        // ── Performing (shared) ───────────────────────────────────────────────
-        void UpdatePerforming()
-        {
+            // Fire task-started events on the first frame
             if (!hasStartedTask)
             {
                 hasStartedTask = true;
                 taskTimer = 0f;
                 onTaskChanged?.Invoke(currentTask);
                 Debug.Log($"[VRPerson] Started task: {currentTask.taskName}");
+                UpdateUI();
             }
 
             taskTimer += Time.deltaTime;
-
             if (taskTimer >= currentTask.taskDuration)
-            {
-                Debug.Log($"[VRPerson] Completed task: {currentTask.taskName}");
                 FinishTask();
-            }
         }
 
-        // ── Reward keys ───────────────────────────────────────────────────────
-        void HandleRewardKeys()
+        private void HandleRewardKeys()
         {
-            if (!isVRMode || communicationManager == null) return;
-
-            var agent = communicationManager.PepperAgent;
-            if (agent == null) return;
+            if (pepperAgent == null) return;
 
             if (Input.GetKeyDown(rewardPlusKey))
             {
-                agent.AddReward(rewardAmount);
+                pepperAgent.AddReward(rewardAmount);
                 Debug.Log($"[VRPerson] Manual reward: +{rewardAmount}");
             }
             else if (Input.GetKeyDown(rewardMinusKey))
             {
-                agent.AddReward(-rewardAmount);
+                pepperAgent.AddReward(-rewardAmount);
                 Debug.Log($"[VRPerson] Manual reward: -{rewardAmount}");
             }
         }
 
-        // ── Task lifecycle ────────────────────────────────────────────────────
-        void BeginFreeTask(NPCTask task)
+        private void StartTask(NPCTask task)
         {
-            currentSpot = null;
             currentTask = task;
             hasStartedTask = false;
             taskTimer = 0f;
-            CurrentState = NPCController.NPCState.PerformingTask;
+            SetState(NPCController.NPCState.PerformingTask);
         }
 
-        void BeginSpotTask(TaskSpot spot)
+        private void FinishTask()
         {
-            currentSpot = spot;
-            currentTask = spot.task;
-            hasStartedTask = false;
-            taskTimer = 0f;
-            CurrentState = NPCController.NPCState.PerformingTask;
-        }
-
-        void FinishTask()
-        {
+            Debug.Log($"[VRPerson] Finished task: {currentTask?.taskName}");
             currentTask = null;
-            currentSpot = null;
             hasStartedTask = false;
             taskTimer = 0f;
-            CurrentState = NPCController.NPCState.WaitingBetweenTasks;
+            SetState(NPCController.NPCState.WaitingBetweenTasks);
+            UpdateUI();
         }
 
-        // ── Public reset helpers (called by CommunicationManager) ─────────────
+        private void SetState(NPCController.NPCState newState)
+        {
+            if (currentState == newState) return;
+            currentState = newState;
+            onStateChanged?.Invoke(currentState);
+        }
+
         public void ForceStartTask()
         {
             currentTask = null;
-            currentSpot = null;
-            nearestSpot = null;
             hasStartedTask = false;
             taskTimer = 0f;
             selectedTaskIndex = 0;
-
-            Debug.Log(isVRMode
-                ? "[VRPerson] Episode reset — press Tab to cycle tasks, Space to start."
-                : "[VRPerson] Episode reset — walk to a spot and press Space.");
-
-            CurrentState = NPCController.NPCState.WaitingBetweenTasks;
+            SetState(NPCController.NPCState.WaitingBetweenTasks);
+            UpdateUI();
+            Debug.Log("[VRPerson] Episode reset — Tab to cycle tasks, Space to start.");
         }
 
         public void ClearCurrentTask() => FinishTask();
 
-        public void StopNavMeshAgent() { }
+        public void StopMovement()
+        {
+            /* VR player moves themselves */
+        }
 
-        // ── UI ────────────────────────────────────────────────────────────────
-        void UpdatePromptUI()
+        // ── Public helpers ────────────────────────────────────────────────────
+
+        /// <summary>Called by CommunicationManager so we can issue rewards directly.</summary>
+        public void SetPepperAgent(Agents.Robot.PepperAgent agent) => pepperAgent = agent;
+
+        
+        private void UpdateUI()
         {
             if (taskPromptText == null) return;
 
-            switch (currentState)
+            if (currentState == NPCController.NPCState.PerformingTask)
             {
-                case NPCController.NPCState.WaitingBetweenTasks:
-                    if (isVRMode)
-                    {
-                        if (availableTasks.Count > 0)
-                        {
-                            var sel = availableTasks[selectedTaskIndex];
-                            taskPromptText.text =
-                                $"[{cycleTaskKey}] Cycle  [{performTaskKey}] Start\n" +
-                                $"Selected: {sel.taskName}  ({selectedTaskIndex + 1}/{availableTasks.Count})";
-                        }
-                        else
-                        {
-                            taskPromptText.text = "No tasks available";
-                        }
-                    }
-                    else
-                    {
-                        taskPromptText.text = nearestSpot != null
-                            ? $"Press [{performTaskKey}] to perform: {nearestSpot.task.taskName}"
-                            : "Walk to a task spot";
-                    }
-                    break;
-
-                case NPCController.NPCState.PerformingTask:
-                    taskPromptText.text = $"Performing: {currentTask?.taskName}…";
-                    break;
-
-                default:
-                    taskPromptText.text = "";
-                    break;
+                taskPromptText.text = $"Performing: {currentTask?.taskName}…";
+                return;
             }
+
+            if (availableTasks.Count == 0)
+            {
+                taskPromptText.text = "No tasks available";
+                return;
+            }
+
+            var selected = availableTasks[selectedTaskIndex];
+            taskPromptText.text =
+                $"[{cycleTaskKey}] Cycle   [{performTaskKey}] Start\n" +
+                $"Task: {selected.taskName}  ({selectedTaskIndex + 1}/{availableTasks.Count})";
         }
     }
 }
