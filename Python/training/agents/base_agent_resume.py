@@ -326,6 +326,31 @@ def load_rewards_from_csv(filepath):
     return rewards, total_steps, len(rewards)
 
 
+def load_accuracy_from_csv(filepath):
+    """Load accuracy history from a previous run's accuracy CSV.
+    Returns a list of (accuracy, correct, wrong) tuples, one per episode."""
+    history = []
+    if not os.path.exists(filepath):
+        print(f"No accuracy CSV at {filepath} — starting fresh.")
+        return history
+
+    with open(filepath, 'r') as f:
+        next(f)  # skip header
+        for line in f:
+            parts = line.strip().split(',')
+            if len(parts) >= 4:
+                try:
+                    acc     = None if parts[1] == 'N/A' else float(parts[1])
+                    correct = int(parts[2])
+                    wrong   = int(parts[3])
+                    history.append((acc, correct, wrong))
+                except ValueError:
+                    pass
+
+    print(f"Loaded {len(history)} accuracy episodes from {filepath}")
+    return history
+
+
 # Plotting
 
 def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
@@ -442,9 +467,15 @@ def plot_accuracy(accuracy_history, save_path=None):
 # Training
 
 def train(config_path='configs/config.yaml'):
-    RESUME_FROM = "training_logs/run_20260410_004836_fresh/ppo_model_final.pt"
-    RESUME_CSV = "training_logs/run_20260410_004836_fresh/rewards_final.csv"
+    RESUME_FROM         = "training_logs/run_20260410_014851_fresh/ppo_model_final.pt"
+    RESUME_CSV          = "training_logs/run_20260410_014851_fresh/rewards_final.csv"
+    RESUME_ACCURACY_CSV = "training_logs/run_20260410_014851_fresh/accuracy_final.csv"
     UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+
+    # RESUME_FROM         = None
+    # RESUME_CSV          = None
+    # RESUME_ACCURACY_CSV = None
+    # UNITY_BUILD_PATH = None
 
     cfg = load_config(config_path)
     behavior_cfg = cfg['behaviors']['PepperGreeting']
@@ -518,7 +549,7 @@ def train(config_path='configs/config.yaml'):
     # Counters
     all_rewards = list(prior_rewards)
     this_run_rewards = []
-    accuracy_history = []  # list of (accuracy, correct, wrong) per episode
+    accuracy_history = load_accuracy_from_csv(RESUME_ACCURACY_CSV) if RESUME_ACCURACY_CSV else []  # restored from prior run
     episode_rewards_buffer = deque(maxlen=100)
 
     for r in prior_rewards[-100:]:
