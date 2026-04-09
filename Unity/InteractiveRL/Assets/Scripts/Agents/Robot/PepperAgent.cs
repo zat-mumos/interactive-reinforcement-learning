@@ -63,7 +63,7 @@ namespace Agents.Robot
             sensor.AddObservation(communicationManager.IsHandshakeInProgress ? 1f : 0f);
             sensor.AddObservation(communicationManager.CanHandshake ? 1f : 0f);
 
-            // Total: 5 + 8 + 1 + 2 + 2 = 18
+            // Total: 5 + 8 + 1 + 2 = 16
         }
 
         public override void OnActionReceived(ActionBuffers actionBuffers)

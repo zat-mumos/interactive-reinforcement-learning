@@ -1,0 +1,10 @@
+Run started      : 20260410_013641
+Device           : cuda
+Config file      : ..\..\configs\config.yaml
+Resumed model    : training_logs/run_20260410_004836_fresh/ppo_model_final.pt
+Resumed CSV      : training_logs/run_20260410_004836_fresh/rewards_final.csv
+Step offset      : 2016
+Episode offset   : 15
+Max steps (run)  : 2000
+Entropy start    : 0.0194
+Accuracy method  : reward-based (pos>0.05, neg<-0.05)

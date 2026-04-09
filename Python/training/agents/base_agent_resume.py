@@ -4,7 +4,7 @@ from mlagents_envs.side_channel.engine_configuration_channel import EngineConfig
 from mlagents_envs.base_env import ActionTuple
 import numpy as np
 import yaml
-from collections import deque
+from collections import deque, defaultdict
 import torch.nn.functional as F
 import torch.nn as nn
 import matplotlib.pyplot as plt
@@ -21,13 +21,71 @@ def load_config(path='config.yaml'):
 
 
 def find_config_files(config_dir='configs'):
-    """Find all .yaml files in the config directory and return sorted list."""
+    # Find all .yaml files in the config directory and return sorted list.
     config_path = Path(config_dir)
     if not config_path.exists():
         print(f"Config directory not found: {config_dir}")
         return []
     yaml_files = sorted(config_path.glob('*.yaml'))
     return [str(f) for f in yaml_files]
+
+
+REWARD_POSITIVE_THRESHOLD = 0.05
+REWARD_NEGATIVE_THRESHOLD = -0.05
+
+
+class AccuracyTracker:
+    """
+    Derives accuracy purely from the reward signal
+
+    Logic:
+        reward > POSITIVE_THRESHOLD  → agent did the right thing  (correct)
+        reward < NEGATIVE_THRESHOLD  → agent did the wrong thing  (wrong)
+        anything in between          → step is skipped (living penalty etc.)
+    """
+
+    def __init__(self):
+        # Lifetime counters
+        self._total_correct = 0
+        self._total_wrong = 0
+
+        # Per-episode counters (reset each episode)
+        self._ep_correct = 0
+        self._ep_wrong = 0
+
+    def record(self, reward: float) -> None:
+        # Call once per step with the reward received that step
+        if reward > REWARD_POSITIVE_THRESHOLD:
+            self._ep_correct += 1
+            self._total_correct += 1
+        elif reward < REWARD_NEGATIVE_THRESHOLD:
+            self._ep_wrong += 1
+            self._total_wrong += 1
+        # else: living penalty / neutral step — ignore
+
+    def episode_accuracy(self) -> float | None:
+
+        # Accuracy for the episode that just finished
+
+        total = self._ep_correct + self._ep_wrong
+        return self._ep_correct / total if total > 0 else None
+
+    def episode_counts(self) -> tuple[int, int]:
+        # Returns (correct, wrong) for the current episode
+        return self._ep_correct, self._ep_wrong
+
+    def lifetime_accuracy(self) -> float | None:
+        # Overall accuracy across all episodes
+        total = self._total_correct + self._total_wrong
+        return self._total_correct / total if total > 0 else None
+
+    def lifetime_counts(self) -> tuple[int, int]:
+        # Returns (correct, wrong) lifetime totals
+        return self._total_correct, self._total_wrong
+
+    def reset_episode(self) -> None:
+        self._ep_correct = 0
+        self._ep_wrong = 0
 
 
 # Model
@@ -41,7 +99,8 @@ class SimplePPO(nn.Module):
         self.critic = nn.Linear(hidden_size, 1)
         self.apply(self._init_weights)
 
-    def _init_weights(self, module):
+    @staticmethod
+    def _init_weights(module):
         if isinstance(module, nn.Linear):
             nn.init.orthogonal_(module.weight, gain=np.sqrt(2))
             nn.init.constant_(module.bias, 0.0)
@@ -215,18 +274,30 @@ def save_rewards_to_file(all_rewards, filepath, total_steps=0):
         f.write(f"total_steps={total_steps}\n")
         f.write(f"total_episodes={len(all_rewards)}\n")
 
-    print(f"Rewards saved to: {filepath}  "
-          f"(episodes={len(all_rewards)}, steps={total_steps})")
+    print(f"Rewards saved → {filepath}  (episodes={len(all_rewards)}, steps={total_steps})")
+
+
+def save_accuracy_to_file(accuracy_history, filepath):
+    """
+    Writes per-episode accuracy to CSV.
+    Format: Episode, Accuracy, Correct, Wrong
+    """
+    if not accuracy_history:
+        return
+
+    with open(filepath, 'w') as f:
+        f.write("Episode,Accuracy,Correct,Wrong\n")
+        for i, (acc, correct, wrong) in enumerate(accuracy_history, 1):
+            acc_str = f"{acc:.4f}" if acc is not None else "N/A"
+            f.write(f"{i},{acc_str},{correct},{wrong}\n")
+
+    print(f"Accuracy saved → {filepath}  (episodes={len(accuracy_history)})")
 
 
 def load_rewards_from_csv(filepath):
-    """Load reward history from a CSV and its companion .meta file.
-    Returns (rewards_list, total_steps, total_episodes).
-    The .meta file is the source of truth for step count.
-    Falls back to 0 for steps if .meta does not exist (old runs)."""
     rewards = []
     if not os.path.exists(filepath):
-        print(f"No CSV found at {filepath} — starting fresh.")
+        print(f"No CSV at {filepath} — starting fresh.")
         return rewards, 0, 0
 
     with open(filepath, 'r') as f:
@@ -249,13 +320,10 @@ def load_rewards_from_csv(filepath):
                 if k == 'total_steps':
                     total_steps = int(v)
     else:
-        print(f"  No .meta file found — step count will start from 0 "
-              f"(run once more to persist it going forward).")
+        print("  No .meta file — step count starts from 0.")
 
-    total_episodes = len(rewards)
-    print(f"Loaded {total_episodes} episodes from {filepath}  "
-          f"(steps so far: {total_steps})")
-    return rewards, total_steps, total_episodes
+    print(f"Loaded {len(rewards)} episodes from {filepath}  (steps: {total_steps})")
+    return rewards, total_steps, len(rewards)
 
 
 # Plotting
@@ -305,8 +373,7 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
         # Split params into two columns for a compact two-row table layout
         keys = list(hyperparams.keys())
         values = [str(v) for v in hyperparams.values()]
-        n = len(keys)
-        mid = (n + 1) // 2
+        mid = (len(keys) + 1) // 2
         col1_k, col1_v = keys[:mid], values[:mid]
         col2_k, col2_v = keys[mid:], values[mid:]
         # Pad shorter column so both have equal rows
@@ -336,21 +403,50 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
 
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
-        print(f"Plot saved to: {save_path}")
+        print(f"Plot saved → {save_path}")
+    plt.close()
+
+
+def plot_accuracy(accuracy_history, save_path=None):
+    """Plot accuracy over episodes with a moving average."""
+    # Filter to episodes that had meaningful feedback
+    scored = [(i + 1, acc) for i, (acc, _, _) in enumerate(accuracy_history) if acc is not None]
+    if not scored:
+        print("No accuracy data to plot.")
+        return
+
+    episodes = [e for e, _ in scored]
+    accuracies = [a for _, a in scored]
+
+    window = min(50, len(accuracies))
+    moving_avg = [np.mean(accuracies[max(0, i - window + 1): i + 1])
+                  for i in range(len(accuracies))]
+
+    fig, ax = plt.subplots(figsize=(12, 5))
+    ax.plot(episodes, accuracies, 'b-', alpha=0.3, linewidth=1, label='Episode Accuracy')
+    ax.plot(episodes, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
+    ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
+    ax.set_xlabel('Episode')
+    ax.set_ylabel('Accuracy')
+    ax.set_title('Action Accuracy over Episodes\n(based on reward signal: positive = correct, negative = wrong)')
+    ax.set_ylim(-0.05, 1.05)
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    if save_path:
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
+        print(f"Accuracy plot saved → {save_path}")
     plt.close()
 
 
 # Training
 
 def train(config_path='configs/config.yaml'):
-    """Train with a single config file as default"""
-
     RESUME_FROM = "training_logs/run_20260410_004836_fresh/ppo_model_final.pt"
     RESUME_CSV = "training_logs/run_20260410_004836_fresh/rewards_final.csv"
-    UNITY_BUILD_PATH =  "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
     cfg = load_config(config_path)
-
     behavior_cfg = cfg['behaviors']['PepperGreeting']
     hp = behavior_cfg['hyperparameters']
     engine_cfg = cfg['engine_settings']
@@ -368,26 +464,24 @@ def train(config_path='configs/config.yaml'):
 
     behavior_name = list(env.behavior_specs.keys())[0]
 
-    # Init agent
+    # Init agent + accuracy tracker
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     agent = PPOAgent(cfg, device=device)
+    tracker = AccuracyTracker()
 
     # Load previous state
     prior_rewards = []
     step_offset = 0
     episode_offset = 0
 
-    if RESUME_FROM is not None:
-        if os.path.exists(RESUME_FROM):
-            print(f"Loading checkpoint: {RESUME_FROM}")
-            ckpt_steps, ckpt_episodes = agent.load(RESUME_FROM)
-            print(f"  Entropy restored: {agent.entropy_coef:.4f}")
-        else:
-            print(f"WARNING: checkpoint not found at '{RESUME_FROM}' — starting fresh.")
+    if RESUME_FROM and os.path.exists(RESUME_FROM):
+        print(f"Loading checkpoint: {RESUME_FROM}")
+        agent.load(RESUME_FROM)
+        print(f"  Entropy restored: {agent.entropy_coef:.4f}")
+    elif RESUME_FROM:
+        print(f"WARNING: checkpoint not found at '{RESUME_FROM}' — starting fresh.")
 
-    if RESUME_CSV is not None:
-        # CSV + .meta is the definitive source for step and episode offsets.
-        # Even if the checkpoint didn't store them (old format), the meta file will.
+    if RESUME_CSV:
         prior_rewards, step_offset, episode_offset = load_rewards_from_csv(RESUME_CSV)
         print(f"  Resuming from episode {episode_offset}, step {step_offset}")
 
@@ -413,23 +507,25 @@ def train(config_path='configs/config.yaml'):
         f.write(f"Episode offset   : {episode_offset}\n")
         f.write(f"Max steps (run)  : {max_total_steps}\n")
         f.write(f"Entropy start    : {ENTROPY_START:.4f}\n")
+        f.write(f"Accuracy method  : reward-based "
+                f"(pos>{REWARD_POSITIVE_THRESHOLD}, neg<{REWARD_NEGATIVE_THRESHOLD})\n")
 
     print(f"\nTraining on {device} | logs → {output_dir}")
     print(f"Config: {config_path}")
     print(f"Episodes : {episode_offset} → ...")
     print(f"Steps    : {step_offset} → {step_offset + max_total_steps}\n")
 
-    # Counters — all start from previous run's end
-    all_rewards = list(prior_rewards)  # full history for CSV
-    this_run_rewards = []  # only new episodes
+    # Counters
+    all_rewards = list(prior_rewards)
+    this_run_rewards = []
+    accuracy_history = []  # list of (accuracy, correct, wrong) per episode
     episode_rewards_buffer = deque(maxlen=100)
 
-    # Pre-seed buffer with last 100 prior rewards for a smooth Avg(100)
     for r in prior_rewards[-100:]:
         episode_rewards_buffer.append(r)
 
-    total_steps = step_offset  # absolute, continues from last run
-    episode_count = episode_offset  # absolute, continues from last run
+    total_steps = step_offset
+    episode_count = episode_offset
     episode_reward = 0.0
     rollout_step = 0
 
@@ -463,8 +559,11 @@ def train(config_path='configs/config.yaml'):
                     reward = terminal_steps.reward[0]
                     done = True
                     next_obs = (terminal_steps.obs[0][0]
-                                if len(terminal_steps.obs) > 0
-                                else np.zeros(env_cfg['obs_size']))
+                                if terminal_steps.obs else np.zeros(env_cfg['obs_size']))
+
+                    # Record this step's reward for accuracy
+                    tracker.record(reward)
+
                     next_value = 0.0
 
                     episode_reward += reward
@@ -473,11 +572,23 @@ def train(config_path='configs/config.yaml'):
                     episode_rewards_buffer.append(episode_reward)
                     avg100 = np.mean(episode_rewards_buffer)
 
+                    # ── Episode accuracy summary ──────────────────────────────
+                    ep_acc = tracker.episode_accuracy()
+                    ep_correct, ep_wrong = tracker.episode_counts()
+                    accuracy_history.append((ep_acc, ep_correct, ep_wrong))
+                    tracker.reset_episode()
+
+                    acc_display = f"{ep_acc * 100:.1f}%" if ep_acc is not None else "N/A"
+                    lt_acc = tracker.lifetime_accuracy()
+                    lt_display = f"{lt_acc * 100:.1f}%" if lt_acc is not None else "N/A"
+
                     print(f"Episode {episode_count:5d} | "
                           f"Steps: {total_steps:7d} | "
-                          f"Ep reward: {episode_reward:7.3f} | "
+                          f"Reward: {episode_reward:7.3f} | "
                           f"Avg(100): {avg100:7.3f} | "
-                          f"Entropy: {agent.entropy_coef:.4f}")
+                          f"Entropy: {agent.entropy_coef:.4f} | "
+                          f"Acc: {acc_display} ({ep_correct}✓ {ep_wrong}✗) | "
+                          f"Lifetime: {lt_display}")
 
                     episode_count += 1
                     episode_reward = 0.0
@@ -494,6 +605,9 @@ def train(config_path='configs/config.yaml'):
                     next_obs = decision_steps.obs[0][0]
                     _, next_value, _ = agent.act(next_obs, deterministic=True)
 
+                    # Record mid-episode steps too
+                    tracker.record(reward)
+
                 agent.store_transition(obs, action, reward, value, log_prob, done)
 
                 obs = next_obs
@@ -505,8 +619,8 @@ def train(config_path='configs/config.yaml'):
                     total_acts = agent.action_counts.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
-                            [f"A{i}:{100 * c / total_acts:.0f}%"
-                             for i, c in enumerate(agent.action_counts)])
+                            f"A{i}:{100 * c / total_acts:.0f}%"
+                            for i, c in enumerate(agent.action_counts))
                         print(f"  [Step {total_steps}] Action dist: {dist_str}")
 
             # PPO update
@@ -520,14 +634,14 @@ def train(config_path='configs/config.yaml'):
 
             # Periodic checkpoint
             if episode_count % 100 == 0 and episode_count > episode_offset:
-                model_path = os.path.join(output_dir,
-                                          f'ppo_model_ep{episode_count}.pt')
-                agent.save(model_path,
-                           total_steps=total_steps,
-                           episode_count=episode_count)
+                model_path = os.path.join(output_dir, f'ppo_model_ep{episode_count}.pt')
+                agent.save(model_path, total_steps=total_steps, episode_count=episode_count)
+
                 save_rewards_to_file(all_rewards,
                                      os.path.join(output_dir, 'rewards.csv'),
                                      total_steps=total_steps)
+                save_accuracy_to_file(accuracy_history,
+                                      os.path.join(output_dir, 'accuracy.csv'))
                 print(f"  Checkpoint saved → {model_path}")
 
     except KeyboardInterrupt:
@@ -539,16 +653,27 @@ def train(config_path='configs/config.yaml'):
     finally:
         env.close()
 
+        # Final saves
         final_model = os.path.join(output_dir, 'ppo_model_final.pt')
-        agent.save(final_model,
-                   total_steps=total_steps,
-                   episode_count=episode_count)
+        agent.save(final_model, total_steps=total_steps, episode_count=episode_count)
         print(f"Final model → {final_model}")
 
         final_csv = os.path.join(output_dir, 'rewards_final.csv')
         save_rewards_to_file(all_rewards, final_csv, total_steps=total_steps)
+        save_accuracy_to_file(accuracy_history,
+                              os.path.join(output_dir, 'accuracy_final.csv'))
 
-        # Collect all hyperparameters for the plot annotation
+        # Print lifetime summary
+        lt_correct, lt_wrong = tracker.lifetime_counts()
+        lt_acc = tracker.lifetime_accuracy()
+        if lt_acc is not None:
+            bar = '█' * int(lt_acc * 30) + '░' * (30 - int(lt_acc * 30))
+            print(f"\n── Lifetime Accuracy ─────────────────────────────")
+            print(f"  {bar}  {lt_acc * 100:.1f}%")
+            print(f"  Correct: {lt_correct}  |  Wrong: {lt_wrong}  |  "
+                  f"Total scored: {lt_correct + lt_wrong}")
+            print(f"──────────────────────────────────────────────────")
+
         net = behavior_cfg['network_settings']
         hyperparams = {
             'obs_size': env_cfg['obs_size'],
@@ -573,6 +698,9 @@ def train(config_path='configs/config.yaml'):
             all_rewards,
             save_path=os.path.join(output_dir, 'training_plot_final.png'),
             hyperparams=hyperparams)
+
+        plot_accuracy(accuracy_history,
+            save_path=os.path.join(output_dir, 'accuracy_plot_final.png'))
 
         print("\n" + "=" * 55)
         print("TRAINING SUMMARY")
