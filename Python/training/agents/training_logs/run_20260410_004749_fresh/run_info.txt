@@ -1,9 +1,0 @@
-Run started      : 20260410_004749
-Device           : cuda
-Config file      : ..\..\configs\config.yaml
-Resumed model    : scratch
-Resumed CSV      : none
-Step offset      : 0
-Episode offset   : 0
-Max steps (run)  : 2000
-Entropy start    : 0.1000
