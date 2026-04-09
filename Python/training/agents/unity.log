@@ -30,13 +30,59 @@
     "memorysetup-temp-allocator-size-gfx=262144"
 Mono path[0] = 'D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Data/Build/InteractiveRL_Data/Managed'
 Mono config path = 'D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Data/Build/MonoBleedingEdge/etc'
+Found 1 interfaces on host : 0) 192.168.132.62
+Player connection [23348]  Target information:
+
+Player connection [23348]  * "[IP] 192.168.132.62 [Port] 55000 [Flags] 2 [Guid] 323677191 [EditorId] 3800224835 [Version] 1048832 [Id] WindowsPlayer(2,MyCoolPC) [Debug] 0 [PackageName] WindowsPlayer [ProjectName] InteractiveRL" 
+
+Player connection [23348] Started UDP target info broadcast (1) on [225.0.0.222:54997].
+
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
 Initialize engine version: 6000.0.59f2 (ef281c76c3c1)
 [Subsystems] Discovering subsystems at path D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Data/Build/InteractiveRL_Data/UnitySubsystems
+[Subsystems] No descriptors matched for  examples in UnitySubsystems/UnityMockHMD/UnitySubsystemsManifest.json.
+[Subsystems] 1 'inputs' descriptors matched in UnitySubsystems/UnityMockHMD/UnitySubsystemsManifest.json
+[Subsystems] 1 'displays' descriptors matched in UnitySubsystems/UnityMockHMD/UnitySubsystemsManifest.json
+[Subsystems] No descriptors matched for  meshings in UnitySubsystems/UnityMockHMD/UnitySubsystemsManifest.json.
+[Subsystems] No descriptors matched for  examples in UnitySubsystems/UnityOpenXR/UnitySubsystemsManifest.json.
+[Subsystems] 1 'inputs' descriptors matched in UnitySubsystems/UnityOpenXR/UnitySubsystemsManifest.json
+[Subsystems] 1 'displays' descriptors matched in UnitySubsystems/UnityOpenXR/UnitySubsystemsManifest.json
+[Subsystems] No descriptors matched for  meshings in UnitySubsystems/UnityOpenXR/UnitySubsystemsManifest.json.
 kGfxThreadingModeSplitJobs is not supported on Direct3D 11. Reverting to kGfxThreadingModeClientWorkerJobs instead.
 GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:32.719][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:32.719][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:32.720][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:32.720][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [23348] [00:33:32.720][Info   ] Available Layers: (0)
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+[XR] [23348] [00:33:32.720][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
 Direct3D:
     Version:  Direct3D 11.0 [level 11.1]
     Renderer: NVIDIA GeForce RTX 3060 Laptop GPU (ID=0x2560)
@@ -44,27 +90,687 @@ Direct3D:
     VRAM:     5996 MB
     Driver:   32.0.15.8129
 Begin MonoManager ReloadAssembly
-- Loaded All Assemblies, in  0.133 seconds
-- Finished resetting the current domain, in  0.002 seconds
+Symbol file LoadedFromMemory is not a mono symbol file
+- Loaded All Assemblies, in  0.157 seconds
+- Finished resetting the current domain, in  0.003 seconds
 [Physics::Module] Selected backend.
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
+XRGeneral Settings awakening...
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+UnityEngine.XR.Management.XRGeneralSettings:Awake () (at ./Library/PackageCache/com.unity.xr.management@e3a3882b360a/Runtime/XRGeneralSettings.cs:88)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+[XR] Time interace not found - delta time prediction disabled.
+[Subsystems] OpenXR XR Plugin successfully registered Provider for OpenXR Display
+[Subsystems] OpenXR XR Plugin successfully registered Provider for OpenXR Input
+[Subsystems] OpenXR XR Plugin successfully registered Provider for OpenXR Display
+[Subsystems] Loading plugin UnityOpenXR for subsystem OpenXR Display...
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:33.466][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:33.466][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:33.467][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed to find default runtime with RuntimeInterface::LoadRuntime()
+Error [GENERAL | xrEnumerateInstanceExtensionProperties | OpenXR-Loader] : Failed querying extension properties
+[XR] [23348] [00:33:33.467][Error  ] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE
+[XR] [23348] [00:33:33.467][Info   ] Available Layers: (0)
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeManifestFile::FindManifestFiles - failed to find active runtime file in registry
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - unknown error
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : RuntimeInterface::LoadRuntimes - failed to load a runtime
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : Failed loading runtime information
+Error [GENERAL | xrCreateInstance | OpenXR-Loader] : xrCreateInstance failed
+[XR] [23348] [00:33:33.467][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE
+[Subsystems] Failed to initialize subsystem OpenXR Display [error: 1]
+[XR] [23348] [00:33:33.469][Error  ] xrPollEvent: XR_ERROR_FUNCTION_UNSUPPORTED
+[XR] [23348] [00:33:33.469][Info   ] 
+
+==== Start Unity OpenXR Diagnostic Report ====
+
+
+[XR] [23348] [00:33:33.470][Info   ] ==== Report Reason: System Shutdown ====
+
+
+[XR] [23348] [00:33:33.470][Info   ] ==== OpenXR Init Info ====
+[XR] [23348] [00:33:33.470][Info   ] 
+[XR] [23348] [00:33:33.470][Info   ] Stage 1 Missing Entry Points: (1)
+[XR] [23348] [00:33:33.470][Info   ]   xrInitializeLoaderKHR
+[XR] [23348] [00:33:33.470][Info   ] 
+[XR] [23348] [00:33:33.470][Info   ] ==== OpenXR Runtime Info ====
+[XR] [23348] [00:33:33.470][Info   ] 
+[XR] [23348] [00:33:33.470][Info   ] Available Layers: (0)
+[XR] [23348] [00:33:33.470][Info   ] 
+[XR] [23348] [00:33:33.470][Info   ] ==== Last 20 non-XR_SUCCESS returns ====
+[XR] [23348] [00:33:33.470][Info   ] [FAILURE] xrEnumerateInstanceExtensionProperties: XR_ERROR_RUNTIME_UNAVAILABLE (4x)
+[XR] [23348] [00:33:33.470][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_UNAVAILABLE (1x)
+[XR] [23348] [00:33:33.470][Info   ] [FAILURE] xrPollEvent: XR_ERROR_FUNCTION_UNSUPPORTED (1x)
+[XR] [23348] [00:33:33.470][Info   ] 
+[XR] [23348] [00:33:33.470][Info   ] ==== Last 20 Events ====
+[XR] [23348] [00:33:33.470][Info   ] 
+
+==== End Unity OpenXR Diagnostic Report ====
+
+
 <RI> Initializing input.
 Using Windows.Gaming.Input
 <RI> Input initialized.
-UnloadTime: 0.592300 ms
+UnloadTime: 1.034500 ms
 Failed to create agent because there is no valid NavMesh
 Registered Communicator in Agent.
-[NPC State] WaitingBetweenTasks
-[PepperAgent] Episode begin – environment reset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Unity.MLAgents.Agent:Awake () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:383)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+[CommManager] NPC mode — automated rewards active.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Managers.CommunicationManager:SetupHumanAgent () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:149)
+Managers.CommunicationManager:Start () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:98)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+[NPC] Force-starting task: MoveToTable
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.NPC.NPCController:ForceStartTask () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:260)
+Managers.CommunicationManager:ResetHuman () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:295)
+Managers.CommunicationManager:ResetSimulation () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:273)
+Agents.Robot.PepperAgent:OnEpisodeBegin () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/Robot/PepperAgent.cs:39)
+Unity.MLAgents.Agent:_AgentReset () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1350)
+Unity.MLAgents.Academy:ForcedFullReset () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:560)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:574)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+[PepperAgent] Episode started.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.Robot.PepperAgent:OnEpisodeBegin () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/Robot/PepperAgent.cs:42)
+Unity.MLAgents.Agent:_AgentReset () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1350)
+Unity.MLAgents.Academy:ForcedFullReset () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:560)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:574)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
 RenderGraph is now enabled.
-NPC now doing: Handshake
-[NPC State] Transitioning
-[NPC State] SearchingForTarget
-[NPC State] MovingToTask
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset) (at ./Library/PackageCache/com.unity.render-pipelines.universal@2a2241f53fcd/Runtime/UniversalRenderPipeline.cs:259)
+UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline () (at ./Library/PackageCache/com.unity.render-pipelines.universal@2a2241f53fcd/Runtime/Data/UniversalRenderPipelineAsset.cs:793)
+UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline () (at C:/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineAsset.cs:15)
+UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline (UnityEngine.Rendering.RenderPipelineAsset) (at C:/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineManager.cs:165)
+UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal (UnityEngine.Rendering.RenderPipelineAsset,intptr,UnityEngine.Object) (at C:/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineManager.cs:139)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
 <color=#0099bc><b>DOTWEEN ► </b></color>Max Tweens reached: capacity has automatically been increased from 200/50 to 500/50. Use DOTween.SetTweensCapacity to set it manually at startup
-[NPC State] PerformingTask
-Playing animation clip: anim_HandshakeNPC
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:LogWarning (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:213)
+DG.Tweening.Core.Debugger:LogWarning (object,DG.Tweening.Tween)
+DG.Tweening.Core.TweenManager:GetTweener<UnityEngine.Quaternion, UnityEngine.Vector3, DG.Tweening.Plugins.Options.QuaternionOptions> ()
+DG.Tweening.DOTween:ApplyTo<UnityEngine.Quaternion, UnityEngine.Vector3, DG.Tweening.Plugins.Options.QuaternionOptions> (DG.Tweening.Core.DOGetter`1<UnityEngine.Quaternion>,DG.Tweening.Core.DOSetter`1<UnityEngine.Quaternion>,UnityEngine.Vector3,single,DG.Tweening.Plugins.Core.ABSTweenPlugin`3<UnityEngine.Quaternion, UnityEngine.Vector3, DG.Tweening.Plugins.Options.QuaternionOptions>)
+DG.Tweening.DOTween:To (DG.Tweening.Core.DOGetter`1<UnityEngine.Quaternion>,DG.Tweening.Core.DOSetter`1<UnityEngine.Quaternion>,UnityEngine.Vector3,single)
+DG.Tweening.ShortcutExtensions:DORotate (UnityEngine.Transform,UnityEngine.Vector3,single,DG.Tweening.RotateMode)
+Agents.NPC.NPCAnimationController/<RotateToTargetCoroutine>d__7:MoveNext () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCAnimationController.cs:57)
+UnityEngine.SetupCoroutine:InvokeMoveNext (System.Collections.IEnumerator,intptr) (at C:/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+UnityEngine.MonoBehaviour:StartCoroutineManaged2 (System.Collections.IEnumerator)
+UnityEngine.MonoBehaviour:StartCoroutine (System.Collections.IEnumerator) (at C:/build/output/unity/unity/Runtime/Export/Scripting/MonoBehaviour.bindings.cs:114)
+Agents.NPC.NPCController:UpdateMoving () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:191)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:112)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 213)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[CommManager] New task started: MoveToTable (id=4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Managers.CommunicationManager:Log (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:399)
+Managers.CommunicationManager:OnHumanTaskChanged (Tasks.NPCTask) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:333)
+UnityEngine.Events.InvokableCall`1<Tasks.NPCTask>:Invoke (Tasks.NPCTask) (at C:/build/output/unity/unity/Runtime/Export/UnityEvent/UnityEvent.cs:219)
+UnityEngine.Events.UnityEvent`1<Tasks.NPCTask>:Invoke (Tasks.NPCTask) (at C:/build/output/unity/unity/artifacts/generated/UnityEvent/UnityEvent_1.cs:57)
+Agents.NPC.NPCController:UpdatePerforming () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:210)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:115)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Playing animation clip: anim_idle
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.NPC.NPCAnimationController:PlayTaskAnimation (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCAnimationController.cs:48)
+Agents.NPC.NPCController:UpdatePerforming () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:213)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:115)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[CommManager] Reward +0.00 | Task 4 | Action DoNothing | Correct: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Managers.CommunicationManager:Log (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:399)
+Managers.CommunicationManager:EvaluateReward (Agents.Robot.PepperController/AgentAction) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:245)
+Managers.CommunicationManager:ExecutePepperAction (Agents.Robot.PepperController/AgentAction) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:203)
+Agents.Robot.PepperAgent:OnActionReceived (Unity.MLAgents.Actuators.ActionBuffers) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/Robot/PepperAgent.cs:74)
+Unity.MLAgents.Actuators.VectorActuator:OnActionReceived (Unity.MLAgents.Actuators.ActionBuffers) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Actuators/VectorActuator.cs:76)
+Unity.MLAgents.Actuators.ActuatorManager:ExecuteActions () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Actuators/ActuatorManager.cs:295)
+Unity.MLAgents.Agent:AgentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1395)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:601)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[NPC] Task complete: MoveToTable
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.NPC.NPCController:UpdatePerforming () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:220)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:115)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[NPC] Picked task: MoveToTable
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.NPC.NPCController:PickRandomTask () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:239)
+Agents.NPC.NPCController:UpdateWaiting () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:133)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:103)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[CommManager] New task started: MoveToTable (id=4)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Managers.CommunicationManager:Log (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:399)
+Managers.CommunicationManager:OnHumanTaskChanged (Tasks.NPCTask) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:333)
+UnityEngine.Events.InvokableCall`1<Tasks.NPCTask>:Invoke (Tasks.NPCTask) (at C:/build/output/unity/unity/Runtime/Export/UnityEvent/UnityEvent.cs:219)
+UnityEngine.Events.UnityEvent`1<Tasks.NPCTask>:Invoke (Tasks.NPCTask) (at C:/build/output/unity/unity/artifacts/generated/UnityEvent/UnityEvent_1.cs:57)
+Agents.NPC.NPCController:UpdatePerforming () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:210)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:115)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Playing animation clip: anim_idle
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Agents.NPC.NPCAnimationController:PlayTaskAnimation (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCAnimationController.cs:48)
+Agents.NPC.NPCController:UpdatePerforming () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:213)
+Agents.NPC.NPCController:Update () (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/NPC/NPCController.cs:115)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[CommManager] Reward +0.00 | Task 4 | Action DoNothing | Correct: True
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:Log (UnityEngine.LogType,object) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:60)
+UnityEngine.Debug:Log (object) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:123)
+Managers.CommunicationManager:Log (string) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:399)
+Managers.CommunicationManager:EvaluateReward (Agents.Robot.PepperController/AgentAction) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:245)
+Managers.CommunicationManager:ExecutePepperAction (Agents.Robot.PepperController/AgentAction) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Managers/CommunicationManager.cs:203)
+Agents.Robot.PepperAgent:OnActionReceived (Unity.MLAgents.Actuators.ActionBuffers) (at D:/jozavat/MAS/Semester4/R&D/docs/gitlab/Unity/InteractiveRL/Assets/Scripts/Agents/Robot/PepperAgent.cs:74)
+Unity.MLAgents.Actuators.VectorActuator:OnActionReceived (Unity.MLAgents.Actuators.ActionBuffers) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Actuators/VectorActuator.cs:76)
+Unity.MLAgents.Actuators.ActuatorManager:ExecuteActions () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Actuators/ActuatorManager.cs:295)
+Unity.MLAgents.Agent:AgentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1395)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:601)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 123)
+
+Fewer observations (16) made than vector observation size (18). The observations will be padded.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at C:/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:35)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/DebugLogHandler.cs:9)
+UnityEngine.Logger:LogFormat (UnityEngine.LogType,string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Logging/Logger.cs:138)
+UnityEngine.Debug:LogWarningFormat (string,object[]) (at C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs:220)
+Unity.MLAgents.Sensors.VectorSensor:Write (Unity.MLAgents.Sensors.ObservationWriter) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Sensors/VectorSensor.cs:56)
+Unity.MLAgents.Policies.HeuristicPolicy:StepSensors (System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:133)
+Unity.MLAgents.Policies.HeuristicPolicy:RequestDecision (Unity.MLAgents.AgentInfo,System.Collections.Generic.List`1<Unity.MLAgents.Sensors.ISensor>) (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Policies/HeuristicPolicy.cs:38)
+Unity.MLAgents.Agent:SendInfoToBrain () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1137)
+Unity.MLAgents.Agent:SendInfo () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Agent.cs:1377)
+Unity.MLAgents.Academy:EnvironmentStep () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:585)
+Unity.MLAgents.AcademyFixedUpdateStepper:FixedUpdate () (at ./Library/PackageCache/com.unity.ml-agents@592fae96fab2/Runtime/Academy.cs:43)
+
+(Filename: C:/build/output/unity/unity/Runtime/Export/Debug/Debug.bindings.cs Line: 220)
+
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+PlayerConnection::Cleanup##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1775774025885,"processId":20396,"allocatedMemory":584675,"memoryLabels":[{"Default":136},{"Thread":1792},{"Manager":536939},{"VFX":-104},{"GfxDevice":72},{"GfxThread":5376},{"Serialization":520},{"JobScheduler":32768},{"String":300},{"HashMap":3584},{"PoolAlloc":768},{"VR":7088},{"Video":144},{"NativeArray":372},{"Subsystems":-5200},{"CoreBusinessMetrics":120}]}

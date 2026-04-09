@@ -345,8 +345,9 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
 def train(config_path='configs/config.yaml'):
     """Train with a single config file as default"""
 
-    RESUME_FROM = None
-    RESUME_CSV = None
+    RESUME_FROM = "training_logs/run_20260410_004836_fresh/ppo_model_final.pt"
+    RESUME_CSV = "training_logs/run_20260410_004836_fresh/rewards_final.csv"
+    UNITY_BUILD_PATH =  "../../../Data/Build/InteractiveRL.exe"
 
     cfg = load_config(config_path)
 
@@ -362,7 +363,7 @@ def train(config_path='configs/config.yaml'):
     # Connect to Unity
     channel = EngineConfigurationChannel()
     channel.set_configuration_parameters(time_scale=engine_cfg['time_scale'])
-    env = UnityEnvironment(file_name=None, side_channels=[channel])
+    env = UnityEnvironment(file_name=UNITY_BUILD_PATH, side_channels=[channel])
     env.reset()
 
     behavior_name = list(env.behavior_specs.keys())[0]

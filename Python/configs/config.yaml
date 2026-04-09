@@ -14,7 +14,7 @@ behaviors:
     reward_signals:
       extrinsic:
         gamma: 0.99
-    max_steps: 3000
+    max_steps: 2000
     rollout_steps: 32
     max_grad_norm: 0.5
 
