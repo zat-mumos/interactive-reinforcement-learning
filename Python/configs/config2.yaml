@@ -19,7 +19,7 @@ behaviors:
     max_grad_norm: 0.5
 
 env_settings:
-  obs_size: 18
+  obs_size: 16
   act_size: 5
 
 engine_settings:

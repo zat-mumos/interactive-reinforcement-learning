@@ -2487,18 +2487,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pepperController: {fileID: 6747602875816051994}
-  npcController: {fileID: 1920598912}
+  pepperAgent: {fileID: 6747602875816051998}
   interactionDistanceThreshold: 3
   handshakeCooldown: 3
-  keyWait: 105
-  keyDoNothing: 119
-  keyLook: 104
-  keyWave: 108
-  keyHandshake: 114
-  feedbackPlus: 273
-  feedbackMinus: 274
-  pepperAgent: {fileID: 6747602875816051998}
-  keyboardFeedbackAmount: 1
+  keyboardRewardAmount: 1
   logInteractions: 1
 --- !u!1 &1792271369
 GameObject:
@@ -2640,17 +2632,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1838763434}
   m_CullTransparentMesh: 1
---- !u!114 &1920598912 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 457964838486176530, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
-  m_PrefabInstance: {fileID: 5882563140593273652}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7148cf78d9e230479302670999985c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &2005574632
 GameObject:
   m_ObjectHideFlags: 0
@@ -3002,12 +2983,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4715299576254980323, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: m_BrainParameters.VectorObservationSize
-      value: 18
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
+      propertyPath: maxDecisionSteps
+      value: 400
       objectReference: {fileID: 0}
     - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: communicationManager
       value: 
       objectReference: {fileID: 1707967906}
+    - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
+      propertyPath: maxEpisodeDurationSeconds
+      value: 120
+      objectReference: {fileID: 0}
     - target: {fileID: 8188120975843224763, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.2
@@ -3050,7 +3039,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8456039903437502541, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: DecisionStep
-      value: 10
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8456039903437502541, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: TakeActionsBetweenDecisions

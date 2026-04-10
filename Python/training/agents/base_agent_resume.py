@@ -467,14 +467,14 @@ def plot_accuracy(accuracy_history, save_path=None):
 # Training
 
 def train(config_path='configs/config.yaml'):
-    RESUME_FROM         = "training_logs/run_20260410_014851_fresh/ppo_model_final.pt"
-    RESUME_CSV          = "training_logs/run_20260410_014851_fresh/rewards_final.csv"
-    RESUME_ACCURACY_CSV = "training_logs/run_20260410_014851_fresh/accuracy_final.csv"
+    # RESUME_FROM         = "training_logs/run_20260320_002648_fresh_this/ppo_model_final.pt"
+    # RESUME_CSV          = "training_logs/run_20260320_002648_fresh_this/rewards_final.csv"
+    # RESUME_ACCURACY_CSV = "training_logs/run_20260320_002648_fresh_this/accuracy_final.csv"
     UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
-    # RESUME_FROM         = None
-    # RESUME_CSV          = None
-    # RESUME_ACCURACY_CSV = None
+    RESUME_FROM         = None
+    RESUME_CSV          = None
+    RESUME_ACCURACY_CSV = None
     # UNITY_BUILD_PATH = None
 
     cfg = load_config(config_path)

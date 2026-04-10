@@ -8,14 +8,14 @@ namespace Agents.Robot
 {
     public class PepperAgent : Agent
     {
-        // ── Inspector ─────────────────────────────────────────────────────────
+        // Inspector 
         [Header("References")] [SerializeField]
         private PepperController pepperController;
 
         [SerializeField] private CommunicationManager communicationManager;
 
         [Header("Episode Limits")] [SerializeField]
-        private int maxDecisionSteps = 400;
+        private int maxDecisionSteps = 2000;
 
         [SerializeField] private float maxEpisodeDurationSeconds = 60f;
 
@@ -63,7 +63,7 @@ namespace Agents.Robot
             sensor.AddObservation(communicationManager.IsHandshakeInProgress ? 1f : 0f);
             sensor.AddObservation(communicationManager.CanHandshake ? 1f : 0f);
 
-            // Total: 5 + 8 + 1 + 2 = 16
+            // Total: 5 + 8 + 1 + 2  = 16
         }
 
         public override void OnActionReceived(ActionBuffers actionBuffers)
@@ -99,9 +99,7 @@ namespace Agents.Robot
             if (Input.GetKey(KeyCode.Alpha4) || Input.GetKey(KeyCode.Keypad4)) d[0] = 3;
             if (Input.GetKey(KeyCode.Alpha5) || Input.GetKey(KeyCode.Keypad5)) d[0] = 4;
         }
-
-        // ── Public helpers ────────────────────────────────────────────────────
-
+        
         public void EndEpisodeWithReason(string reason)
         {
             Debug.Log($"[PepperAgent] Episode ended — {reason} | " +
