@@ -13,7 +13,7 @@ from mlagents_envs.base_env import ActionTuple
 # =========================
 
 class SimplePPO(nn.Module):
-    def __init__(self, obs_size=18, act_size=5, hidden_size=128):
+    def __init__(self, obs_size=16, act_size=5, hidden_size=128):
         super().__init__()
 
         self.fc1 = nn.Linear(obs_size, hidden_size)
@@ -35,7 +35,7 @@ class SimplePPO(nn.Module):
 # =========================
 
 class PPOInferenceAgent:
-    def __init__(self, model_path, obs_size=18, act_size=5, device='cuda'):
+    def __init__(self, model_path, obs_size=16, act_size=5, device='cuda'):
 
         self.device = device
         self.model = SimplePPO(obs_size, act_size).to(device)
@@ -129,5 +129,5 @@ def run(model_path):
 
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_20260320_002648_fresh_this/ppo_model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/run_20260410_145601_resumed/ppo_model_final.pt"
     run(model_path)
