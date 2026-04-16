@@ -78,7 +78,7 @@ namespace Agents.Robot
             // Small per-step penalty to encourage finishing quickly.
             // Skipped in VR mode — the human trainer controls all reward signals.
             if (!communicationManager.IsVRMode)
-                AddReward(-0.001f);
+                AddReward(-0.0001f);
 
             // Episode termination checks
             if (stepCount >= maxDecisionSteps)
