@@ -30,7 +30,7 @@ def find_config_files(config_dir='configs'):
     return [str(f) for f in yaml_files]
 
 
-REWARD_POSITIVE_THRESHOLD = 0.05
+REWARD_POSITIVE_THRESHOLD = 0.0
 REWARD_NEGATIVE_THRESHOLD = -0.05
 
 
@@ -467,15 +467,15 @@ def plot_accuracy(accuracy_history, save_path=None):
 # Training
 
 def train(config_path='configs/config.yaml'):
-    # RESUME_FROM         = "training_logs/run_20260320_002648_fresh_this/ppo_model_final.pt"
-    # RESUME_CSV          = "training_logs/run_20260320_002648_fresh_this/rewards_final.csv"
-    # RESUME_ACCURACY_CSV = "training_logs/run_20260320_002648_fresh_this/accuracy_final.csv"
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    RESUME_FROM         = "training_logs/run_20260410_044811_fresh/ppo_model_final.pt"
+    RESUME_CSV          = "training_logs/run_20260410_044811_fresh/rewards_final.csv"
+    RESUME_ACCURACY_CSV = "training_logs/run_20260410_044811_fresh/accuracy_final.csv"
+    # UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
-    RESUME_FROM         = None
-    RESUME_CSV          = None
-    RESUME_ACCURACY_CSV = None
-    # UNITY_BUILD_PATH = None
+    # RESUME_FROM         = None
+    # RESUME_CSV          = None
+    # RESUME_ACCURACY_CSV = None
+    UNITY_BUILD_PATH = None
 
     cfg = load_config(config_path)
     behavior_cfg = cfg['behaviors']['PepperGreeting']
@@ -603,7 +603,7 @@ def train(config_path='configs/config.yaml'):
                     episode_rewards_buffer.append(episode_reward)
                     avg100 = np.mean(episode_rewards_buffer)
 
-                    # ── Episode accuracy summary ──────────────────────────────
+                    # Episode accuracy summary
                     ep_acc = tracker.episode_accuracy()
                     ep_correct, ep_wrong = tracker.episode_counts()
                     accuracy_history.append((ep_acc, ep_correct, ep_wrong))
