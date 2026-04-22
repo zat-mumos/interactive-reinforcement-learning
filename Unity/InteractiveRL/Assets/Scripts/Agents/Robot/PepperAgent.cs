@@ -46,24 +46,45 @@ namespace Agents.Robot
         {
             if (communicationManager == null)
             {
-                sensor.AddObservation(new float[18]); // safe padding
+                sensor.AddObservation(new float[12]); // safe padding (5 + 1 + 4 = 10... padded to 12)
                 return;
             }
 
             // [0-4] Pepper state (one-hot, 5 values)
             sensor.AddOneHotObservation((int)communicationManager.CurrentPepperState, 5);
 
-            // [5-12] Current NPC task ID (one-hot, 8 values)
-            sensor.AddOneHotObservation(communicationManager.CurrentNPCTaskId, 8);
-
-            // [13] Normalized distance to human
+            // [5] Normalised distance to human
             sensor.AddObservation(Mathf.Clamp01(communicationManager.CurrentDistance / 10f));
 
-            // [14-15] Handshake flags
+            // [6] Handshake in progress
             sensor.AddObservation(communicationManager.IsHandshakeInProgress ? 1f : 0f);
+
+            // [7] Handshake available
             sensor.AddObservation(communicationManager.CanHandshake ? 1f : 0f);
 
-            // Total: 5 + 8 + 1 + 2  = 16
+            // ── Body-signal observations (replace the old 8-value task one-hot) ──
+
+            // [8]  Wrist height above floor, normalised [0, 1]
+            //       Low  (0.0) -> hand at hip / side
+            //       High (1.0) -> hand raised above head
+            sensor.AddObservation(communicationManager.WristHeight);
+
+            // [9]  Wrist-to-core distance, normalised [0, 1]
+            //       Low  (0.0) -> arm folded / crossed
+            //       High (1.0) -> arm fully extended away from body
+            sensor.AddObservation(communicationManager.WristToCoreDistance);
+
+            // [10] Body orientation relative to Pepper, normalised [-1, 1]
+            //       +1 -> human facing directly towards Pepper
+            //       -1 -> human facing directly away from Pepper
+            sensor.AddObservation(communicationManager.BodyOrientation);
+
+            // [11] Gaze direction relative to Pepper, normalised [-1, 1]
+            //       +1 -> human looking directly at Pepper
+            //       -1 -> human looking directly away from Pepper
+            sensor.AddObservation(communicationManager.GazeDirection);
+
+            // Total: 5 (PepperState) + 1 (distance) + 2 (handshake) + 4 (body) = 12
         }
 
         public override void OnActionReceived(ActionBuffers actionBuffers)

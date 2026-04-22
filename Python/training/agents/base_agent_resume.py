@@ -467,15 +467,15 @@ def plot_accuracy(accuracy_history, save_path=None):
 # Training
 
 def train(config_path='configs/config.yaml'):
-    RESUME_FROM         = "training_logs/run_20260410_044811_fresh/ppo_model_final.pt"
-    RESUME_CSV          = "training_logs/run_20260410_044811_fresh/rewards_final.csv"
-    RESUME_ACCURACY_CSV = "training_logs/run_20260410_044811_fresh/accuracy_final.csv"
-    # UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    # RESUME_FROM         = "training_logs/run_20260410_044811_fresh/ppo_model_final.pt"
+    # RESUME_CSV          = "training_logs/run_20260410_044811_fresh/rewards_final.csv"
+    # RESUME_ACCURACY_CSV = "training_logs/run_20260410_044811_fresh/accuracy_final.csv"
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
-    # RESUME_FROM         = None
-    # RESUME_CSV          = None
-    # RESUME_ACCURACY_CSV = None
-    UNITY_BUILD_PATH = None
+    RESUME_FROM         = None
+    RESUME_CSV          = None
+    RESUME_ACCURACY_CSV = None
+    # UNITY_BUILD_PATH = None
 
     cfg = load_config(config_path)
     behavior_cfg = cfg['behaviors']['PepperGreeting']
@@ -665,15 +665,12 @@ def train(config_path='configs/config.yaml'):
 
             # Periodic checkpoint
             if episode_count % 100 == 0 and episode_count > episode_offset:
-                model_path = os.path.join(output_dir, f'ppo_model_ep{episode_count}.pt')
-                agent.save(model_path, total_steps=total_steps, episode_count=episode_count)
-
                 save_rewards_to_file(all_rewards,
                                      os.path.join(output_dir, 'rewards.csv'),
                                      total_steps=total_steps)
                 save_accuracy_to_file(accuracy_history,
                                       os.path.join(output_dir, 'accuracy.csv'))
-                print(f"  Checkpoint saved → {model_path}")
+                print(f"  Checkpoint saved.")
 
     except KeyboardInterrupt:
         print("\nTraining interrupted.")
@@ -752,6 +749,95 @@ def train(config_path='configs/config.yaml'):
         print(f"Output dir       : {output_dir}")
         print("=" * 55)
 
+        return {
+            'label': os.path.splitext(os.path.basename(config_path))[0],
+            'rewards': all_rewards,
+            'accuracy_history': accuracy_history,
+        }
+
+def plot_all_runs_comparison(run_results, save_dir='training_logs'):
+
+    if not run_results:
+        return
+
+    colors = plt.cm.tab10.colors  # up to 10 distinct colors
+
+    # Reward comparison
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+    fig.suptitle('All Configs — Comparison', fontsize=14, fontweight='bold')
+
+    for i, run in enumerate(run_results):
+        color = colors[i % len(colors)]
+        rewards = run['rewards']
+        label = run['label']
+        if not rewards:
+            continue
+
+        episodes = list(range(1, len(rewards) + 1))
+        window = min(100, len(rewards))
+        moving_avg = [np.mean(rewards[max(0, j - window + 1): j + 1])
+                      for j in range(len(rewards))]
+        cumulative = np.cumsum(rewards)
+
+        ax1.plot(episodes, cumulative, color=color, linewidth=1.5, label=label)
+        ax2.plot(episodes, moving_avg, color=color, linewidth=1.5,
+                 label=f'{label} (avg{window})')
+
+    ax1.set_xlabel('Episode')
+    ax1.set_ylabel('Cumulative Reward')
+    ax1.set_title('Cumulative Reward')
+    ax1.legend(fontsize=8)
+    ax1.grid(True, alpha=0.3)
+
+    ax2.axhline(0, color='k', linewidth=0.5, linestyle='--')
+    ax2.set_xlabel('Episode')
+    ax2.set_ylabel('Reward (moving avg)')
+    ax2.set_title('Smoothed Episode Reward')
+    ax2.legend(fontsize=8)
+    ax2.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    path = os.path.join(save_dir, 'comparison_rewards.png')
+    plt.savefig(path, dpi=150, bbox_inches='tight')
+    print(f"Comparison reward plot saved → {path}")
+    plt.close()
+
+    # Accuracy comparison
+    fig, ax = plt.subplots(figsize=(14, 5))
+    fig.suptitle('All Configs — Accuracy Comparison', fontsize=14, fontweight='bold')
+
+    for i, run in enumerate(run_results):
+        color = colors[i % len(colors)]
+        acc_history = run['accuracy_history']
+        label = run['label']
+
+        scored = [(j + 1, acc) for j, (acc, _, _) in enumerate(acc_history)
+                  if acc is not None]
+        if not scored:
+            continue
+
+        episodes = [e for e, _ in scored]
+        accuracies = [a for _, a in scored]
+        window = min(50, len(accuracies))
+        moving_avg = [np.mean(accuracies[max(0, j - window + 1): j + 1])
+                      for j in range(len(accuracies))]
+
+        ax.plot(episodes, accuracies, color=color, alpha=0.2, linewidth=1)
+        ax.plot(episodes, moving_avg, color=color, linewidth=2, label=label)
+
+    ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
+    ax.set_xlabel('Episode')
+    ax.set_ylabel('Accuracy')
+    ax.set_title('Action Accuracy (solid = moving avg, faint = raw)')
+    ax.set_ylim(-0.05, 1.05)
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    path = os.path.join(save_dir, 'comparison_accuracy.png')
+    plt.savefig(path, dpi=150, bbox_inches='tight')
+    print(f"Comparison accuracy plot saved → {path}")
+    plt.close()
 
 if __name__ == '__main__':
     config_files = find_config_files('../../configs')
@@ -768,8 +854,19 @@ if __name__ == '__main__':
         print(f"  {i}. {cf}")
     print("=" * 70 + "\n")
 
+    all_run_results = []
     for i, config_file in enumerate(config_files, 1):
         print(f"\n{'#' * 70}")
         print(f"# Running config {i}/{len(config_files)}")
         print(f"{'#' * 70}\n")
-        train(config_file)
+        result = train(config_file)
+        if result is not None:
+            all_run_results.append(result)
+
+    # Final cross-run comparison plots
+    if len(all_run_results) > 1:
+        comparison_dir = 'training_logs'
+        os.makedirs(comparison_dir, exist_ok=True)
+        print(f"\n{'=' * 55}")
+        print("Generating comparison plots across all configs...")
+        plot_all_runs_comparison(all_run_results, save_dir=comparison_dir)

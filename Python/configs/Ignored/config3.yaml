@@ -15,7 +15,7 @@ behaviors:
       extrinsic:
         gamma: 0.99
     max_steps: 300000
-    rollout_steps: 256
+    rollout_steps: 1024
     max_grad_norm: 0.5
 
 env_settings:

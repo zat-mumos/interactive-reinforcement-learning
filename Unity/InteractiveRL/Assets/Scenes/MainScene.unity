@@ -2491,6 +2491,12 @@ MonoBehaviour:
   interactionDistanceThreshold: 3
   handshakeCooldown: 3
   keyboardRewardAmount: 1
+  wristBone: {fileID: 5882563140593273655}
+  bodyCoreBone: {fileID: 5882563140593273654}
+  headOrGazeBone: {fileID: 5882563140593273653}
+  floorHeight: 0
+  maxWristHeight: 2.5
+  maxWristCoreDistance: 1.5
   logInteractions: 1
 --- !u!1 &1792271369
 GameObject:
@@ -2965,6 +2971,21 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+--- !u!4 &5882563140593273653 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2704712759433336763, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+  m_PrefabInstance: {fileID: 5882563140593273652}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5882563140593273654 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4590806116618134956, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+  m_PrefabInstance: {fileID: 5882563140593273652}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5882563140593273655 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7915804962845498651, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+  m_PrefabInstance: {fileID: 5882563140593273652}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6747602875816051991
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2983,7 +3004,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4715299576254980323, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: m_BrainParameters.VectorObservationSize
-      value: 16
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: maxDecisionSteps

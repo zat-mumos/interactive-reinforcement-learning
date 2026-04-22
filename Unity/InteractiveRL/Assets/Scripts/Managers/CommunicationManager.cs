@@ -15,6 +15,8 @@ namespace Managers
     ///   2. Forward the ML agent's chosen action to PepperController.
     ///   3. Evaluate and assign rewards based on task–action matching (non-VR only).
     ///   4. Reset the scene at the start of every episode.
+    ///   5. Expose body-signal observations (wrist height, wrist-to-core distance,
+    ///      body orientation, gaze direction) for the RL policy.
     ///
     /// VR vs NPC mode is handled transparently through the IHumanAgent interface —
     /// no if/else branching on mode is needed outside of the reward block.
@@ -37,6 +39,28 @@ namespace Managers
 
         private float currentFeedback = 0.0f;
 
+        // Body-Tracking References
+        // wristBone: the human's dominant wrist bone / XR hand transform
+        // bodyCoreBone: hip / pelvis / centre-of-mass transform
+        // headOrGazeBone: head bone or camera transform used for gaze direction
+        [Header("Body Tracking")]
+        [Tooltip("Wrist bone of the human agent (NPC rig or XR hand anchor).")]
+        [SerializeField] private Transform wristBone;
+
+        [Tooltip("Core / hip bone of the human agent (NPC rig or XR origin hip).")]
+        [SerializeField] private Transform bodyCoreBone;
+
+        [Tooltip("Head bone or Main Camera transform used to derive gaze direction.")]
+        [SerializeField] private Transform headOrGazeBone;
+
+        [Tooltip("World-space reference height for 'floor level' (usually 0).")]
+        [SerializeField] private float floorHeight = 0f;
+
+        [Tooltip("Max expected wrist height above floor for normalisation (metres).")]
+        [SerializeField] private float maxWristHeight = 2.5f;
+
+        [Tooltip("Max expected wrist-to-core distance for normalisation (metres).")]
+        [SerializeField] private float maxWristCoreDistance = 1.5f;
 
         [Header("Debug")] [SerializeField] private bool logInteractions = true;
 
@@ -59,6 +83,7 @@ namespace Managers
         private Quaternion initialNPCRotation;
 
         private int totalTasksPerformed;
+
         // ── Public accessors (read by PepperAgent for observations) ───────────
         public PepperController.PepperState CurrentPepperState =>
             pepperController != null ? pepperController.CurrentState : PepperController.PepperState.Idle;
@@ -66,6 +91,7 @@ namespace Managers
         public NPCController.NPCState CurrentNPCState =>
             humanAgent?.CurrentState ?? NPCController.NPCState.Idle;
 
+        // Kept for internal reward logic — NOT sent to the RL policy any more.
         public int CurrentNPCTaskId =>
             humanAgent?.CurrentTask?.id ?? 0;
 
@@ -81,6 +107,68 @@ namespace Managers
 
         // The human's Transform — used for relative-position observations
         public Transform HumanTransform => humanAgent?.Transform;
+
+        // Body-signal observations (consumed by PepperAgent.CollectObservations) ──
+        
+        // Wrist height above the floor, normalised to [0, 1].
+        // Falls back to 0 when the wrist bone is not assigned.
+        public float WristHeight =>
+            wristBone != null
+                ? Mathf.Clamp01((wristBone.position.y - floorHeight) / maxWristHeight)
+                : 0f;
+
+
+        // Distance from the wrist to the body core, normalised to [0, 1].
+        // Falls back to 0 when either bone is not assigned.
+        public float WristToCoreDistance =>
+            wristBone != null && bodyCoreBone != null
+                ? Mathf.Clamp01(
+                    Vector3.Distance(wristBone.position, bodyCoreBone.position)
+                    / maxWristCoreDistance)
+                : 0f;
+
+
+        // Body forward direction relative to Pepper, expressed as a signed angle
+        // in [-1, 1] (normalised from [-180°, 180°]).
+        // Falls back to 0 when references are unavailable.
+        public float BodyOrientation
+        {
+            get
+            {
+                if (humanAgent?.Transform == null || pepperController == null) return 0f;
+
+                Vector3 humanForward = humanAgent.Transform.forward;
+                Vector3 toPepper = (pepperController.transform.position
+                                    - humanAgent.Transform.position).normalized;
+
+                // Signed angle: positive when the human faces Pepper, negative when away.
+                float angle = Vector3.SignedAngle(humanForward, toPepper, Vector3.up);
+                return Mathf.Clamp(angle / 180f, -1f, 1f);
+            }
+        }
+
+ 
+        // Gaze (head) direction relative to Pepper, expressed as a signed angle
+        // in [-1, 1] (normalised from [-180°, 180°]).
+        // Positive  → human is looking towards Pepper.
+        // Falls back to BodyOrientation when the head bone is not assigned.
+        public float GazeDirection
+        {
+            get
+            {
+                if (pepperController == null) return 0f;
+
+                Transform gazeSource = headOrGazeBone ?? humanAgent?.Transform;
+                if (gazeSource == null) return 0f;
+
+                Vector3 gazeForward = gazeSource.forward;
+                Vector3 toPepper = (pepperController.transform.position
+                                    - gazeSource.position).normalized;
+
+                float angle = Vector3.SignedAngle(gazeForward, toPepper, Vector3.up);
+                return Mathf.Clamp(angle / 180f, -1f, 1f);
+            }
+        }
 
         // Unity lifecycle
         private void Awake()
@@ -229,14 +317,6 @@ namespace Managers
                 lastRewardedNPCState = npcState;
             }
 
-            // Penalise acting when the NPC isn't doing anything
-            // if (npcState != NPCController.NPCState.PerformingTask)
-            // {
-            //     if (action != PepperController.AgentAction.DoNothing)
-            //         pepperAgent.AddReward(-0.1f);
-            //     return;
-            // }
-
             // Only reward the first action per task event (prevents spamming)
             if (taskRewardedThisEvent) return;
 
@@ -255,22 +335,12 @@ namespace Managers
             return taskId switch
             {
                 2 => Score(action == PepperController.AgentAction.HandShake, 1.0f, -0.2f), // Handshake task
-                7 => Score(action == PepperController.AgentAction.Wave, 1.0f, -0.2f), // Wave task
-                6 => Score(action == PepperController.AgentAction.Talk, 1.0f, -0.2f), // Talk task
+                7 => Score(action == PepperController.AgentAction.Wave, 1.0f, -0.2f),      // Wave task
+                6 => Score(action == PepperController.AgentAction.Talk, 1.0f, -0.2f),      // Talk task
                 _ => distance <= 5f
-                    ? Score(action == PepperController.AgentAction.Look, 1.0f, -0.1f) // NPC nearby
-                    : Score(action == PepperController.AgentAction.DoNothing, 0.001f, -0.1f) // NPC far away
+                    ? Score(action == PepperController.AgentAction.Look, 1.0f, -0.1f)          // NPC nearby
+                    : Score(action == PepperController.AgentAction.DoNothing, 0.001f, -0.1f)   // NPC far away
             };
-            
-            // return taskId switch
-            // {
-            //     2 => Score(action == PepperController.AgentAction.HandShake, 0.0f, -0.0f), // Handshake task
-            //     7 => Score(action == PepperController.AgentAction.Wave, 0.0f, -0.0f), // Wave task
-            //     6 => Score(action == PepperController.AgentAction.Talk, 0.0f, -0.0f), // Talk task
-            //     _ => distance <= 5f
-            //         ? Score(action == PepperController.AgentAction.Look, 0.0f, -0.0f) // NPC nearby
-            //         : Score(action == PepperController.AgentAction.DoNothing, 0.000f, -0.0f) // NPC far away
-            // };
         }
 
         private static (bool, float) Score(bool correct, float goodReward, float badReward)
