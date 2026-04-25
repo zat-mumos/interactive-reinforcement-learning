@@ -9,7 +9,7 @@ REWARD_POSITIVE_THRESHOLD = 0.0
 REWARD_NEGATIVE_THRESHOLD = -0.05
 
 
-# ── Config ────────────────────────────────────────────────────────────────────
+# Config
 
 def load_config(path='config.yaml'):
     with open(path, 'r') as f:
@@ -24,7 +24,7 @@ def find_config_files(config_dir='configs'):
     return sorted(str(f) for f in config_path.glob('*.yaml'))
 
 
-# ── Accuracy tracker ──────────────────────────────────────────────────────────
+# Accuracy tracker
 
 class AccuracyTracker:
     """
@@ -67,7 +67,7 @@ class AccuracyTracker:
         self._ep_wrong = 0
 
 
-# ── CSV helpers ───────────────────────────────────────────────────────────────
+# CSV helpers
 
 def save_rewards_to_file(all_rewards, filepath, total_steps=0):
     with open(filepath, 'w') as f:
@@ -148,7 +148,7 @@ def load_accuracy_from_csv(filepath):
     return history
 
 
-# ── Plotting ──────────────────────────────────────────────────────────────────
+# Plotting
 
 def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     if not episode_rewards:

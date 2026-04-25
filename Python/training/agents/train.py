@@ -56,7 +56,8 @@ def train(config_path='configs/config.yaml'):
     behavior_name = list(env.behavior_specs.keys())[0]
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    algo_name = cfg.get('algorithm', 'ppo')  # default to ppo if not set
+    # default to ppo if not set (any algorithm can be added in the dictionary on top of the code)
+    algo_name = cfg.get('algorithm', 'ppo')
     AgentClass = ALGORITHMS[algo_name]()
     agent = AgentClass(cfg, device=device)
 
