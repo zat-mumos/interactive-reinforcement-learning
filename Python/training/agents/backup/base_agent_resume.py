@@ -470,7 +470,7 @@ def train(config_path='configs/config.yaml'):
     # RESUME_FROM         = "training_logs/run_20260410_044811_fresh/ppo_model_final.pt"
     # RESUME_CSV          = "training_logs/run_20260410_044811_fresh/rewards_final.csv"
     # RESUME_ACCURACY_CSV = "training_logs/run_20260410_044811_fresh/accuracy_final.csv"
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = "../../../../Data/Build/InteractiveRL.exe"
 
     RESUME_FROM         = None
     RESUME_CSV          = None
@@ -840,7 +840,7 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     plt.close()
 
 if __name__ == '__main__':
-    config_files = find_config_files('../../configs')
+    config_files = find_config_files('../../../configs')
 
     if not config_files:
         print("No config files found in configs/ directory!")
@@ -865,7 +865,7 @@ if __name__ == '__main__':
 
     # Final cross-run comparison plots
     if len(all_run_results) > 1:
-        comparison_dir = 'training_logs'
+        comparison_dir = '../training_logs'
         os.makedirs(comparison_dir, exist_ok=True)
         print(f"\n{'=' * 55}")
         print("Generating comparison plots across all configs...")

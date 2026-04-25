@@ -14,12 +14,12 @@ behaviors:
     reward_signals:
       extrinsic:
         gamma: 0.99
-    max_steps: 300000
+    max_steps: 4000
     rollout_steps: 1024
     max_grad_norm: 0.5
 
 env_settings:
-  obs_size: 16
+  obs_size: 12
   act_size: 5
 
 engine_settings:
@@ -27,3 +27,5 @@ engine_settings:
 
 checkpoint_settings:
   run_id: PepperTrain
+
+algorithm: ppo

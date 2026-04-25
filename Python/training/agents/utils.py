@@ -1,0 +1,318 @@
+import yaml
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+from pathlib import Path
+
+
+REWARD_POSITIVE_THRESHOLD = 0.0
+REWARD_NEGATIVE_THRESHOLD = -0.05
+
+
+# ── Config ────────────────────────────────────────────────────────────────────
+
+def load_config(path='config.yaml'):
+    with open(path, 'r') as f:
+        return yaml.safe_load(f)
+
+
+def find_config_files(config_dir='configs'):
+    config_path = Path(config_dir)
+    if not config_path.exists():
+        print(f"Config directory not found: {config_dir}")
+        return []
+    return sorted(str(f) for f in config_path.glob('*.yaml'))
+
+
+# ── Accuracy tracker ──────────────────────────────────────────────────────────
+
+class AccuracyTracker:
+    """
+    Derives accuracy purely from the reward signal.
+      reward > POSITIVE_THRESHOLD  → correct
+      reward < NEGATIVE_THRESHOLD  → wrong
+      anything in between          → ignored (living penalty etc.)
+    """
+
+    def __init__(self):
+        self._total_correct = 0
+        self._total_wrong = 0
+        self._ep_correct = 0
+        self._ep_wrong = 0
+
+    def record(self, reward: float) -> None:
+        if reward > REWARD_POSITIVE_THRESHOLD:
+            self._ep_correct += 1
+            self._total_correct += 1
+        elif reward < REWARD_NEGATIVE_THRESHOLD:
+            self._ep_wrong += 1
+            self._total_wrong += 1
+
+    def episode_accuracy(self) -> float | None:
+        total = self._ep_correct + self._ep_wrong
+        return self._ep_correct / total if total > 0 else None
+
+    def episode_counts(self) -> tuple[int, int]:
+        return self._ep_correct, self._ep_wrong
+
+    def lifetime_accuracy(self) -> float | None:
+        total = self._total_correct + self._total_wrong
+        return self._total_correct / total if total > 0 else None
+
+    def lifetime_counts(self) -> tuple[int, int]:
+        return self._total_correct, self._total_wrong
+
+    def reset_episode(self) -> None:
+        self._ep_correct = 0
+        self._ep_wrong = 0
+
+
+# ── CSV helpers ───────────────────────────────────────────────────────────────
+
+def save_rewards_to_file(all_rewards, filepath, total_steps=0):
+    with open(filepath, 'w') as f:
+        f.write("Episode,Reward,Cumulative Reward\n")
+        cumulative = 0
+        for i, r in enumerate(all_rewards, 1):
+            cumulative += r
+            f.write(f"{i},{r:.4f},{cumulative:.4f}\n")
+
+    meta_path = filepath + ".meta"
+    with open(meta_path, 'w') as f:
+        f.write(f"total_steps={total_steps}\n")
+        f.write(f"total_episodes={len(all_rewards)}\n")
+
+    print(f"Rewards saved → {filepath}  (episodes={len(all_rewards)}, steps={total_steps})")
+
+
+def save_accuracy_to_file(accuracy_history, filepath):
+    if not accuracy_history:
+        return
+    with open(filepath, 'w') as f:
+        f.write("Episode,Accuracy,Correct,Wrong\n")
+        for i, (acc, correct, wrong) in enumerate(accuracy_history, 1):
+            acc_str = f"{acc:.4f}" if acc is not None else "N/A"
+            f.write(f"{i},{acc_str},{correct},{wrong}\n")
+    print(f"Accuracy saved → {filepath}  (episodes={len(accuracy_history)})")
+
+
+def load_rewards_from_csv(filepath):
+    rewards = []
+    if not os.path.exists(filepath):
+        print(f"No CSV at {filepath} — starting fresh.")
+        return rewards, 0, 0
+
+    with open(filepath, 'r') as f:
+        next(f)  # skip header
+        for line in f:
+            parts = line.strip().split(',')
+            if len(parts) >= 2:
+                try:
+                    rewards.append(float(parts[1]))
+                except ValueError:
+                    pass
+
+    total_steps = 0
+    meta_path = filepath + ".meta"
+    if os.path.exists(meta_path):
+        with open(meta_path, 'r') as f:
+            for line in f:
+                k, _, v = line.strip().partition('=')
+                if k == 'total_steps':
+                    total_steps = int(v)
+    else:
+        print("  No .meta file — step count starts from 0.")
+
+    print(f"Loaded {len(rewards)} episodes from {filepath}  (steps: {total_steps})")
+    return rewards, total_steps, len(rewards)
+
+
+def load_accuracy_from_csv(filepath):
+    history = []
+    if not os.path.exists(filepath):
+        print(f"No accuracy CSV at {filepath} — starting fresh.")
+        return history
+
+    with open(filepath, 'r') as f:
+        next(f)  # skip header
+        for line in f:
+            parts = line.strip().split(',')
+            if len(parts) >= 4:
+                try:
+                    acc = None if parts[1] == 'N/A' else float(parts[1])
+                    history.append((acc, int(parts[2]), int(parts[3])))
+                except ValueError:
+                    pass
+
+    print(f"Loaded {len(history)} accuracy episodes from {filepath}")
+    return history
+
+
+# ── Plotting ──────────────────────────────────────────────────────────────────
+
+def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
+    if not episode_rewards:
+        print("No data to plot!")
+        return
+
+    episodes = list(range(1, len(episode_rewards) + 1))
+    cumulative = np.cumsum(episode_rewards)
+    window = min(100, len(episode_rewards))
+    moving_avg = [np.mean(episode_rewards[max(0, i - window + 1): i + 1])
+                  for i in range(len(episode_rewards))]
+
+    if hyperparams:
+        fig = plt.figure(figsize=(14, 7))
+        gs = fig.add_gridspec(2, 2, height_ratios=[5, 1.6], hspace=0.55, wspace=0.3)
+        ax1 = fig.add_subplot(gs[0, 0])
+        ax2 = fig.add_subplot(gs[0, 1])
+        ax_info = fig.add_subplot(gs[1, :])
+    else:
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+
+    ax1.plot(episodes, cumulative, 'b-', linewidth=2)
+    ax1.set_xlabel('Episode')
+    ax1.set_ylabel('Cumulative Reward')
+    ax1.set_title('Cumulative Reward vs Episodes')
+    ax1.grid(True, alpha=0.3)
+
+    ax2.plot(episodes, episode_rewards, 'g-', alpha=0.4, linewidth=1, label='Episode Reward')
+    ax2.plot(episodes, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
+    ax2.axhline(0, color='k', linewidth=0.5, linestyle='--')
+    ax2.set_xlabel('Episode')
+    ax2.set_ylabel('Reward')
+    ax2.set_title('Reward vs Episodes')
+    ax2.legend()
+    ax2.grid(True, alpha=0.3)
+
+    if hyperparams:
+        ax_info.axis('off')
+        keys = list(hyperparams.keys())
+        values = [str(v) for v in hyperparams.values()]
+        mid = (len(keys) + 1) // 2
+        col1_k, col1_v = keys[:mid], values[:mid]
+        col2_k, col2_v = keys[mid:], values[mid:]
+        while len(col2_k) < len(col1_k):
+            col2_k.append('')
+            col2_v.append('')
+        cell_text = [[f"{k}  =  {v}" if k else "" for k, v in zip(col1_k, col1_v)],
+                     [f"{k}  =  {v}" if k else "" for k, v in zip(col2_k, col2_v)]]
+        cell_text = list(map(list, zip(*cell_text)))
+        tbl = ax_info.table(cellText=cell_text, colWidths=[0.48, 0.48], loc='center',
+                            cellLoc='left')
+        tbl.auto_set_font_size(False)
+        tbl.set_fontsize(8.5)
+        tbl.scale(1, 1.5)
+        for (row, col), cell in tbl.get_celld().items():
+            cell.set_edgecolor('#cccccc')
+            cell.set_facecolor('#f5f5f5' if row % 2 == 0 else '#ffffff')
+
+    if save_path:
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
+        print(f"Plot saved → {save_path}")
+    plt.close()
+
+
+def plot_accuracy(accuracy_history, save_path=None):
+    scored = [(i + 1, acc) for i, (acc, _, _) in enumerate(accuracy_history) if acc is not None]
+    if not scored:
+        print("No accuracy data to plot.")
+        return
+
+    episodes = [e for e, _ in scored]
+    accuracies = [a for _, a in scored]
+    window = min(50, len(accuracies))
+    moving_avg = [np.mean(accuracies[max(0, i - window + 1): i + 1])
+                  for i in range(len(accuracies))]
+
+    fig, ax = plt.subplots(figsize=(12, 5))
+    ax.plot(episodes, accuracies, 'b-', alpha=0.3, linewidth=1, label='Episode Accuracy')
+    ax.plot(episodes, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
+    ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
+    ax.set_xlabel('Episode')
+    ax.set_ylabel('Accuracy')
+    ax.set_title('Action Accuracy over Episodes\n'
+                 '(based on reward signal: positive = correct, negative = wrong)')
+    ax.set_ylim(-0.05, 1.05)
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    if save_path:
+        plt.savefig(save_path, dpi=150, bbox_inches='tight')
+        print(f"Accuracy plot saved → {save_path}")
+    plt.close()
+
+
+def plot_all_runs_comparison(run_results, save_dir='training_logs'):
+    if not run_results:
+        return
+
+    colors = plt.cm.tab10.colors
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+    fig.suptitle('All Configs — Comparison', fontsize=14, fontweight='bold')
+
+    for i, run in enumerate(run_results):
+        color = colors[i % len(colors)]
+        rewards = run['rewards']
+        label = run['label']
+        if not rewards:
+            continue
+        episodes = list(range(1, len(rewards) + 1))
+        window = min(100, len(rewards))
+        moving_avg = [np.mean(rewards[max(0, j - window + 1): j + 1])
+                      for j in range(len(rewards))]
+        ax1.plot(episodes, np.cumsum(rewards), color=color, linewidth=1.5, label=label)
+        ax2.plot(episodes, moving_avg, color=color, linewidth=1.5,
+                 label=f'{label} (avg{window})')
+
+    ax1.set_xlabel('Episode')
+    ax1.set_ylabel('Cumulative Reward')
+    ax1.set_title('Cumulative Reward')
+    ax1.legend(fontsize=8)
+    ax1.grid(True, alpha=0.3)
+
+    ax2.axhline(0, color='k', linewidth=0.5, linestyle='--')
+    ax2.set_xlabel('Episode')
+    ax2.set_ylabel('Reward (moving avg)')
+    ax2.set_title('Smoothed Episode Reward')
+    ax2.legend(fontsize=8)
+    ax2.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    path = os.path.join(save_dir, 'comparison_rewards.png')
+    plt.savefig(path, dpi=150, bbox_inches='tight')
+    print(f"Comparison reward plot saved → {path}")
+    plt.close()
+
+    fig, ax = plt.subplots(figsize=(14, 5))
+    fig.suptitle('All Configs — Accuracy Comparison', fontsize=14, fontweight='bold')
+
+    for i, run in enumerate(run_results):
+        color = colors[i % len(colors)]
+        acc_history = run['accuracy_history']
+        label = run['label']
+        scored = [(j + 1, acc) for j, (acc, _, _) in enumerate(acc_history) if acc is not None]
+        if not scored:
+            continue
+        episodes = [e for e, _ in scored]
+        accuracies = [a for _, a in scored]
+        window = min(50, len(accuracies))
+        moving_avg = [np.mean(accuracies[max(0, j - window + 1): j + 1])
+                      for j in range(len(accuracies))]
+        ax.plot(episodes, accuracies, color=color, alpha=0.2, linewidth=1)
+        ax.plot(episodes, moving_avg, color=color, linewidth=2, label=label)
+
+    ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
+    ax.set_xlabel('Episode')
+    ax.set_ylabel('Accuracy')
+    ax.set_title('Action Accuracy (solid = moving avg, faint = raw)')
+    ax.set_ylim(-0.05, 1.05)
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    path = os.path.join(save_dir, 'comparison_accuracy.png')
+    plt.savefig(path, dpi=150, bbox_inches='tight')
+    print(f"Comparison accuracy plot saved → {path}")
+    plt.close()
