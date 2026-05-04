@@ -6,7 +6,9 @@ from collections import deque
 from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
 from mlagents_envs.base_env import ActionTuple
-
+from multiprocessing import Pool, cpu_count
+import multiprocessing
+import sys
 
 from utils import (
     load_config, find_config_files, AccuracyTracker,
@@ -27,7 +29,16 @@ ALGORITHMS = {
 #     'dqn': lambda: __import__('algorithms.dqn', fromlist=['DQNAgent']).DQNAgent,
 # }
 
-def train(config_path='configs/config.yaml'):
+
+MAX_PARALLEL = 5  # ← change this to whatever you want
+
+def train_worker(args):
+    """Wrapper so each process gets a unique worker_id for its Unity port."""
+    config_file, worker_id = args
+    return train(config_file, worker_id=worker_id)
+
+
+def train(config_path='configs/config.yaml', worker_id=0):
     UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
     RESUME_FROM         = None
@@ -55,7 +66,12 @@ def train(config_path='configs/config.yaml'):
         target_frame_rate = -1,
         capture_frame_rate = 0,
     )
-    env = UnityEnvironment(file_name=UNITY_BUILD_PATH, side_channels=[channel], no_graphics=True)
+    env = UnityEnvironment(
+        file_name=UNITY_BUILD_PATH,
+        side_channels=[channel],
+        no_graphics=True,
+        worker_id= worker_id
+    )
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
 
@@ -67,6 +83,10 @@ def train(config_path='configs/config.yaml'):
 
     tracker = AccuracyTracker()
 
+    # Redirect each run's stdout to its own log file inside
+    log_file = open(f'training_logs/worker_{worker_id}.log', 'w')
+    sys.stdout = log_file
+
     # Resume
     step_offset = 0
     episode_offset = 0
@@ -77,7 +97,7 @@ def train(config_path='configs/config.yaml'):
         agent.load(RESUME_FROM)
         print(f"  Entropy restored: {agent.entropy_coef:.4f}")
     elif RESUME_FROM:
-        print(f"WARNING: checkpoint not found at '{RESUME_FROM}' — starting fresh.")
+        print(f"WARNING: checkpoint not found at '{RESUME_FROM}' - starting fresh.")
 
     if RESUME_CSV:
         prior_rewards, step_offset, episode_offset = load_rewards_from_csv(RESUME_CSV)
@@ -107,10 +127,10 @@ def train(config_path='configs/config.yaml'):
         f.write(f"Accuracy method  : reward-based "
                 f"(pos>{REWARD_POSITIVE_THRESHOLD}, neg<{REWARD_NEGATIVE_THRESHOLD})\n")
 
-    print(f"\nTraining on {device} | logs → {output_dir}")
+    print(f"\nTraining on {device} | logs -> {output_dir}")
     print(f"Config: {config_path}")
-    print(f"Episodes : {episode_offset} → ...")
-    print(f"Steps    : {step_offset} → {step_offset + max_total_steps}\n")
+    print(f"Episodes : {episode_offset} -> ...")
+    print(f"Steps    : {step_offset} -> {step_offset + max_total_steps}\n")
 
     all_rewards = list(prior_rewards)
     this_run_rewards = []
@@ -176,7 +196,7 @@ def train(config_path='configs/config.yaml'):
                           f"Reward: {episode_reward:7.3f} | "
                           f"Avg(100): {avg100:7.3f} | "
                           f"Entropy: {agent.entropy_coef:.4f} | "
-                          f"Acc: {acc_display} ({ep_correct}✓ {ep_wrong}✗) | "
+                          f"Acc: {acc_display} ({ep_correct}+ {ep_wrong}-) | "
                           f"Lifetime: {lt_display}")
 
                     episode_count += 1
@@ -239,7 +259,7 @@ def train(config_path='configs/config.yaml'):
 
         final_model = os.path.join(output_dir, 'model_final.pt')
         agent.save(final_model, total_steps=total_steps, episode_count=episode_count)
-        print(f"Final model → {final_model}")
+        print(f"Final model -> {final_model}")
 
         save_rewards_to_file(all_rewards,
                              os.path.join(output_dir, 'rewards_final.csv'),
@@ -250,12 +270,12 @@ def train(config_path='configs/config.yaml'):
         lt_correct, lt_wrong = tracker.lifetime_counts()
         lt_acc = tracker.lifetime_accuracy()
         if lt_acc is not None:
-            bar = '█' * int(lt_acc * 30) + '░' * (30 - int(lt_acc * 30))
-            print(f"\n── Lifetime Accuracy ─────────────────────────────")
+            bar = '#' * int(lt_acc * 30) + '.' * (30 - int(lt_acc * 30))
+            print(f"\n --- Lifetime Accuracy --------------------------")
             print(f"  {bar}  {lt_acc * 100:.1f}%")
             print(f"  Correct: {lt_correct}  |  Wrong: {lt_wrong}  |  "
                   f"Total scored: {lt_correct + lt_wrong}")
-            print(f"──────────────────────────────────────────────────")
+            print(f"------------------------------------------")
 
         net = behavior_cfg['network_settings']
         hyperparams = {
@@ -310,6 +330,7 @@ def train(config_path='configs/config.yaml'):
 
 
 if __name__ == '__main__':
+    multiprocessing.set_start_method('spawn')  # required on Windows
     config_files = find_config_files('../../configs')
 
     if not config_files:
@@ -322,16 +343,20 @@ if __name__ == '__main__':
     print(f"Found {len(config_files)} config files:")
     for i, cf in enumerate(config_files, 1):
         print(f"  {i}. {cf}")
+    print(f"Running up to {MAX_PARALLEL} configs in parallel")
     print("=" * 70 + "\n")
 
+    # Pair each config with a unique worker_id (0–4 for first batch, etc.)
+    # worker_id stays in range [0, MAX_PARALLEL) so ports never clash
+    indexed_configs = [
+        (cf, i % MAX_PARALLEL)
+        for i, cf in enumerate(config_files)
+    ]
+
     all_run_results = []
-    for i, config_file in enumerate(config_files, 1):
-        print(f"\n{'#' * 70}")
-        print(f"# Running config {i}/{len(config_files)}")
-        print(f"{'#' * 70}\n")
-        result = train(config_file)
-        if result is not None:
-            all_run_results.append(result)
+    with Pool(processes=MAX_PARALLEL) as pool:
+        results = pool.map(train_worker, indexed_configs)
+        all_run_results = [r for r in results if r is not None]
 
     if len(all_run_results) > 1:
         comparison_dir = 'training_logs'

@@ -14,7 +14,7 @@ behaviors:
     reward_signals:
       extrinsic:
         gamma: 0.99
-    max_steps: 4000
+    max_steps: 3000
     rollout_steps: 1024
     max_grad_norm: 0.5
 
@@ -23,7 +23,7 @@ env_settings:
   act_size: 5
 
 engine_settings:
-  time_scale: 20.0
+  time_scale: 40.0
 
 checkpoint_settings:
   run_id: PepperTrain

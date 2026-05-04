@@ -29,9 +29,9 @@ def find_config_files(config_dir='configs'):
 class AccuracyTracker:
     """
     Derives accuracy purely from the reward signal.
-      reward > POSITIVE_THRESHOLD  → correct
-      reward < NEGATIVE_THRESHOLD  → wrong
-      anything in between          → ignored (living penalty etc.)
+      reward > POSITIVE_THRESHOLD  -> correct
+      reward < NEGATIVE_THRESHOLD  -> wrong
+      anything in between          -> ignored (living penalty etc.)
     """
 
     def __init__(self):
@@ -82,7 +82,7 @@ def save_rewards_to_file(all_rewards, filepath, total_steps=0):
         f.write(f"total_steps={total_steps}\n")
         f.write(f"total_episodes={len(all_rewards)}\n")
 
-    print(f"Rewards saved → {filepath}  (episodes={len(all_rewards)}, steps={total_steps})")
+    print(f"Rewards saved -> {filepath}  (episodes={len(all_rewards)}, steps={total_steps})")
 
 
 def save_accuracy_to_file(accuracy_history, filepath):
@@ -93,7 +93,7 @@ def save_accuracy_to_file(accuracy_history, filepath):
         for i, (acc, correct, wrong) in enumerate(accuracy_history, 1):
             acc_str = f"{acc:.4f}" if acc is not None else "N/A"
             f.write(f"{i},{acc_str},{correct},{wrong}\n")
-    print(f"Accuracy saved → {filepath}  (episodes={len(accuracy_history)})")
+    print(f"Accuracy saved -> {filepath}  (episodes={len(accuracy_history)})")
 
 
 def load_rewards_from_csv(filepath):
@@ -209,7 +209,7 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
 
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
-        print(f"Plot saved → {save_path}")
+        print(f"Plot saved -> {save_path}")
     plt.close()
 
 
@@ -239,7 +239,7 @@ def plot_accuracy(accuracy_history, save_path=None):
 
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
-        print(f"Accuracy plot saved → {save_path}")
+        print(f"Accuracy plot saved -> {save_path}")
     plt.close()
 
 
@@ -282,7 +282,7 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     plt.tight_layout()
     path = os.path.join(save_dir, 'comparison_rewards.png')
     plt.savefig(path, dpi=150, bbox_inches='tight')
-    print(f"Comparison reward plot saved → {path}")
+    print(f"Comparison reward plot saved -> {path}")
     plt.close()
 
     fig, ax = plt.subplots(figsize=(14, 5))
@@ -314,5 +314,5 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     plt.tight_layout()
     path = os.path.join(save_dir, 'comparison_accuracy.png')
     plt.savefig(path, dpi=150, bbox_inches='tight')
-    print(f"Comparison accuracy plot saved → {path}")
+    print(f"Comparison accuracy plot saved -> {path}")
     plt.close()
