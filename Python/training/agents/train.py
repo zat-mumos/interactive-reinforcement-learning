@@ -51,7 +51,7 @@ def train(config_path='configs/config.yaml'):
     # Connect to Unity
     channel = EngineConfigurationChannel()
     channel.set_configuration_parameters(time_scale=engine_cfg['time_scale'])
-    env = UnityEnvironment(file_name=UNITY_BUILD_PATH, side_channels=[channel])
+    env = UnityEnvironment(file_name=UNITY_BUILD_PATH, side_channels=[channel], no_graphics=True)
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
 
