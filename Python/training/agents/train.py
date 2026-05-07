@@ -83,10 +83,6 @@ def train(config_path='configs/config.yaml', worker_id=0):
 
     tracker = AccuracyTracker()
 
-    # Redirect each run's stdout to its own log file inside
-    log_file = open(f'training_logs/worker_{worker_id}.log', 'w')
-    sys.stdout = log_file
-
     # Resume
     step_offset = 0
     episode_offset = 0
@@ -111,8 +107,14 @@ def train(config_path='configs/config.yaml', worker_id=0):
     # Output directory
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_label = "resumed" if RESUME_FROM else "fresh"
-    output_dir = f"training_logs/run_{timestamp}_{run_label}"
+    config_name = config_path.split("\\")[-1]
+    print(config_name)
+    output_dir = f"training_logs/run_{timestamp}_{config_name}_{run_label}"
     os.makedirs(output_dir, exist_ok=True)
+
+    # Redirect each run's stdout to its own log file inside
+    log_file = open(os.path.join(output_dir, f'{config_name}_logs.log'), 'w')
+    sys.stdout = log_file
 
     with open(os.path.join(output_dir, 'run_info.txt'), 'w') as f:
         f.write(f"Run started      : {timestamp}\n")
