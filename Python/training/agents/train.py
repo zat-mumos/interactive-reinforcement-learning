@@ -30,7 +30,7 @@ ALGORITHMS = {
 # }
 
 
-MAX_PARALLEL = 5  # ← change this to whatever you want
+MAX_PARALLEL = 1  # ← change this to whatever you want
 
 def train_worker(args):
     """Wrapper so each process gets a unique worker_id for its Unity port."""
@@ -39,7 +39,8 @@ def train_worker(args):
 
 
 def train(config_path='configs/config.yaml', worker_id=0):
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    # UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = None
 
     RESUME_FROM         = None
     RESUME_CSV          = None
@@ -69,7 +70,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
     env = UnityEnvironment(
         file_name=UNITY_BUILD_PATH,
         side_channels=[channel],
-        no_graphics=True,
+        no_graphics=False,
         worker_id= worker_id
     )
     env.reset()
