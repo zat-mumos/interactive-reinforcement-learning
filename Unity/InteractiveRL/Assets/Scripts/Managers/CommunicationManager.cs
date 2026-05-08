@@ -200,9 +200,6 @@ namespace Managers
 
         private void Update()
         {
-            // Process any pending rewards from the provider
-            ProcessRewardProvider();
-            
             // Non-VR keyboard shortcuts for manual testing / heuristic mode
             if (!isVRMode)
                 HandleDebugKeys();
@@ -251,29 +248,6 @@ namespace Managers
             {
                 rewardProvider.IsEnabled = true;
                 rewardProvider.OnReward.AddListener(OnRewardReceived);
-            }
-        }
-        
-        private void ProcessRewardProvider()
-        {
-            // For providers that need to be polled (like the simplified VR provider)
-            // The simplified VR provider sends rewards immediately, so this is mostly
-            // for any future providers that might queue rewards
-            
-            if (rewardProvider is AutonomousRewardProvider auto)
-            {
-                // Autonomous provider sends rewards immediately via CheckReward
-                // Nothing to poll
-            }
-            else if (rewardProvider is KeyboardRewardProvider keyboard)
-            {
-                // Keyboard provider sends rewards immediately in Update
-                // Nothing to poll
-            }
-            else if (rewardProvider is VRMultimodalReward vr)
-            {
-                // VR provider sends rewards immediately in Update
-                // Nothing to poll
             }
         }
         
@@ -441,6 +415,8 @@ namespace Managers
             lastRewardedNPCState = humanAgent?.CurrentState ?? NPCController.NPCState.Idle;
             Log($"New task started: {task?.taskName ?? "none"} (id={lastRewardedTaskId})");
             totalTasksPerformed++;
+            if (pepperController.CurrentState != PepperController.PepperState.Idle) return;
+            pepperAgent?.RequestDecision();
         }
 
         private void StartHandshake()
