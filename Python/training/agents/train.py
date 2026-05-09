@@ -39,8 +39,8 @@ def train_worker(args):
 
 
 def train(config_path='configs/config.yaml', worker_id=0):
-    # UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
-    UNITY_BUILD_PATH = None
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    # UNITY_BUILD_PATH = None
 
     RESUME_FROM         = None
     RESUME_CSV          = None
@@ -70,7 +70,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
     env = UnityEnvironment(
         file_name=UNITY_BUILD_PATH,
         side_channels=[channel],
-        no_graphics=False,
+        no_graphics=True,
         worker_id= worker_id
     )
     env.reset()
@@ -115,7 +115,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
 
     # Redirect each run's stdout to its own log file inside
     log_file = open(os.path.join(output_dir, f'{config_name}_logs.log'), 'w')
-    sys.stdout = log_file
+    # sys.stdout = log_file
 
     with open(os.path.join(output_dir, 'run_info.txt'), 'w') as f:
         f.write(f"Run started      : {timestamp}\n")
@@ -221,7 +221,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
                 agent.store_transition(obs, action, reward, value, log_prob, done)
 
                 obs = next_obs
-                episode_reward += reward
+                # episode_reward += reward
                 total_steps += 1
                 rollout_step += 1
 
