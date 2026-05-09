@@ -179,7 +179,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
                     tracker.record(reward)
                     next_value = 0.0
 
-                    episode_reward += reward
+                    # episode_reward += reward
                     all_rewards.append(episode_reward)
                     this_run_rewards.append(episode_reward)
                     episode_rewards_buffer.append(episode_reward)
@@ -215,13 +215,14 @@ def train(config_path='configs/config.yaml', worker_id=0):
                     reward = decision_steps.reward[0]
                     done = False
                     next_obs = decision_steps.obs[0][0]
-                    _, next_value, _ = agent.act(next_obs, deterministic=True)
+                    # _, next_value, _ = agent.act(next_obs, deterministic=True)
+                    next_value = value
                     tracker.record(reward)
 
                 agent.store_transition(obs, action, reward, value, log_prob, done)
 
                 obs = next_obs
-                # episode_reward += reward
+                episode_reward += reward
                 total_steps += 1
                 rollout_step += 1
 
