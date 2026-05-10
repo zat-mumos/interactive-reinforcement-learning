@@ -91,8 +91,13 @@ def train(config_path='configs/config.yaml', worker_id=0):
 
     if RESUME_FROM and os.path.exists(RESUME_FROM):
         print(f"Loading checkpoint: {RESUME_FROM}")
-        agent.load(RESUME_FROM)
+        loaded_steps, loaded_episodes = agent.load(RESUME_FROM)
         print(f"  Entropy restored: {agent.entropy_coef:.4f}")
+        # Use checkpoint offsets only when no CSV is provided
+        if not RESUME_CSV:
+            step_offset = loaded_steps
+            episode_offset = loaded_episodes
+            print(f"  Offsets from checkpoint: steps={step_offset}, episodes={episode_offset}")
     elif RESUME_FROM:
         print(f"WARNING: checkpoint not found at '{RESUME_FROM}' - starting fresh.")
 
@@ -155,12 +160,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
         env.close()
         return
 
-    # Store previous observation and reward for proper alignment
     current_obs = decision_steps.obs[0][0]
-    current_reward = 0.0  # No reward for first action
-    current_done = False
-
-    # For episode tracking
     episode_step_count = 0
 
     try:
@@ -180,8 +180,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
                 if len(terminal_steps) > 0:
                     reward = terminal_steps.reward[0]
                     done = True
-                    next_value = 0.0
-                    # store aligned transition
+                    next_value = 0.0  # terminal state has no future value
                     agent.store_transition(current_obs, action, reward, value, log_prob, done)
                     tracker.record(reward)
                     episode_reward += reward
@@ -214,14 +213,21 @@ def train(config_path='configs/config.yaml', worker_id=0):
 
                     env.reset()
                     decision_steps, _ = env.get_steps(behavior_name)
-                    current_obs = decision_steps.obs[0][0] if len(decision_steps) > 0 else np.zeros(env_cfg['obs_size'])
+
+                    # raise instead of silently feeding a zero obs
+                    if len(decision_steps) == 0:
+                        raise RuntimeError(
+                            f"No agents found after mid-rollout reset at step {total_steps}. "
+                            "Cannot continue with a fake zero observation."
+                        )
+                    current_obs = decision_steps.obs[0][0]
                     episode_reward = 0.0
 
                 else:
                     reward = decision_steps.reward[0]
                     done = False
                     next_obs = decision_steps.obs[0][0]
-                    next_value = agent.get_value(next_obs)
+                    next_value = agent.get_value(next_obs)  # bootstrap value for non-terminal
                     agent.store_transition(current_obs, action, reward, value, log_prob, done)
                     tracker.record(reward)
                     episode_reward += reward
@@ -231,16 +237,20 @@ def train(config_path='configs/config.yaml', worker_id=0):
                 rollout_step += 1
                 episode_step_count += 1
 
-                # Periodic action distribution logging
+                # FIX (design): use recent counts only, reset after display
                 if total_steps % 500 == 0:
-                    total_acts = agent.action_counts.sum()
+                    total_acts = agent.action_counts_recent.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
                             f"A{i}:{100 * c / total_acts:.0f}%"
-                            for i, c in enumerate(agent.action_counts))
-                        print(f"  [Step {total_steps}] Action dist: {dist_str}")
+                            for i, c in enumerate(agent.action_counts_recent)
+                        )
+                        print(f"  [Step {total_steps}] Action dist (last 500): {dist_str}")
+                    agent.action_counts_recent[:] = 0  # reset window
 
-            # Algorithm update
+            # Algorithm update — next_value is always fresh here:
+            # if last step was terminal -> next_value = 0.0  (set above, correct)
+            # if last step was non-terminal -> next_value = get_value(next_obs) (set above)
             agent.update(next_value)
             rollout_step = 0
 
@@ -249,7 +259,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
             agent.entropy_coef = ENTROPY_START + run_progress * (ENTROPY_END - ENTROPY_START)
 
             # Periodic checkpoint
-            if episode_count % 100 == 0 and episode_count > episode_offset:
+            if episode_count % 100 == 0 and episode_count != episode_offset:
                 save_rewards_to_file(all_rewards,
                                      os.path.join(output_dir, 'rewards.csv'),
                                      total_steps=total_steps)

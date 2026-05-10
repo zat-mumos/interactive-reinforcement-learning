@@ -60,7 +60,8 @@ class PPOAgent:
         self.log_probs = []
         self.masks = []
 
-        self.action_counts = np.zeros(act_size)
+        self.action_counts = np.zeros(act_size, dtype=np.int64)
+        self.action_counts_recent = np.zeros(act_size, dtype=np.int64)
 
     def act(self, obs, deterministic=False):
         obs_tensor = torch.FloatTensor(obs).to(self.device).unsqueeze(0)
@@ -77,10 +78,7 @@ class PPOAgent:
         return action, value.item(), log_prob
 
     def get_value(self, obs):
-        """
-        Returns only the critic's value estimate for a given observation.
-        Used for bootstrapping and GAE calculations.
-        """
+        """Returns the critic's value estimate for bootstrapping / GAE."""
         obs_tensor = torch.FloatTensor(obs).to(self.device).unsqueeze(0)
         with torch.no_grad():
             _, value = self.actor_critic(obs_tensor)
@@ -94,6 +92,7 @@ class PPOAgent:
         self.log_probs.append(log_prob)
         self.masks.append(0.0 if done else 1.0)
         self.action_counts[action] += 1
+        self.action_counts_recent[action] += 1
 
     def compute_gae(self, next_value):
         gae = 0
@@ -112,13 +111,15 @@ class PPOAgent:
     def update(self, next_value):
         returns, advantages = self.compute_gae(next_value)
 
-        returns = torch.FloatTensor(returns).to(self.device)
-        advantages = torch.FloatTensor(advantages).to(self.device)
-        observations = torch.FloatTensor(np.array(self.observations)).to(self.device)
-        actions = torch.LongTensor(self.actions).to(self.device)
-        old_log_probs = torch.FloatTensor(self.log_probs).to(self.device)
+        returns_t      = torch.FloatTensor(returns).to(self.device)
+        advantages_t   = torch.FloatTensor(advantages).to(self.device)
+        observations_t = torch.FloatTensor(np.array(self.observations)).to(self.device)
+        actions_t      = torch.LongTensor(self.actions).to(self.device)
+        old_log_probs_t = torch.FloatTensor(self.log_probs).to(self.device)
+        # store old values so we can clip the value loss
+        old_values_t   = torch.FloatTensor(self.values).to(self.device)
 
-        advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-8)
+        advantages_t = (advantages_t - advantages_t.mean()) / (advantages_t.std() + 1e-8)
 
         n = len(self.observations)
         mini_batch_size = max(1, n // self.num_mini_batch)
@@ -128,24 +129,39 @@ class PPOAgent:
             for start in range(0, n, mini_batch_size):
                 idx = indices[start: start + mini_batch_size]
 
-                logits, values_pred = self.actor_critic(observations[idx])
+                logits, values_pred = self.actor_critic(observations_t[idx])
+                values_pred = values_pred.squeeze()
                 probs = F.softmax(logits, dim=-1)
                 dist = torch.distributions.Categorical(probs)
 
-                new_log_probs = dist.log_prob(actions[idx])
+                new_log_probs = dist.log_prob(actions_t[idx])
                 entropy = dist.entropy().mean()
 
-                ratio = torch.exp(new_log_probs - old_log_probs[idx])
-                surr1 = ratio * advantages[idx]
+                ratio = torch.exp(new_log_probs - old_log_probs_t[idx])
+                surr1 = ratio * advantages_t[idx]
                 surr2 = torch.clamp(ratio, 1.0 - self.clip_param,
-                                    1.0 + self.clip_param) * advantages[idx]
+                                    1.0 + self.clip_param) * advantages_t[idx]
                 policy_loss = -torch.min(surr1, surr2).mean()
-                value_loss = F.mse_loss(values_pred.squeeze(), returns[idx])
-                loss = policy_loss + self.value_loss_coef * value_loss - self.entropy_coef * entropy
+
+                # clipped value loss (standard PPO)
+                values_clipped = old_values_t[idx] + torch.clamp(
+                    values_pred - old_values_t[idx],
+                    -self.clip_param, self.clip_param
+                )
+                value_loss = torch.max(
+                    F.mse_loss(values_pred, returns_t[idx]),
+                    F.mse_loss(values_clipped, returns_t[idx])
+                )
+
+                loss = (policy_loss
+                        + self.value_loss_coef * value_loss
+                        - self.entropy_coef * entropy)
 
                 self.optimizer.zero_grad()
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(self.actor_critic.parameters(), self.max_grad_norm)
+                torch.nn.utils.clip_grad_norm_(
+                    self.actor_critic.parameters(), self.max_grad_norm
+                )
                 self.optimizer.step()
 
         self.clear_buffers()
@@ -168,6 +184,10 @@ class PPOAgent:
         }, path)
 
     def load(self, path):
+        """
+        Returns (total_steps, episode_count) stored in the checkpoint so the
+        caller can use them as offsets when no CSV resume file is provided.
+        """
         ckpt = torch.load(path, map_location=self.device)
         self.actor_critic.load_state_dict(ckpt['model_state_dict'])
         self.optimizer.load_state_dict(ckpt['optimizer_state_dict'])
