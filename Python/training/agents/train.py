@@ -237,7 +237,7 @@ def train(config_path, worker_id, shared_steps, total_max_steps, lock):
                 rollout_step += 1
                 episode_step_count += 1
 
-                # FIX (design): use recent counts only, reset after display
+                # use recent counts only, reset after display
                 if total_steps % 500 == 0:
                     total_acts = agent.action_counts_recent.sum()
                     if total_acts > 0:
@@ -252,7 +252,7 @@ def train(config_path, worker_id, shared_steps, total_max_steps, lock):
                     shared_steps.value += 1
                     percent = (shared_steps.value / total_max_steps) * 100
                     # \r moves cursor to start of line, end="" prevents newline
-                    sys.__stdout__.write(f"\rGlobal Progress: [{shared_steps.value}/{total_max_steps}] {percent:.2f}%")
+                    sys.__stdout__.write(f"\rRL training in Progress: [{shared_steps.value}/{total_max_steps}] {percent:.2f}%")
                     sys.__stdout__.flush()
 
             # Algorithm update — next_value is always fresh here:
