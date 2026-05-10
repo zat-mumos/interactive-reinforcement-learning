@@ -356,6 +356,11 @@ def train(config_path, worker_id, shared_steps, total_max_steps, lock):
         print(f"Output dir       : {output_dir}")
         print("=" * 55)
 
+
+        sys.stdout = sys.__stdout__
+        log_file.flush()
+        log_file.close()
+
         return {
             'label': os.path.splitext(os.path.basename(config_path))[0],
             'rewards': all_rewards,
