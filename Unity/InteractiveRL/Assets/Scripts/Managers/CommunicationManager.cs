@@ -92,6 +92,7 @@ namespace Managers
         
         // Reward Provider
         private IRewardProvider rewardProvider;
+        private bool hasActedForCurrentTask = false;
 
         // Public accessors (read by PepperAgent for observations)
         public PepperController.PepperState CurrentPepperState =>
@@ -336,20 +337,35 @@ namespace Managers
         public void ExecutePepperAction(PepperController.AgentAction action)
         {
             if (pepperController == null) return;
-
-            if (action == PepperController.AgentAction.HandShake && !canHandshake)
+            
+            // prevent stacking actions if the robot is already performing one
+            if (pepperController.CurrentState != PepperController.PepperState.Idle && 
+                action != PepperController.AgentAction.DoNothing)
             {
-                Log("Handshake blocked — on cooldown.");
-                return;
+                return; 
             }
 
             pepperController.ExecuteAction(action);
-            EvaluateReward(action);
+            bool isCorrect = EvaluateReward(action);
+            
+            if (isCorrect)
+            {
+                // It worked! We set the flag so OnTaskChanged is the only way to reset.
+                hasActedForCurrentTask = true; 
+                Log($"Success with {action}. Locking until next task.");
+            }
+            else
+            {
+                // It failed. We DON'T set hasActedForCurrentTask to true.
+                // This leaves the door open for a retry.
+                Log($"Failed with {action}. Preparing retry...");
+                StartCoroutine(RetryRoutine());
+            }
         }
         
         // Reward Logic 
         
-        private void EvaluateReward(PepperController.AgentAction action)
+        private bool EvaluateReward(PepperController.AgentAction action)
         {
             // In VR mode, rewards come directly from the human via multimodal feedback
             // In NPC mode, we use the reward provider based on experiment mode
@@ -359,19 +375,21 @@ namespace Managers
                 // VR mode rewards are handled by the reward provider's OnReward event
                 // which is triggered by buttons/voice/gestures
                 Log("VR mode - waiting for human feedback");
-                return;
+                return true;
             }
             
-            if (pepperAgent == null || humanAgent == null) return;
+            if (pepperAgent == null || humanAgent == null) return true;
             
             // NPC mode - use autonomous reward provider for baseline
             if (experimentMode == ExperimentMode.Baseline && rewardProvider is AutonomousRewardProvider autoProvider)
             {
                 int taskId = CurrentNPCTaskId;
                 float distance = CurrentDistance;
-                autoProvider.CheckReward(taskId, action, distance);
+                float rewardResult = autoProvider.CheckReward(taskId, action, distance);
+                // If the reward is positive, we consider the action "Correct"
+                return rewardResult > 0;
             }
-            else if (experimentMode == ExperimentMode.Keyboard && rewardProvider is KeyboardRewardProvider)
+            if (experimentMode == ExperimentMode.Keyboard && rewardProvider is KeyboardRewardProvider)
             {
                 // Keyboard provider handles its own input in Update
                 // No action-based evaluation needed
@@ -382,8 +400,21 @@ namespace Managers
                 // VR provider handles its own input
                 Log("VR Multimodal mode - waiting for human feedback");
             }
+            return true;
         }
-
+        private IEnumerator RetryRoutine()
+        {
+            // Wait for the "Wrong" animation to finish so Pepper is Idle again
+            yield return new WaitUntil(() => pepperController.CurrentState == PepperController.PepperState.Idle);
+    
+            // Only retry if the human hasn't moved on to a new task yet
+            if (!hasActedForCurrentTask)
+            {
+                Log("Retrying decision...");
+                pepperAgent?.RequestDecision();
+            }
+        }
+        
         // Handshake Logic
         
         private void OnPepperActionPerformed(PepperController.AgentAction action)
@@ -411,6 +442,7 @@ namespace Managers
         private void OnHumanTaskChanged(NPCTask task)
         {
             taskRewardedThisEvent = false;
+            hasActedForCurrentTask = false;
             lastRewardedTaskId = task?.id ?? -1;
             lastRewardedNPCState = humanAgent?.CurrentState ?? NPCController.NPCState.Idle;
             Log($"New task started: {task?.taskName ?? "none"} (id={lastRewardedTaskId})");
@@ -451,10 +483,11 @@ namespace Managers
             ResetRewardGate();
             ResetPepper();
             ResetHuman();
-            rewardProvider?.Reset();
             
             Debug.Log($"Total Tasks Performed in episode: {totalTasksPerformed}");
             totalTasksPerformed = 0;
+            hasActedForCurrentTask = false;
+            rewardProvider?.Reset();
         }
 
         private void ResetPepper()
