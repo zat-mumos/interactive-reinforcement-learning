@@ -1,6 +1,7 @@
 import torch
 import numpy as np
 import os
+import time
 from datetime import datetime
 from collections import deque
 from mlagents_envs.environment import UnityEnvironment
@@ -32,9 +33,14 @@ ALGORITHMS = {
 
 MAX_PARALLEL = 2  # ← change this to whatever you want
 
+WORKER_START_DELAY = 5  # seconds between each worker launch
+
 def train_worker(args):
     """Wrapper so each process gets a unique worker_id for its Unity port."""
     config_file, worker_id, shared_steps, total_max_steps, lock = args
+    delay = worker_id * WORKER_START_DELAY
+    if delay > 0:
+        time.sleep(delay)
     return train(config_file, worker_id, shared_steps, total_max_steps, lock)
 
 
@@ -71,7 +77,9 @@ def train(config_path, worker_id, shared_steps, total_max_steps, lock):
         file_name=UNITY_BUILD_PATH,
         side_channels=[channel],
         no_graphics=True,
-        worker_id=worker_id
+        worker_id=worker_id,
+        base_port=5005,
+        timeout_wait=120
     )
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
