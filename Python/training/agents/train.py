@@ -39,11 +39,11 @@ def train_worker(args):
 
 
 def train(config_path='configs/config.yaml', worker_id=0):
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = "../../../Data/Build2/InteractiveRL.exe"
     # UNITY_BUILD_PATH = None
 
-    RESUME_FROM         = None
-    RESUME_CSV          = None
+    RESUME_FROM = None
+    RESUME_CSV = None
     RESUME_ACCURACY_CSV = None
     # RESUME_FROM         = "training_logs/run_.../ppo_model_final.pt"
     # RESUME_CSV          = "training_logs/run_.../rewards_final.csv"
@@ -64,14 +64,14 @@ def train(config_path='configs/config.yaml', worker_id=0):
     channel = EngineConfigurationChannel()
     channel.set_configuration_parameters(
         time_scale=engine_cfg['time_scale'],
-        target_frame_rate = -1,
-        capture_frame_rate = 0,
+        target_frame_rate=-1,
+        capture_frame_rate=0,
     )
     env = UnityEnvironment(
         file_name=UNITY_BUILD_PATH,
         side_channels=[channel],
         no_graphics=True,
-        worker_id= worker_id
+        worker_id=worker_id
     )
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
@@ -146,6 +146,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
     episode_count = episode_offset
     episode_reward = 0.0
     rollout_step = 0
+    next_value = 0.0
 
     env.reset()
     decision_steps, terminal_steps = env.get_steps(behavior_name)
@@ -153,33 +154,39 @@ def train(config_path='configs/config.yaml', worker_id=0):
         print("No agents found after reset!")
         env.close()
         return
-    obs = decision_steps.obs[0][0]
+
+    # Store previous observation and reward for proper alignment
+    current_obs = decision_steps.obs[0][0]
+    current_reward = 0.0  # No reward for first action
+    current_done = False
+
+    # For episode tracking
+    episode_step_count = 0
 
     try:
         while total_steps < step_offset + max_total_steps:
 
             while rollout_step < ROLLOUT_STEPS:
-                action, value, log_prob = agent.act(obs)
+                action, value, log_prob = agent.act(current_obs)
 
-                decision_steps, terminal_steps = env.get_steps(behavior_name)
-                if len(decision_steps) > 0:
-                    action_tuple = ActionTuple()
-                    action_tuple.add_discrete(np.array([[action]]))
-                    env.set_actions(behavior_name, action_tuple)
-
+                action_tuple = ActionTuple()
+                action_tuple.add_discrete(np.array([[action]]))
+                env.set_actions(behavior_name, action_tuple)
                 env.step()
 
                 decision_steps, terminal_steps = env.get_steps(behavior_name)
 
+                # Determine if episode ended and get reward for THIS action
                 if len(terminal_steps) > 0:
                     reward = terminal_steps.reward[0]
                     done = True
-                    next_obs = (terminal_steps.obs[0][0]
-                                if terminal_steps.obs else np.zeros(env_cfg['obs_size']))
-                    tracker.record(reward)
                     next_value = 0.0
+                    # store aligned transition
+                    agent.store_transition(current_obs, action, reward, value, log_prob, done)
+                    tracker.record(reward)
+                    episode_reward += reward
 
-                    # episode_reward += reward
+                    # Store episode results
                     all_rewards.append(episode_reward)
                     this_run_rewards.append(episode_reward)
                     episode_rewards_buffer.append(episode_reward)
@@ -203,29 +210,28 @@ def train(config_path='configs/config.yaml', worker_id=0):
                           f"Lifetime: {lt_display}")
 
                     episode_count += 1
-                    episode_reward = 0.0
+                    episode_step_count = 0
 
                     env.reset()
-                    decision_steps, terminal_steps = env.get_steps(behavior_name)
-                    next_obs = (decision_steps.obs[0][0]
-                                if len(decision_steps) > 0
-                                else np.zeros(env_cfg['obs_size']))
+                    decision_steps, _ = env.get_steps(behavior_name)
+                    current_obs = decision_steps.obs[0][0] if len(decision_steps) > 0 else np.zeros(env_cfg['obs_size'])
+                    episode_reward = 0.0
 
                 else:
                     reward = decision_steps.reward[0]
                     done = False
                     next_obs = decision_steps.obs[0][0]
-                    # _, next_value, _ = agent.act(next_obs, deterministic=True)
-                    next_value = value
+                    next_value = agent.get_value(next_obs)
+                    agent.store_transition(current_obs, action, reward, value, log_prob, done)
                     tracker.record(reward)
+                    episode_reward += reward
+                    current_obs = next_obs
 
-                agent.store_transition(obs, action, reward, value, log_prob, done)
-
-                obs = next_obs
-                episode_reward += reward
                 total_steps += 1
                 rollout_step += 1
+                episode_step_count += 1
 
+                # Periodic action distribution logging
                 if total_steps % 500 == 0:
                     total_acts = agent.action_counts.sum()
                     if total_acts > 0:
@@ -235,7 +241,6 @@ def train(config_path='configs/config.yaml', worker_id=0):
                         print(f"  [Step {total_steps}] Action dist: {dist_str}")
 
             # Algorithm update
-            _, next_value, _ = agent.act(obs, deterministic=True)
             agent.update(next_value)
             rollout_step = 0
 
@@ -331,7 +336,6 @@ def train(config_path='configs/config.yaml', worker_id=0):
             'rewards': all_rewards,
             'accuracy_history': accuracy_history,
         }
-
 
 if __name__ == '__main__':
     multiprocessing.set_start_method('spawn')  # required on Windows

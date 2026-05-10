@@ -76,6 +76,16 @@ class PPOAgent:
                 log_prob = dist.log_prob(torch.tensor(action).to(self.device)).item()
         return action, value.item(), log_prob
 
+    def get_value(self, obs):
+        """
+        Returns only the critic's value estimate for a given observation.
+        Used for bootstrapping and GAE calculations.
+        """
+        obs_tensor = torch.FloatTensor(obs).to(self.device).unsqueeze(0)
+        with torch.no_grad():
+            _, value = self.actor_critic(obs_tensor)
+        return value.item()
+
     def store_transition(self, obs, action, reward, value, log_prob, done):
         self.observations.append(obs)
         self.actions.append(action)
