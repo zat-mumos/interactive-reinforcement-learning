@@ -30,15 +30,15 @@ ALGORITHMS = {
 # }
 
 
-MAX_PARALLEL = 1  # ← change this to whatever you want
+MAX_PARALLEL = 2  # ← change this to whatever you want
 
 def train_worker(args):
     """Wrapper so each process gets a unique worker_id for its Unity port."""
-    config_file, worker_id = args
-    return train(config_file, worker_id=worker_id)
+    config_file, worker_id, shared_steps, total_max_steps, lock = args
+    return train(config_file, worker_id, shared_steps, total_max_steps, lock)
 
 
-def train(config_path='configs/config.yaml', worker_id=0):
+def train(config_path, worker_id, shared_steps, total_max_steps, lock):
     UNITY_BUILD_PATH = "../../../Data/Build2/InteractiveRL.exe"
     # UNITY_BUILD_PATH = None
 
@@ -120,7 +120,7 @@ def train(config_path='configs/config.yaml', worker_id=0):
 
     # Redirect each run's stdout to its own log file inside
     log_file = open(os.path.join(output_dir, f'{config_name}_logs.log'), 'w')
-    # sys.stdout = log_file
+    sys.stdout = log_file
 
     with open(os.path.join(output_dir, 'run_info.txt'), 'w') as f:
         f.write(f"Run started      : {timestamp}\n")
@@ -248,6 +248,13 @@ def train(config_path='configs/config.yaml', worker_id=0):
                         print(f"  [Step {total_steps}] Action dist (last 500): {dist_str}")
                     agent.action_counts_recent[:] = 0  # reset window
 
+                with lock:
+                    shared_steps.value += 1
+                    percent = (shared_steps.value / total_max_steps) * 100
+                    # \r moves cursor to start of line, end="" prevents newline
+                    sys.__stdout__.write(f"\rGlobal Progress: [{shared_steps.value}/{total_max_steps}] {percent:.2f}%")
+                    sys.__stdout__.flush()
+
             # Algorithm update — next_value is always fresh here:
             # if last step was terminal -> next_value = 0.0  (set above, correct)
             # if last step was non-terminal -> next_value = get_value(next_obs) (set above)
@@ -364,10 +371,21 @@ if __name__ == '__main__':
     print(f"Running up to {MAX_PARALLEL} configs in parallel")
     print("=" * 70 + "\n")
 
+    # Calculate total steps across all configs
+    total_max_steps = 0
+    for cf in config_files:
+        c = load_config(cf)
+        total_max_steps += c['behaviors']['PepperGreeting']['max_steps']
+
+    # Create shared memory variables
+    manager = multiprocessing.Manager()
+    shared_steps = manager.Value('i', 0)  # 'i' for integer
+    lock = manager.Lock()  # Prevents processes from writing at the exact same time
+
     # Pair each config with a unique worker_id (0–4 for first batch, etc.)
     # worker_id stays in range [0, MAX_PARALLEL) so ports never clash
     indexed_configs = [
-        (cf, i % MAX_PARALLEL)
+        (cf, i % MAX_PARALLEL, shared_steps, total_max_steps, lock)
         for i, cf in enumerate(config_files)
     ]
 
