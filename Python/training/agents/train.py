@@ -385,7 +385,7 @@ if __name__ == '__main__':
     # Pair each config with a unique worker_id (0–4 for first batch, etc.)
     # worker_id stays in range [0, MAX_PARALLEL) so ports never clash
     indexed_configs = [
-        (cf, i % MAX_PARALLEL, shared_steps, total_max_steps, lock)
+        (cf, i, shared_steps, total_max_steps, lock)
         for i, cf in enumerate(config_files)
     ]
 
