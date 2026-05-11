@@ -9,7 +9,6 @@ REWARD_POSITIVE_THRESHOLD = 0.0
 REWARD_NEGATIVE_THRESHOLD = -0.05
 
 
-# Add this simple function
 def get_timestamp():
     return datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -72,12 +71,15 @@ class AccuracyTracker:
 
 # CSV helpers
 def save_rewards_to_file(all_rewards, filepath, total_steps=0):
+    """
+    all_rewards: list of (step, reward) tuples.
+    """
     with open(filepath, 'w') as f:
-        f.write("Episode,Reward,Cumulative Reward\n")
+        f.write("Step,Reward,Cumulative Reward\n")
         cumulative = 0
-        for i, r in enumerate(all_rewards, 1):
+        for step, r in all_rewards:
             cumulative += r
-            f.write(f"{i},{r:.4f},{cumulative:.4f}\n")
+            f.write(f"{step},{r:.4f},{cumulative:.4f}\n")
 
     meta_path = filepath + ".meta"
     with open(meta_path, 'w') as f:
@@ -88,17 +90,26 @@ def save_rewards_to_file(all_rewards, filepath, total_steps=0):
 
 
 def save_accuracy_to_file(accuracy_history, filepath):
+    """
+    accuracy_history: list of (step, acc, correct, wrong) tuples.
+    """
     if not accuracy_history:
         return
     with open(filepath, 'w') as f:
-        f.write("Episode,Accuracy,Correct,Wrong\n")
-        for i, (acc, correct, wrong) in enumerate(accuracy_history, 1):
+        f.write("Step,Accuracy,Correct,Wrong\n")
+        for step, acc, correct, wrong in accuracy_history:
             acc_str = f"{acc:.4f}" if acc is not None else "N/A"
-            f.write(f"{i},{acc_str},{correct},{wrong}\n")
+            f.write(f"{step},{acc_str},{correct},{wrong}\n")
     print(f"Accuracy saved -> {filepath}  (episodes={len(accuracy_history)})")
 
 
 def load_rewards_from_csv(filepath):
+    """
+    Returns:
+        rewards     : list of (step, reward) tuples
+        total_steps : int from .meta file
+        total_eps   : int (number of rows)
+    """
     rewards = []
     if not os.path.exists(filepath):
         print(f"No CSV at {filepath} — starting fresh.")
@@ -110,7 +121,7 @@ def load_rewards_from_csv(filepath):
             parts = line.strip().split(',')
             if len(parts) >= 2:
                 try:
-                    rewards.append(float(parts[1]))
+                    rewards.append((int(parts[0]), float(parts[1])))
                 except ValueError:
                     pass
 
@@ -130,6 +141,9 @@ def load_rewards_from_csv(filepath):
 
 
 def load_accuracy_from_csv(filepath):
+    """
+    Returns list of (step, acc, correct, wrong) tuples.
+    """
     history = []
     if not os.path.exists(filepath):
         print(f"No accuracy CSV at {filepath} — starting fresh.")
@@ -142,7 +156,7 @@ def load_accuracy_from_csv(filepath):
             if len(parts) >= 4:
                 try:
                     acc = None if parts[1] == 'N/A' else float(parts[1])
-                    history.append((acc, int(parts[2]), int(parts[3])))
+                    history.append((int(parts[0]), acc, int(parts[2]), int(parts[3])))
                 except ValueError:
                     pass
 
@@ -150,14 +164,15 @@ def load_accuracy_from_csv(filepath):
     return history
 
 
-# MODIFIED PLOTTING FUNCTIONS WITH TIMESTAMPS
-
-def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
-    if not episode_rewards:
+def plot_training_results(all_rewards, save_path=None, hyperparams=None):
+    """
+    all_rewards: list of (step, reward) tuples.
+    X-axis is training step.
+    """
+    if not all_rewards:
         print("No data to plot!")
         return
 
-    # Add timestamp to filename if save_path is provided
     if save_path:
         dir_name = os.path.dirname(save_path)
         base_name = os.path.splitext(os.path.basename(save_path))[0]
@@ -165,11 +180,12 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
         save_path = os.path.join(dir_name,
                                  f"{base_name}_{timestamp}.png") if dir_name else f"{base_name}_{timestamp}.png"
 
-    episodes = list(range(1, len(episode_rewards) + 1))
-    cumulative = np.cumsum(episode_rewards)
-    window = min(100, len(episode_rewards))
-    moving_avg = [np.mean(episode_rewards[max(0, i - window + 1): i + 1])
-                  for i in range(len(episode_rewards))]
+    steps = [s for s, _ in all_rewards]
+    rewards = [r for _, r in all_rewards]
+    cumulative = np.cumsum(rewards)
+    window = min(100, len(rewards))
+    moving_avg = [np.mean(rewards[max(0, i - window + 1): i + 1])
+                  for i in range(len(rewards))]
 
     if hyperparams:
         fig = plt.figure(figsize=(14, 7))
@@ -180,18 +196,18 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     else:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
-    ax1.plot(episodes, cumulative, 'b-', linewidth=2)
-    ax1.set_xlabel('Episode')
+    ax1.plot(steps, cumulative, 'b-', linewidth=2)
+    ax1.set_xlabel('Step')
     ax1.set_ylabel('Cumulative Reward')
-    ax1.set_title('Cumulative Reward vs Episodes')
+    ax1.set_title('Cumulative Reward vs Steps')
     ax1.grid(True, alpha=0.3)
 
-    ax2.plot(episodes, episode_rewards, 'g-', alpha=0.4, linewidth=1, label='Episode Reward')
-    ax2.plot(episodes, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
+    ax2.plot(steps, rewards, 'g-', alpha=0.4, linewidth=1, label='Episode Reward')
+    ax2.plot(steps, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
     ax2.axhline(0, color='k', linewidth=0.5, linestyle='--')
-    ax2.set_xlabel('Episode')
+    ax2.set_xlabel('Step')
     ax2.set_ylabel('Reward')
-    ax2.set_title('Reward vs Episodes')
+    ax2.set_title('Reward vs Steps')
     ax2.legend()
     ax2.grid(True, alpha=0.3)
 
@@ -224,12 +240,15 @@ def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
 
 
 def plot_accuracy(accuracy_history, save_path=None):
-    scored = [(i + 1, acc) for i, (acc, _, _) in enumerate(accuracy_history) if acc is not None]
+    """
+    accuracy_history: list of (step, acc, correct, wrong) tuples.
+    X-axis is training step.
+    """
+    scored = [(step, acc) for step, acc, _, _ in accuracy_history if acc is not None]
     if not scored:
         print("No accuracy data to plot.")
         return
 
-    # Add timestamp to filename if save_path is provided
     if save_path:
         dir_name = os.path.dirname(save_path)
         base_name = os.path.splitext(os.path.basename(save_path))[0]
@@ -237,19 +256,19 @@ def plot_accuracy(accuracy_history, save_path=None):
         save_path = os.path.join(dir_name,
                                  f"{base_name}_{timestamp}.png") if dir_name else f"{base_name}_{timestamp}.png"
 
-    episodes = [e for e, _ in scored]
+    steps = [s for s, _ in scored]
     accuracies = [a for _, a in scored]
     window = min(50, len(accuracies))
     moving_avg = [np.mean(accuracies[max(0, i - window + 1): i + 1])
                   for i in range(len(accuracies))]
 
     fig, ax = plt.subplots(figsize=(12, 5))
-    ax.plot(episodes, accuracies, 'b-', alpha=0.3, linewidth=1, label='Episode Accuracy')
-    ax.plot(episodes, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
+    ax.plot(steps, accuracies, 'b-', alpha=0.3, linewidth=1, label='Episode Accuracy')
+    ax.plot(steps, moving_avg, 'r-', linewidth=2, label=f'Moving Avg ({window} eps)')
     ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
-    ax.set_xlabel('Episode')
+    ax.set_xlabel('Step')
     ax.set_ylabel('Accuracy')
-    ax.set_title('Action Accuracy over Episodes\n'
+    ax.set_title('Action Accuracy over Steps\n'
                  '(based on reward signal: positive = correct, negative = wrong)')
     ax.set_ylim(-0.05, 1.05)
     ax.legend()
@@ -262,12 +281,14 @@ def plot_accuracy(accuracy_history, save_path=None):
 
 
 def plot_all_runs_comparison(run_results, save_dir='training_logs'):
+    """
+    run_results: list of dicts with keys 'label', 'rewards' (list of (step, reward)),
+                 'accuracy_history' (list of (step, acc, correct, wrong)).
+    """
     if not run_results:
         return
 
-    # Add timestamp to comparison plots too
     timestamp = get_timestamp()
-
     colors = plt.cm.tab10.colors
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
@@ -275,26 +296,27 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
 
     for i, run in enumerate(run_results):
         color = colors[i % len(colors)]
-        rewards = run['rewards']
+        rewards_data = run['rewards']
         label = run['label']
-        if not rewards:
+        if not rewards_data:
             continue
-        episodes = list(range(1, len(rewards) + 1))
+        steps = [s for s, _ in rewards_data]
+        rewards = [r for _, r in rewards_data]
         window = min(100, len(rewards))
         moving_avg = [np.mean(rewards[max(0, j - window + 1): j + 1])
                       for j in range(len(rewards))]
-        ax1.plot(episodes, np.cumsum(rewards), color=color, linewidth=1.5, label=label)
-        ax2.plot(episodes, moving_avg, color=color, linewidth=1.5,
+        ax1.plot(steps, np.cumsum(rewards), color=color, linewidth=1.5, label=label)
+        ax2.plot(steps, moving_avg, color=color, linewidth=1.5,
                  label=f'{label} (avg{window})')
 
-    ax1.set_xlabel('Episode')
+    ax1.set_xlabel('Step')
     ax1.set_ylabel('Cumulative Reward')
     ax1.set_title('Cumulative Reward')
     ax1.legend(fontsize=8)
     ax1.grid(True, alpha=0.3)
 
     ax2.axhline(0, color='k', linewidth=0.5, linestyle='--')
-    ax2.set_xlabel('Episode')
+    ax2.set_xlabel('Step')
     ax2.set_ylabel('Reward (moving avg)')
     ax2.set_title('Smoothed Episode Reward')
     ax2.legend(fontsize=8)
@@ -314,19 +336,19 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
         color = colors[i % len(colors)]
         acc_history = run['accuracy_history']
         label = run['label']
-        scored = [(j + 1, acc) for j, (acc, _, _) in enumerate(acc_history) if acc is not None]
+        scored = [(step, acc) for step, acc, _, _ in acc_history if acc is not None]
         if not scored:
             continue
-        episodes = [e for e, _ in scored]
+        steps = [s for s, _ in scored]
         accuracies = [a for _, a in scored]
         window = min(50, len(accuracies))
         moving_avg = [np.mean(accuracies[max(0, j - window + 1): j + 1])
                       for j in range(len(accuracies))]
-        ax.plot(episodes, accuracies, color=color, alpha=0.2, linewidth=1)
-        ax.plot(episodes, moving_avg, color=color, linewidth=2, label=label)
+        ax.plot(steps, accuracies, color=color, alpha=0.2, linewidth=1)
+        ax.plot(steps, moving_avg, color=color, linewidth=2, label=label)
 
     ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
-    ax.set_xlabel('Episode')
+    ax.set_xlabel('Step')
     ax.set_ylabel('Accuracy')
     ax.set_title('Action Accuracy (solid = moving avg, faint = raw)')
     ax.set_ylim(-0.05, 1.05)
