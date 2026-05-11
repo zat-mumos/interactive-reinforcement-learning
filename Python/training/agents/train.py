@@ -32,9 +32,9 @@ ALGORITHMS = {
 # }
 
 
-MAX_PARALLEL = 2  # ← change this to whatever you want
+MAX_PARALLEL = 5  # ← change this to whatever you want
 
-WORKER_START_DELAY = 2  # seconds between each worker launch
+WORKER_START_DELAY = 5  # seconds between each worker launch
 
 def set_global_seeds(seed):
     import random

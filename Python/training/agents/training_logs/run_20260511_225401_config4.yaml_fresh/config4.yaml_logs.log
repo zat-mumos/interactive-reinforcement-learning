@@ -1,0 +1,100 @@
+
+Training on cuda | logs -> training_logs/run_20260511_225401_config4.yaml_fresh
+Config: ..\..\configs\config4.yaml
+Episodes : 0 -> ...
+Steps    : 0 -> 2000
+
+Episode     0 | Steps:      36 | Reward:  -2.301 | Avg(100):  -2.301 | Entropy: 0.1000 | Acc: 21.6% (8+ 29-) | Lifetime: 21.6%
+Episode     1 | Steps:      81 | Reward:  -3.805 | Avg(100):  -3.053 | Entropy: 0.1000 | Acc: 6.7% (3+ 42-) | Lifetime: 13.4%
+Episode     2 | Steps:     127 | Reward:  -3.604 | Avg(100):  -3.236 | Entropy: 0.1000 | Acc: 8.7% (4+ 42-) | Lifetime: 11.7%
+Episode     3 | Steps:     156 | Reward:   0.300 | Avg(100):  -2.352 | Entropy: 0.1000 | Acc: 31.0% (9+ 20-) | Lifetime: 15.3%
+Episode     4 | Steps:     181 | Reward:  -0.202 | Avg(100):  -1.922 | Entropy: 0.1000 | Acc: 20.0% (5+ 20-) | Lifetime: 15.9%
+Episode     5 | Steps:     221 | Reward:  -1.803 | Avg(100):  -1.902 | Entropy: 0.1000 | Acc: 17.5% (7+ 33-) | Lifetime: 16.2%
+Episode     6 | Steps:     260 | Reward:  -0.803 | Avg(100):  -1.745 | Entropy: 0.0898 | Acc: 17.9% (7+ 32-) | Lifetime: 16.5%
+Episode     7 | Steps:     311 | Reward:  -1.405 | Avg(100):  -1.703 | Entropy: 0.0898 | Acc: 15.7% (8+ 43-) | Lifetime: 16.3%
+Episode     8 | Steps:     338 | Reward:   4.198 | Avg(100):  -1.047 | Entropy: 0.0898 | Acc: 33.3% (9+ 18-) | Lifetime: 17.7%
+Episode     9 | Steps:     371 | Reward:   2.298 | Avg(100):  -0.713 | Entropy: 0.0898 | Acc: 27.3% (9+ 24-) | Lifetime: 18.5%
+Episode    10 | Steps:     402 | Reward:   3.498 | Avg(100):  -0.330 | Entropy: 0.0898 | Acc: 35.5% (11+ 20-) | Lifetime: 19.9%
+Episode    11 | Steps:     446 | Reward:  -3.503 | Avg(100):  -0.594 | Entropy: 0.0898 | Acc: 11.4% (5+ 39-) | Lifetime: 19.0%
+Episode    12 | Steps:     473 | Reward:   1.698 | Avg(100):  -0.418 | Entropy: 0.0898 | Acc: 29.6% (8+ 19-) | Lifetime: 19.6%
+  [Step 500] Action dist (last 500): A0:18% | A1:19% | A2:22% | A3:14% | A4:27%
+Episode    13 | Steps:     504 | Reward:   1.298 | Avg(100):  -0.295 | Entropy: 0.0898 | Acc: 25.8% (8+ 23-) | Lifetime: 20.0%
+Episode    14 | Steps:     553 | Reward:  -3.005 | Avg(100):  -0.476 | Entropy: 0.0795 | Acc: 8.2% (4+ 45-) | Lifetime: 19.0%
+Episode    15 | Steps:     593 | Reward:  -3.402 | Avg(100):  -0.659 | Entropy: 0.0795 | Acc: 15.0% (6+ 34-) | Lifetime: 18.7%
+Episode    16 | Steps:     620 | Reward:   3.297 | Avg(100):  -0.426 | Entropy: 0.0795 | Acc: 33.3% (9+ 18-) | Lifetime: 19.3%
+Episode    17 | Steps:     657 | Reward:  -0.602 | Avg(100):  -0.436 | Entropy: 0.0795 | Acc: 21.6% (8+ 29-) | Lifetime: 19.5%
+Episode    18 | Steps:     693 | Reward:  -1.802 | Avg(100):  -0.508 | Entropy: 0.0795 | Acc: 19.4% (7+ 29-) | Lifetime: 19.5%
+Episode    19 | Steps:     718 | Reward:   2.098 | Avg(100):  -0.377 | Entropy: 0.0795 | Acc: 32.0% (8+ 17-) | Lifetime: 19.9%
+Episode    20 | Steps:     741 | Reward:   2.599 | Avg(100):  -0.236 | Entropy: 0.0795 | Acc: 34.8% (8+ 15-) | Lifetime: 20.4%
+Episode    21 | Steps:     775 | Reward:   0.898 | Avg(100):  -0.184 | Entropy: 0.0693 | Acc: 23.5% (8+ 26-) | Lifetime: 20.5%
+Episode    22 | Steps:     804 | Reward:   1.198 | Avg(100):  -0.124 | Entropy: 0.0693 | Acc: 27.6% (8+ 21-) | Lifetime: 20.7%
+Episode    23 | Steps:     834 | Reward:   2.398 | Avg(100):  -0.019 | Entropy: 0.0693 | Acc: 26.7% (8+ 22-) | Lifetime: 21.0%
+Episode    24 | Steps:     860 | Reward:  -0.101 | Avg(100):  -0.022 | Entropy: 0.0693 | Acc: 26.9% (7+ 19-) | Lifetime: 21.1%
+Episode    25 | Steps:     877 | Reward:   3.601 | Avg(100):   0.117 | Entropy: 0.0693 | Acc: 52.9% (9+ 8-) | Lifetime: 21.8%
+Episode    26 | Steps:     911 | Reward:   0.699 | Avg(100):   0.139 | Entropy: 0.0693 | Acc: 26.5% (9+ 25-) | Lifetime: 21.9%
+Episode    27 | Steps:     944 | Reward:   1.997 | Avg(100):   0.205 | Entropy: 0.0693 | Acc: 24.2% (8+ 25-) | Lifetime: 22.0%
+Episode    28 | Steps:     974 | Reward:   1.097 | Avg(100):   0.236 | Entropy: 0.0693 | Acc: 20.0% (6+ 24-) | Lifetime: 21.9%
+  [Step 1000] Action dist (last 500): A0:17% | A1:15% | A2:33% | A3:15% | A4:20%
+Episode    29 | Steps:    1005 | Reward:  -0.202 | Avg(100):   0.221 | Entropy: 0.0693 | Acc: 22.6% (7+ 24-) | Lifetime: 22.0%
+Episode    30 | Steps:    1043 | Reward:   0.597 | Avg(100):   0.233 | Entropy: 0.0590 | Acc: 15.8% (6+ 32-) | Lifetime: 21.7%
+Episode    31 | Steps:    1071 | Reward:   0.799 | Avg(100):   0.251 | Entropy: 0.0590 | Acc: 28.6% (8+ 20-) | Lifetime: 21.9%
+Episode    32 | Steps:    1092 | Reward:   3.299 | Avg(100):   0.343 | Entropy: 0.0590 | Acc: 42.9% (9+ 12-) | Lifetime: 22.3%
+Episode    33 | Steps:    1117 | Reward:   2.297 | Avg(100):   0.401 | Entropy: 0.0590 | Acc: 28.0% (7+ 18-) | Lifetime: 22.5%
+Episode    34 | Steps:    1143 | Reward:   5.598 | Avg(100):   0.549 | Entropy: 0.0590 | Acc: 38.5% (10+ 16-) | Lifetime: 22.8%
+Episode    35 | Steps:    1173 | Reward:   0.398 | Avg(100):   0.545 | Entropy: 0.0590 | Acc: 16.7% (5+ 25-) | Lifetime: 22.7%
+Episode    36 | Steps:    1201 | Reward:   2.297 | Avg(100):   0.592 | Entropy: 0.0590 | Acc: 32.1% (9+ 19-) | Lifetime: 22.9%
+Episode    37 | Steps:    1231 | Reward:   0.498 | Avg(100):   0.590 | Entropy: 0.0590 | Acc: 26.7% (8+ 22-) | Lifetime: 23.0%
+Episode    38 | Steps:    1261 | Reward:   1.497 | Avg(100):   0.613 | Entropy: 0.0590 | Acc: 20.0% (6+ 24-) | Lifetime: 22.9%
+Episode    39 | Steps:    1295 | Reward:  -2.001 | Avg(100):   0.548 | Entropy: 0.0488 | Acc: 14.7% (5+ 29-) | Lifetime: 22.7%
+Episode    40 | Steps:    1331 | Reward:   0.997 | Avg(100):   0.559 | Entropy: 0.0488 | Acc: 22.2% (8+ 28-) | Lifetime: 22.7%
+Episode    41 | Steps:    1364 | Reward:  -0.602 | Avg(100):   0.531 | Entropy: 0.0488 | Acc: 18.2% (6+ 27-) | Lifetime: 22.6%
+Episode    42 | Steps:    1398 | Reward:  -2.103 | Avg(100):   0.470 | Entropy: 0.0488 | Acc: 11.8% (4+ 30-) | Lifetime: 22.3%
+Episode    43 | Steps:    1429 | Reward:   1.098 | Avg(100):   0.484 | Entropy: 0.0488 | Acc: 25.8% (8+ 23-) | Lifetime: 22.4%
+Episode    44 | Steps:    1462 | Reward:   0.997 | Avg(100):   0.496 | Entropy: 0.0488 | Acc: 21.2% (7+ 26-) | Lifetime: 22.4%
+Episode    45 | Steps:    1496 | Reward:   0.098 | Avg(100):   0.487 | Entropy: 0.0488 | Acc: 20.6% (7+ 27-) | Lifetime: 22.3%
+  [Step 1500] Action dist (last 500): A0:17% | A1:8% | A2:38% | A3:15% | A4:22%
+Episode    46 | Steps:    1526 | Reward:   0.098 | Avg(100):   0.479 | Entropy: 0.0488 | Acc: 23.3% (7+ 23-) | Lifetime: 22.3%
+Episode    47 | Steps:    1561 | Reward:  -1.004 | Avg(100):   0.448 | Entropy: 0.0386 | Acc: 17.1% (6+ 29-) | Lifetime: 22.2%
+Episode    48 | Steps:    1586 | Reward:   0.001 | Avg(100):   0.439 | Entropy: 0.0386 | Acc: 32.0% (8+ 17-) | Lifetime: 22.4%
+Episode    49 | Steps:    1616 | Reward:  -1.501 | Avg(100):   0.400 | Entropy: 0.0386 | Acc: 20.0% (6+ 24-) | Lifetime: 22.3%
+Episode    50 | Steps:    1653 | Reward:  -1.603 | Avg(100):   0.361 | Entropy: 0.0386 | Acc: 16.2% (6+ 31-) | Lifetime: 22.2%
+Episode    51 | Steps:    1692 | Reward:  -2.400 | Avg(100):   0.308 | Entropy: 0.0386 | Acc: 17.9% (7+ 32-) | Lifetime: 22.1%
+Episode    52 | Steps:    1714 | Reward:   2.999 | Avg(100):   0.358 | Entropy: 0.0386 | Acc: 36.4% (8+ 14-) | Lifetime: 22.3%
+Episode    53 | Steps:    1741 | Reward:   0.298 | Avg(100):   0.357 | Entropy: 0.0386 | Acc: 29.6% (8+ 19-) | Lifetime: 22.4%
+Episode    54 | Steps:    1767 | Reward:   2.100 | Avg(100):   0.389 | Entropy: 0.0386 | Acc: 34.6% (9+ 17-) | Lifetime: 22.6%
+Episode    55 | Steps:    1799 | Reward:   2.298 | Avg(100):   0.423 | Entropy: 0.0283 | Acc: 28.1% (9+ 23-) | Lifetime: 22.7%
+Episode    56 | Steps:    1833 | Reward:   0.697 | Avg(100):   0.428 | Entropy: 0.0283 | Acc: 14.7% (5+ 29-) | Lifetime: 22.5%
+Episode    57 | Steps:    1855 | Reward:   1.999 | Avg(100):   0.455 | Entropy: 0.0283 | Acc: 31.8% (7+ 15-) | Lifetime: 22.6%
+Episode    58 | Steps:    1882 | Reward:   2.298 | Avg(100):   0.486 | Entropy: 0.0283 | Acc: 25.9% (7+ 20-) | Lifetime: 22.7%
+Episode    59 | Steps:    1915 | Reward:  -1.203 | Avg(100):   0.458 | Entropy: 0.0283 | Acc: 15.2% (5+ 28-) | Lifetime: 22.5%
+Episode    60 | Steps:    1925 | Reward:   0.499 | Avg(100):   0.459 | Entropy: 0.0283 | Acc: 20.0% (2+ 8-) | Lifetime: 22.5%
+Episode    61 | Steps:    1952 | Reward:   1.499 | Avg(100):   0.475 | Entropy: 0.0283 | Acc: 33.3% (9+ 18-) | Lifetime: 22.7%
+Episode    62 | Steps:    1979 | Reward:   1.798 | Avg(100):   0.496 | Entropy: 0.0283 | Acc: 29.6% (8+ 19-) | Lifetime: 22.8%
+  [Step 2000] Action dist (last 500): A0:18% | A1:11% | A2:43% | A3:15% | A4:13%
+Final model -> training_logs/run_20260511_225401_config4.yaml_fresh\model_final.pt
+Rewards saved -> training_logs/run_20260511_225401_config4.yaml_fresh\rewards_final.csv  (episodes=63, steps=2000)
+Accuracy saved -> training_logs/run_20260511_225401_config4.yaml_fresh\accuracy_final.csv  (episodes=63)
+
+ --- Lifetime Accuracy --------------------------
+  ######........................  22.7%
+  Correct: 454  |  Wrong: 1546  |  Total scored: 2000
+------------------------------------------
+Plot saved -> training_logs/run_20260511_225401_config4.yaml_fresh\training_plot_final_20260511_225439.png
+Accuracy plot saved -> training_logs/run_20260511_225401_config4.yaml_fresh\accuracy_plot_final_20260511_225440.png
+
+=======================================================
+TRAINING SUMMARY
+=======================================================
+Config file      : ..\..\configs\config4.yaml
+Steps this run   : 2000
+Steps total      : 2000
+Episodes this run: 63
+Episodes total   : 63
+Best  (this run) : 5.598
+Worst (this run) : -3.805
+Avg   (this run) : 0.496
+Best  (all time) : 5.598
+Avg   (all time) : 0.496
+Last 100 avg     : 0.496
+Output dir       : training_logs/run_20260511_225401_config4.yaml_fresh
+=======================================================
