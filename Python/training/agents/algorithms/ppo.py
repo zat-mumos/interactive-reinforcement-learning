@@ -149,8 +149,8 @@ class PPOAgent:
                     -self.clip_param, self.clip_param
                 )
                 value_loss = torch.max(
-                    F.mse_loss(values_pred, returns_t[idx]),
-                    F.mse_loss(values_clipped, returns_t[idx])
+                    F.mse_loss(values_pred.squeeze(), returns_t[idx].squeeze()),
+                    F.mse_loss(values_clipped.squeeze(), returns_t[idx].squeeze())
                 )
 
                 loss = (policy_loss
