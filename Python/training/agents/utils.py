@@ -3,14 +3,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 from pathlib import Path
-
+from datetime import datetime
 
 REWARD_POSITIVE_THRESHOLD = 0.0
 REWARD_NEGATIVE_THRESHOLD = -0.05
 
 
-# Config
+# Add this simple function
+def get_timestamp():
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
 
+
+# Config
 def load_config(path='config.yaml'):
     with open(path, 'r') as f:
         return yaml.safe_load(f)
@@ -25,7 +29,6 @@ def find_config_files(config_dir='configs'):
 
 
 # Accuracy tracker
-
 class AccuracyTracker:
     """
     Derives accuracy purely from the reward signal.
@@ -68,7 +71,6 @@ class AccuracyTracker:
 
 
 # CSV helpers
-
 def save_rewards_to_file(all_rewards, filepath, total_steps=0):
     with open(filepath, 'w') as f:
         f.write("Episode,Reward,Cumulative Reward\n")
@@ -148,12 +150,20 @@ def load_accuracy_from_csv(filepath):
     return history
 
 
-# Plotting
+# MODIFIED PLOTTING FUNCTIONS WITH TIMESTAMPS
 
 def plot_training_results(episode_rewards, save_path=None, hyperparams=None):
     if not episode_rewards:
         print("No data to plot!")
         return
+
+    # Add timestamp to filename if save_path is provided
+    if save_path:
+        dir_name = os.path.dirname(save_path)
+        base_name = os.path.splitext(os.path.basename(save_path))[0]
+        timestamp = get_timestamp()
+        save_path = os.path.join(dir_name,
+                                 f"{base_name}_{timestamp}.png") if dir_name else f"{base_name}_{timestamp}.png"
 
     episodes = list(range(1, len(episode_rewards) + 1))
     cumulative = np.cumsum(episode_rewards)
@@ -219,6 +229,14 @@ def plot_accuracy(accuracy_history, save_path=None):
         print("No accuracy data to plot.")
         return
 
+    # Add timestamp to filename if save_path is provided
+    if save_path:
+        dir_name = os.path.dirname(save_path)
+        base_name = os.path.splitext(os.path.basename(save_path))[0]
+        timestamp = get_timestamp()
+        save_path = os.path.join(dir_name,
+                                 f"{base_name}_{timestamp}.png") if dir_name else f"{base_name}_{timestamp}.png"
+
     episodes = [e for e, _ in scored]
     accuracies = [a for _, a in scored]
     window = min(50, len(accuracies))
@@ -246,6 +264,9 @@ def plot_accuracy(accuracy_history, save_path=None):
 def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     if not run_results:
         return
+
+    # Add timestamp to comparison plots too
+    timestamp = get_timestamp()
 
     colors = plt.cm.tab10.colors
 
@@ -280,7 +301,8 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     ax2.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    path = os.path.join(save_dir, 'comparison_rewards.png')
+    os.makedirs(os.path.join(save_dir, 'plots'), exist_ok=True)
+    path = os.path.join(save_dir, 'plots', f'comparison_rewards_{timestamp}.png')
     plt.savefig(path, dpi=150, bbox_inches='tight')
     print(f"Comparison reward plot saved -> {path}")
     plt.close()
@@ -312,7 +334,7 @@ def plot_all_runs_comparison(run_results, save_dir='training_logs'):
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    path = os.path.join(save_dir, 'comparison_accuracy.png')
+    path = os.path.join(save_dir, 'plots', f'comparison_accuracy_{timestamp}.png')
     plt.savefig(path, dpi=150, bbox_inches='tight')
     print(f"Comparison accuracy plot saved -> {path}")
     plt.close()
