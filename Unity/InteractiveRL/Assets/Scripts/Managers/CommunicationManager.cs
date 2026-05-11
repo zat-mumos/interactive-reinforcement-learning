@@ -402,12 +402,30 @@ namespace Managers
             }
             return true;
         }
+        private bool isRetrying = false;
+
         private IEnumerator RetryRoutine()
         {
-            // Wait for the "Wrong" animation to finish so Pepper is Idle again
-            yield return new WaitUntil(() => pepperController.CurrentState == PepperController.PepperState.Idle);
-    
-            // Only retry if the human hasn't moved on to a new task yet
+            if (isRetrying) yield break; // already one running
+            isRetrying = true;
+
+            float timeout = 5f;
+            float elapsed = 0f;
+
+            while (pepperController.CurrentState != PepperController.PepperState.Idle)
+            {
+                elapsed += Time.deltaTime;
+                if (elapsed >= timeout)
+                {
+                    Log("RetryRoutine timed out — forcing Idle.");
+                    pepperController.CurrentState = PepperController.PepperState.Idle;
+                    break;
+                }
+                yield return null;
+            }
+
+            isRetrying = false;
+
             if (!hasActedForCurrentTask)
             {
                 Log("Retrying decision...");
@@ -488,6 +506,7 @@ namespace Managers
             totalTasksPerformed = 0;
             hasActedForCurrentTask = false;
             rewardProvider?.Reset();
+            isRetrying = false;
         }
 
         private void ResetPepper()
