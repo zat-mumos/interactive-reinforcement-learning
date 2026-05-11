@@ -59,7 +59,7 @@ def train_worker(args):
 #def train(config_path, worker_id, shared_steps, total_max_steps, lock):
 
 def train(config_path = "../../configs/config1", worker_id = 0):
-    UNITY_BUILD_PATH = "../../../Data/Build2/InteractiveRL.exe"
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
     # UNITY_BUILD_PATH = None
 
     RESUME_FROM = None
@@ -86,7 +86,7 @@ def train(config_path = "../../configs/config1", worker_id = 0):
     channel.set_configuration_parameters(
         time_scale=engine_cfg['time_scale'],
         target_frame_rate=-1,
-        capture_frame_rate=0,
+        capture_frame_rate=60,
     )
     env_params_channel = EnvironmentParametersChannel()
     env_params_channel.set_float_parameter("npc_seed", float(run_seed))
