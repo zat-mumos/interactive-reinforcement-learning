@@ -6,6 +6,7 @@ from datetime import datetime
 from collections import deque
 from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
+from mlagents_envs.side_channel.environment_parameters_channel import EnvironmentParametersChannel
 from mlagents_envs.base_env import ActionTuple
 from multiprocessing import Pool, cpu_count
 import multiprocessing
@@ -31,9 +32,18 @@ ALGORITHMS = {
 # }
 
 
-MAX_PARALLEL = 5  # ← change this to whatever you want
+MAX_PARALLEL = 2  # ← change this to whatever you want
 
-WORKER_START_DELAY = 10  # seconds between each worker launch
+WORKER_START_DELAY = 2  # seconds between each worker launch
+
+def set_global_seeds(seed):
+    import random
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+    torch.backends.cudnn.deterministic = True # Forces deterministic algorithms
+    torch.backends.cudnn.benchmark = False
 
 def train_worker(args):
     """Wrapper so each process gets a unique worker_id for its Unity port."""
@@ -60,7 +70,8 @@ def train(config_path = "../../configs/config1", worker_id = 0):
     # RESUME_ACCURACY_CSV = "training_logs/run_.../accuracy_final.csv"
 
     cfg = load_config(config_path)
-
+    run_seed = cfg.get('reproducibility', {}).get('seed', 41)
+    set_global_seeds(run_seed)
     behavior_cfg = cfg['behaviors']['PepperGreeting']
     hp = behavior_cfg['hyperparameters']
     env_cfg = cfg['env_settings']
@@ -77,14 +88,18 @@ def train(config_path = "../../configs/config1", worker_id = 0):
         target_frame_rate=-1,
         capture_frame_rate=0,
     )
+    env_params_channel = EnvironmentParametersChannel()
+    env_params_channel.set_float_parameter("npc_seed", float(run_seed))
+
     env = UnityEnvironment(
         file_name=UNITY_BUILD_PATH,
-        side_channels=[channel],
+        side_channels=[channel, env_params_channel],
         no_graphics=True,
         worker_id=worker_id,
         base_port=5005,
         timeout_wait=180
     )
+
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
 
@@ -155,7 +170,7 @@ def train(config_path = "../../configs/config1", worker_id = 0):
     this_run_rewards = []
     accuracy_history = load_accuracy_from_csv(RESUME_ACCURACY_CSV) if RESUME_ACCURACY_CSV else []
     episode_rewards_buffer = deque(maxlen=100)
-    for r in prior_rewards[-100:]:
+    for _s, r in prior_rewards[-100:]:
         episode_rewards_buffer.append(r)
 
     total_steps = step_offset
@@ -197,14 +212,14 @@ def train(config_path = "../../configs/config1", worker_id = 0):
                     episode_reward += reward
 
                     # Store episode results
-                    all_rewards.append(episode_reward)
+                    all_rewards.append((total_steps, episode_reward))
                     this_run_rewards.append(episode_reward)
                     episode_rewards_buffer.append(episode_reward)
                     avg100 = np.mean(episode_rewards_buffer)
 
                     ep_acc = tracker.episode_accuracy()
                     ep_correct, ep_wrong = tracker.episode_counts()
-                    accuracy_history.append((ep_acc, ep_correct, ep_wrong))
+                    accuracy_history.append((total_steps, ep_acc, ep_correct, ep_wrong))
                     tracker.reset_episode()
 
                     acc_display = f"{ep_acc * 100:.1f}%" if ep_acc is not None else "N/A"
@@ -259,6 +274,8 @@ def train(config_path = "../../configs/config1", worker_id = 0):
                         print(f"  [Step {total_steps}] Action dist (last 500): {dist_str}")
                     agent.action_counts_recent[:] = 0  # reset window
 
+                if total_steps >= step_offset + max_total_steps:
+                    break
                 # with lock:
                 #     shared_steps.value += 1
                 #     # Only print every 1000 total shared steps to avoid IO lag
@@ -356,8 +373,9 @@ def train(config_path = "../../configs/config1", worker_id = 0):
             print(f"Worst (this run) : {min(this_run_rewards):.3f}")
             print(f"Avg   (this run) : {np.mean(this_run_rewards):.3f}")
         if all_rewards:
-            print(f"Best  (all time) : {max(all_rewards):.3f}")
-            print(f"Avg   (all time) : {np.mean(all_rewards):.3f}")
+            _all_r = [r for _, r in all_rewards]
+            print(f"Best  (all time) : {max(_all_r):.3f}")
+            print(f"Avg   (all time) : {np.mean(_all_r):.3f}")
         print(f"Last 100 avg     : {np.mean(list(episode_rewards_buffer)):.3f}")
         print(f"Output dir       : {output_dir}")
         print("=" * 55)

@@ -30,12 +30,12 @@ namespace Managers
             Keyboard = 1,
             VR = 2
         }
-        
+
         // Inspector
         [Header("Experiment Mode")]
         [Tooltip("0 = Autonomous Baseline, 1 = Keyboard IRL, 2 = VR Multimodal IRL")]
         public ExperimentMode experimentMode = ExperimentMode.Baseline;
-        
+
         [Header("Agent References")]
         [SerializeField] private PepperController pepperController;
         [SerializeField] private PepperAgent pepperAgent;
@@ -70,6 +70,11 @@ namespace Managers
         [Tooltip("Max expected wrist-to-core distance for normalisation (metres).")]
         [SerializeField] private float maxWristCoreDistance = 1.5f;
 
+        [Header("Reproducibility")]
+        [Tooltip("Master seed for this run - set from config file")]
+        [SerializeField] private int masterSeed = 42;
+        private int currentEpisodeNumber = 0;
+
         [Header("Debug")]
         [SerializeField] private bool logInteractions = true;
 
@@ -89,7 +94,7 @@ namespace Managers
         private Quaternion initialNPCRotation;
 
         private int totalTasksPerformed;
-        
+
         // Reward Provider
         private IRewardProvider rewardProvider;
         private bool hasActedForCurrentTask = false;
@@ -114,16 +119,16 @@ namespace Managers
         public PepperAgent PepperAgent => pepperAgent;
         public PepperController PepperController => pepperController;
         public Transform HumanTransform => humanAgent?.Transform;
+        public int GetCurrentEpisodeNumber() => currentEpisodeNumber;
 
-        // Body-signal observations (consumed by PepperAgent.CollectObservations) ──
-        
+        // Body-signal observations (consumed by PepperAgent.CollectObservations)
+
         // Wrist height above the floor, normalised to [0, 1].
         // Falls back to 0 when the wrist bone is not assigned.
         public float WristHeight =>
             wristBone != null
                 ? Mathf.Clamp01((wristBone.position.y - floorHeight) / maxWristHeight)
                 : 0f;
-
 
         // Distance from the wrist to the body core, normalised to [0, 1].
         // Falls back to 0 when either bone is not assigned.
@@ -132,9 +137,8 @@ namespace Managers
                 ? Mathf.Clamp01(Vector3.Distance(wristBone.position, bodyCoreBone.position) / maxWristCoreDistance)
                 : 0f;
 
-
         // Body forward direction relative to Pepper, expressed as a signed angle
-        // in [-1, 1] (normalised from [-180°, 180°]).
+        // in [-1, 1] (normalised from [-180 deg, 180 deg]).
         // Falls back to 0 when references are unavailable.
         public float BodyOrientation
         {
@@ -148,10 +152,9 @@ namespace Managers
             }
         }
 
- 
         // Gaze (head) direction relative to Pepper, expressed as a signed angle
-        // in [-1, 1] (normalised from [-180°, 180°]).
-        // Positive  → human is looking towards Pepper.
+        // in [-1, 1] (normalised from [-180 deg, 180 deg]).
+        // Positive = human is looking towards Pepper.
         // Falls back to BodyOrientation when the head bone is not assigned.
         public float GazeDirection
         {
@@ -177,7 +180,7 @@ namespace Managers
             }
         }
 
-        private void Start()
+        void Start()
         {
             AutoFillReferences();
             SetupHumanAgent();
@@ -186,7 +189,10 @@ namespace Managers
 
             if (pepperAgent != null)
                 pepperAgent.SetCommunicationManager(this);
-
+    
+            // Pass the master seed to NPC before first episode
+            SetMasterSeed(masterSeed);
+    
             totalTasksPerformed = 0;
         }
 
@@ -194,7 +200,7 @@ namespace Managers
         {
             UnsubscribeFromPepperEvents();
             UnsubscribeFromHumanEvents();
-            
+
             if (rewardProvider != null)
                 rewardProvider.OnReward.RemoveListener(OnRewardReceived);
         }
@@ -206,8 +212,30 @@ namespace Managers
                 HandleDebugKeys();
         }
 
-        // Reward Provider Setup
+
+        /// Set the master seed for this entire run.
+        /// Called from Python via config file parameter.
+        public void SetMasterSeed(int seed)
+        {
+            masterSeed = seed;
+            if (!isVRMode && humanAgent is NPCController npc)
+            {
+                npc.SetMasterSeed(seed);
+                Debug.Log($"[CommManager] Master seed set to: {seed}");
+            }
+        }
+ 
+        /// Called at the beginning of each episode.
+        public void OnEpisodeBegin()
+        {
+            currentEpisodeNumber++;
+            if (!isVRMode && humanAgent is NPCController npc)
+            {
+                npc.OnEpisodeBegin(currentEpisodeNumber);
+            }
+        }
         
+        //  Reward Provider Setup
         private void InitializeRewardProvider()
         {
             switch (experimentMode)
@@ -219,7 +247,7 @@ namespace Managers
                     rewardProvider = autoProvider;
                     Debug.Log("[CommManager] Mode 0: Autonomous Baseline - Robot gets automatic rewards");
                     break;
-                    
+
                 case ExperimentMode.Keyboard: // Keyboard IRL
                     var keyboardProvider = GetComponent<KeyboardRewardProvider>();
                     if (keyboardProvider == null)
@@ -227,7 +255,7 @@ namespace Managers
                     rewardProvider = keyboardProvider;
                     Debug.Log("[CommManager] Mode 1: Keyboard IRL - Use up-arrow for +1, down-arrow for -1");
                     break;
-                    
+
                 case ExperimentMode.VR: // VR Multimodal IRL
                     var vrProvider = GetComponent<VRMultimodalReward>();
                     if (vrProvider == null)
@@ -235,7 +263,7 @@ namespace Managers
                     rewardProvider = vrProvider;
                     Debug.Log("[CommManager] Mode 2: VR Multimodal IRL - Buttons + Voice + Head Gestures");
                     break;
-                    
+
                 default:
                     Debug.LogWarning($"[CommManager] Unknown experiment mode: {experimentMode}, defaulting to Autonomous");
                     var defaultProvider = GetComponent<AutonomousRewardProvider>();
@@ -244,14 +272,14 @@ namespace Managers
                     rewardProvider = defaultProvider;
                     break;
             }
-            
+
             if (rewardProvider != null)
             {
                 rewardProvider.IsEnabled = true;
                 rewardProvider.OnReward.AddListener(OnRewardReceived);
             }
         }
-        
+
         private void OnRewardReceived(float reward)
         {
             if (pepperAgent != null)
@@ -262,8 +290,8 @@ namespace Managers
             }
         }
 
-        // Setup Methods
-        
+        //  Setup Methods
+
         private void AutoFillReferences()
         {
             if (pepperController == null)
@@ -337,27 +365,24 @@ namespace Managers
         public void ExecutePepperAction(PepperController.AgentAction action)
         {
             if (pepperController == null) return;
-            
-            // prevent stacking actions if the robot is already performing one
-            if (pepperController.CurrentState != PepperController.PepperState.Idle && 
+
+            // Prevent stacking actions if the robot is already performing one.
+            if (pepperController.CurrentState != PepperController.PepperState.Idle &&
                 action != PepperController.AgentAction.DoNothing)
             {
-                return; 
+                return;
             }
 
             pepperController.ExecuteAction(action);
             bool isCorrect = EvaluateReward(action);
-            
+
             if (isCorrect)
             {
-                // It worked! We set the flag so OnTaskChanged is the only way to reset.
-                hasActedForCurrentTask = true; 
+                hasActedForCurrentTask = true;
                 Log($"Success with {action}. Locking until next task.");
             }
             else
             {
-                // It failed. We DON'T set hasActedForCurrentTask to true.
-                // This leaves the door open for a retry.
                 Log($"Failed with {action}. Preparing retry...");
                 StartCoroutine(RetryRoutine());
             }
@@ -367,46 +392,39 @@ namespace Managers
         
         private bool EvaluateReward(PepperController.AgentAction action)
         {
-            // In VR mode, rewards come directly from the human via multimodal feedback
-            // In NPC mode, we use the reward provider based on experiment mode
-            
+            // In VR mode, rewards come directly from the human via multimodal feedback.
             if (isVRMode)
             {
-                // VR mode rewards are handled by the reward provider's OnReward event
-                // which is triggered by buttons/voice/gestures
                 Log("VR mode - waiting for human feedback");
                 return true;
             }
-            
+
             if (pepperAgent == null || humanAgent == null) return true;
-            
-            // NPC mode - use autonomous reward provider for baseline
+
+            // NPC mode - use autonomous reward provider for baseline.
             if (experimentMode == ExperimentMode.Baseline && rewardProvider is AutonomousRewardProvider autoProvider)
             {
                 int taskId = CurrentNPCTaskId;
                 float distance = CurrentDistance;
                 float rewardResult = autoProvider.CheckReward(taskId, action, distance);
-                // If the reward is positive, we consider the action "Correct"
                 return rewardResult > 0;
             }
             if (experimentMode == ExperimentMode.Keyboard && rewardProvider is KeyboardRewardProvider)
             {
-                // Keyboard provider handles its own input in Update
-                // No action-based evaluation needed
                 Log("Keyboard IRL mode - waiting for key presses");
             }
             else if (experimentMode == ExperimentMode.VR && rewardProvider is VRMultimodalReward)
             {
-                // VR provider handles its own input
                 Log("VR Multimodal mode - waiting for human feedback");
             }
             return true;
         }
+
         private bool isRetrying = false;
 
         private IEnumerator RetryRoutine()
         {
-            if (isRetrying) yield break; // already one running
+            if (isRetrying) yield break;
             isRetrying = true;
 
             float timeout = 5f;
@@ -501,7 +519,7 @@ namespace Managers
             ResetRewardGate();
             ResetPepper();
             ResetHuman();
-            
+
             Debug.Log($"Total Tasks Performed in episode: {totalTasksPerformed}");
             totalTasksPerformed = 0;
             hasActedForCurrentTask = false;
@@ -525,7 +543,9 @@ namespace Managers
             humanAgent.ClearCurrentTask();
 
             if (!isVRMode && humanAgent is NPCController npc)
+            {
                 npc.transform.SetPositionAndRotation(initialNPCPosition, initialNPCRotation);
+            }
 
             humanAgent.ForceStartTask();
         }
@@ -541,14 +561,12 @@ namespace Managers
         
         private void HandleDebugKeys()
         {
-            // Manual action triggers for testing
             if (Input.GetKeyDown(KeyCode.I)) ExecutePepperAction(PepperController.AgentAction.Talk);
             if (Input.GetKeyDown(KeyCode.W)) ExecutePepperAction(PepperController.AgentAction.DoNothing);
             if (Input.GetKeyDown(KeyCode.H)) ExecutePepperAction(PepperController.AgentAction.Look);
             if (Input.GetKeyDown(KeyCode.L)) ExecutePepperAction(PepperController.AgentAction.Wave);
             if (Input.GetKeyDown(KeyCode.R)) ExecutePepperAction(PepperController.AgentAction.HandShake);
 
-            // Manual rewards for testing (only when not using reward providers)
             if (experimentMode != ExperimentMode.Keyboard && experimentMode != ExperimentMode.VR)
             {
                 if (Input.GetKeyDown(KeyCode.UpArrow))

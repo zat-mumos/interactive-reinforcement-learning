@@ -13,8 +13,21 @@ namespace Agents.NPC
         [Header("Tasks")] public List<NPCTask> allTasks = new();
 
         [Header("Settings")]
-        [Tooltip("Seconds to wait before picking the next task. Use 1 for training, 3-5 for demo.")]
+        [Tooltip("Seconds to wait before picking the next task.")]
         public float timeBetweenTasks = 1f;
+
+        [Header("Reproducibility")]
+        [Tooltip("Master seed for this run. Same seed = identical task sequence across runs.")]
+        public int masterSeed = -1;
+        
+        // This is the actual random generator for this run - never reinitialized
+        private System.Random runRandom;
+        
+        // Episode counter - tracks how many episodes have occurred
+        private int episodeCount;
+        
+        // Track tasks selected in current episode
+        private int tasksSelectedThisEpisode;
 
         [Header("References")] [SerializeField]
         private NPCAnimationController animationController;
@@ -61,7 +74,6 @@ namespace Agents.NPC
                 if (_currentState == value) return;
                 _currentState = value;
 
-                // Reset per-state timers / flags
                 switch (_currentState)
                 {
                     case NPCState.WaitingBetweenTasks:
@@ -83,7 +95,6 @@ namespace Agents.NPC
             }
         }
 
-        // IHumanAgent requires the property without a setter - expose via explicit impl.
         NPCState IHumanAgent.CurrentState => CurrentState;
 
         private void Start()
@@ -92,11 +103,33 @@ namespace Agents.NPC
             if (animationController == null)
                 animationController = GetComponent<NPCAnimationController>();
 
+            // Initialize with master seed - this stays constant for the entire run
+            // InitializeRandom(masterSeed);
+            
             CurrentState = NPCState.WaitingBetweenTasks;
+            episodeCount = 0;
+            tasksSelectedThisEpisode = 0;
+        }
+
+        // Set the master seed from external code (CommunicationManager).
+        // Called when the config's seed is passed from Python.
+        public void SetMasterSeed(int seed)
+        {
+            masterSeed = seed;
+            runRandom = seed == -1 ? new System.Random() : new System.Random(seed);
+            Debug.Log($"[NPC] Random initialized with seed: {seed}");
+        }
+        
+
+        // Called at the beginning of each episode to reset episode-specific counters.
+        public void OnEpisodeBegin(int episodeNumber)
+        {
+            episodeCount = episodeNumber;
+            tasksSelectedThisEpisode = 0;
         }
 
         private void Update()
-        {
+        {   
             switch (CurrentState)
             {
                 case NPCState.WaitingBetweenTasks:
@@ -148,7 +181,6 @@ namespace Agents.NPC
                 return;
             }
 
-            // No target object needed - go straight to performing
             if (string.IsNullOrEmpty(currentTask.targetObjectName))
             {
                 CurrentState = NPCState.PerformingTask;
@@ -163,12 +195,10 @@ namespace Agents.NPC
                 return;
             }
 
-            // Time-out if target is never found
             searchTimer += Time.deltaTime;
             if (searchTimer > 5f)
             {
-                Debug.LogWarning(
-                    $"[NPC] Target '{currentTask.targetObjectName}' not found for task '{currentTask.taskName}' - skipping.");
+                Debug.LogWarning($"[NPC] Target '{currentTask.targetObjectName}' not found - skipping.");
                 ClearCurrentTask();
             }
         }
@@ -181,11 +211,8 @@ namespace Agents.NPC
                 return;
             }
 
-            // navAgent.SetDestination(currentTarget.position);
             if (NavMesh.SamplePosition(currentTarget.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
                 navAgent.SetDestination(hit.position);
-            else
-                Debug.LogWarning("[NPC] No valid NavMesh position found, skipping navigation.");
 
             animationController?.PlayWalk();
 
@@ -208,7 +235,6 @@ namespace Agents.NPC
 
         private void UpdatePerforming()
         {
-            // Fire events and start animation on the first frame of this state.
             if (!hasStartedTask)
             {
                 hasStartedTask = true;
@@ -226,8 +252,9 @@ namespace Agents.NPC
                 ClearCurrentTask();
             }
         }
-
-
+        
+        // Pick a random task using runRandom generator.
+        // This produces a deterministic sequence across episodes for a given seed.
         private void PickRandomTask()
         {
             if (allTasks.Count == 0)
@@ -235,17 +262,19 @@ namespace Agents.NPC
                 CurrentState = NPCState.Idle;
                 return;
             }
-
-            currentTask = allTasks[Random.Range(0, allTasks.Count)];
+            
+            int taskIndex = runRandom.Next(0, allTasks.Count);
+            currentTask = allTasks[taskIndex];
             currentTarget = null;
             hasReachedTarget = false;
             hasStartedTask = false;
+            tasksSelectedThisEpisode++;
 
-            Debug.Log($"[NPC] Picked task: {currentTask.taskName}");
+            Debug.Log($"[NPC] Episode {episodeCount}, Task #{tasksSelectedThisEpisode}: {currentTask.taskName} (index {taskIndex})");
             CurrentState = NPCState.Transitioning;
         }
-
-        //Immediately starts a random task, skipping the wait timer.
+        
+        /// Force-start a task, skipping the wait timer.
         public void ForceStartTask()
         {
             if (allTasks.Count == 0)
@@ -255,14 +284,16 @@ namespace Agents.NPC
                 return;
             }
 
-            currentTask = allTasks[Random.Range(0, allTasks.Count)];
+            int taskIndex = runRandom.Next(0, allTasks.Count);
+            currentTask = allTasks[taskIndex];
             currentTarget = null;
             hasReachedTarget = false;
             hasStartedTask = false;
             waitTimer = 0f;
             taskTimer = 0f;
+            tasksSelectedThisEpisode++;
 
-            Debug.Log($"[NPC] Force-starting task: {currentTask.taskName}");
+            Debug.Log($"[NPC] Episode {episodeCount}, Force-starting task #{tasksSelectedThisEpisode}: {currentTask.taskName}");
             CurrentState = NPCState.Transitioning;
         }
 

@@ -36,10 +36,12 @@ namespace Agents.Robot
             episodeStartTime = Time.time;
             stepCount = 0;
 
+            // Let CommunicationManager know a new episode is starting
+            communicationManager?.OnEpisodeBegin();
             communicationManager?.ResetSimulation();
             communicationManager?.ResetRewardGate();
 
-            Debug.Log("[PepperAgent] Episode started.");
+            Debug.Log($"[PepperAgent] Episode {communicationManager?.GetCurrentEpisodeNumber()} started.");
         }
 
         public override void CollectObservations(VectorSensor sensor)
