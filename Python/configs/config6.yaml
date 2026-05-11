@@ -29,3 +29,6 @@ checkpoint_settings:
   run_id: PepperTrain_entropy_high
 
 algorithm: ppo
+
+reproducibility:
+  seed: 46

@@ -29,3 +29,6 @@ checkpoint_settings:
   run_id: PepperTrain_hidden64
 
 algorithm: ppo
+
+reproducibility:
+  seed: 45

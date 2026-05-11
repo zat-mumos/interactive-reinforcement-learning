@@ -14,7 +14,7 @@ behaviors:
     reward_signals:
       extrinsic:
         gamma: 0.99
-    max_steps: 2000               # Extended for definitive run
+    max_steps: 2000
     rollout_steps: 256
     max_grad_norm: 0.5
 
@@ -29,3 +29,6 @@ checkpoint_settings:
   run_id: PepperTrain_hidden256
 
 algorithm: ppo
+
+reproducibility:
+  seed: 44

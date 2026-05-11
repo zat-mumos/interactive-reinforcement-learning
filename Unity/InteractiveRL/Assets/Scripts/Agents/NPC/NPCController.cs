@@ -128,7 +128,7 @@ namespace Agents.NPC
             tasksSelectedThisEpisode = 0;
         }
 
-        private void Update()
+        private void FixedUpdate()
         {   
             switch (CurrentState)
             {

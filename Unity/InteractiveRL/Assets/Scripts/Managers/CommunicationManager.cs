@@ -72,7 +72,7 @@ namespace Managers
 
         [Header("Reproducibility")]
         [Tooltip("Master seed for this run - set from config file")]
-        [SerializeField] private int masterSeed = 42;
+        [SerializeField] private int masterSeed = -1;
         private int currentEpisodeNumber = 0;
 
         [Header("Debug")]
