@@ -31,9 +31,9 @@ ALGORITHMS = {
 # }
 
 
-MAX_PARALLEL = 10  # ← change this to whatever you want
+MAX_PARALLEL = 5  # ← change this to whatever you want
 
-WORKER_START_DELAY = 5  # seconds between each worker launch
+WORKER_START_DELAY = 10  # seconds between each worker launch
 
 def train_worker(args):
     """Wrapper so each process gets a unique worker_id for its Unity port."""
@@ -83,7 +83,7 @@ def train(config_path = "../../configs/config1", worker_id = 0):
         no_graphics=True,
         worker_id=worker_id,
         base_port=5005,
-        timeout_wait=60
+        timeout_wait=180
     )
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]

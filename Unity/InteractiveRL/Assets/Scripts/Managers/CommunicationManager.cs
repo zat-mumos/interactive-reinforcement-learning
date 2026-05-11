@@ -74,7 +74,7 @@ namespace Managers
         [SerializeField] private bool logInteractions = true;
 
         // Runtime state
-        private IHumanAgent humanAgent; // NPC or VR player — same interface
+        private IHumanAgent humanAgent; // NPC or VR player - same interface
         private bool isVRMode;
         private bool isHandshakeInProgress;
         private bool canHandshake = true;
@@ -225,7 +225,7 @@ namespace Managers
                     if (keyboardProvider == null)
                         keyboardProvider = gameObject.AddComponent<KeyboardRewardProvider>();
                     rewardProvider = keyboardProvider;
-                    Debug.Log("[CommManager] Mode 1: Keyboard IRL - Use ↑ for +1, ↓ for -1");
+                    Debug.Log("[CommManager] Mode 1: Keyboard IRL - Use up-arrow for +1, down-arrow for -1");
                     break;
                     
                 case ExperimentMode.VR: // VR Multimodal IRL
@@ -281,7 +281,7 @@ namespace Managers
                 isVRMode = true;
                 humanAgent = vrPerson;
                 vrPerson.SetPepperAgent(pepperAgent);
-                Debug.Log("[CommManager] VR mode — human gives rewards via multimodal feedback");
+                Debug.Log("[CommManager] VR mode - human gives rewards via multimodal feedback");
             }
             else
             {
@@ -292,7 +292,7 @@ namespace Managers
                     humanAgent = npc;
                     initialNPCPosition = npc.transform.position;
                     initialNPCRotation = npc.transform.rotation;
-                    Debug.Log("[CommManager] NPC mode — autonomous rewards active");
+                    Debug.Log("[CommManager] NPC mode - autonomous rewards active");
                 }
                 else
                 {
@@ -417,7 +417,7 @@ namespace Managers
                 elapsed += Time.deltaTime;
                 if (elapsed >= timeout)
                 {
-                    Log("RetryRoutine timed out — forcing Idle.");
+                    Log("RetryRoutine timed out - forcing Idle.");
                     pepperController.CurrentState = PepperController.PepperState.Idle;
                     break;
                 }
@@ -579,8 +579,10 @@ namespace Managers
 
         private void Log(string msg)
         {
+            #if UNITY_EDITOR
             if (logInteractions)
                 Debug.Log($"[CommManager] {msg}");
+            #endif
         }
     }
 }

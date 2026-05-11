@@ -100,7 +100,7 @@ namespace Agents.Robot
             stepCount++;
 
             // Small per-step penalty to encourage finishing quickly.
-            // Skipped in VR mode — the human trainer controls all reward signals.
+            // Skipped in VR mode - the human trainer controls all reward signals.
             if (!communicationManager.IsVRMode)
                 AddReward(-0.0001f);
 
@@ -126,7 +126,7 @@ namespace Agents.Robot
         
         public void EndEpisodeWithReason(string reason)
         {
-            Debug.Log($"[PepperAgent] Episode ended — {reason} | " +
+            Debug.Log($"[PepperAgent] Episode ended - {reason} | " +
                       $"Steps: {stepCount} | " +
                       $"Time: {(Time.time - episodeStartTime):F1}s | " +
                       $"Total reward: {GetCumulativeReward():F3}");

@@ -59,7 +59,7 @@ namespace Agents.Human
                 vrPlayerTransform = xrOrigin != null ? xrOrigin.transform : transform;
 
                 if (xrOrigin == null)
-                    Debug.LogWarning("[VRPerson] XROrigin not found — using own transform as player position.");
+                    Debug.LogWarning("[VRPerson] XROrigin not found - using own transform as player position.");
             }
 
             // Auto-collect tasks from TaskSpots in the scene
@@ -168,7 +168,7 @@ namespace Agents.Human
             selectedTaskIndex = 0;
             SetState(NPCController.NPCState.WaitingBetweenTasks);
             UpdateUI();
-            Debug.Log("[VRPerson] Episode reset — Tab to cycle tasks, Space to start.");
+            Debug.Log("[VRPerson] Episode reset - Tab to cycle tasks, Space to start.");
         }
 
         public void ClearCurrentTask() => FinishTask();
@@ -178,7 +178,7 @@ namespace Agents.Human
             /* VR player moves themselves */
         }
 
-        // ── Public helpers ────────────────────────────────────────────────────
+        // Public helpers 
 
         /// <summary>Called by CommunicationManager so we can issue rewards directly.</summary>
         public void SetPepperAgent(Agents.Robot.PepperAgent agent) => pepperAgent = agent;

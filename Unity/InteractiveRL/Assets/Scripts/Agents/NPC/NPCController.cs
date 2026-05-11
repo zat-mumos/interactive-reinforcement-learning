@@ -83,7 +83,7 @@ namespace Agents.NPC
             }
         }
 
-        // IHumanAgent requires the property without a setter — expose via explicit impl.
+        // IHumanAgent requires the property without a setter - expose via explicit impl.
         NPCState IHumanAgent.CurrentState => CurrentState;
 
         private void Start()
@@ -148,7 +148,7 @@ namespace Agents.NPC
                 return;
             }
 
-            // No target object needed — go straight to performing
+            // No target object needed - go straight to performing
             if (string.IsNullOrEmpty(currentTask.targetObjectName))
             {
                 CurrentState = NPCState.PerformingTask;
@@ -168,7 +168,7 @@ namespace Agents.NPC
             if (searchTimer > 5f)
             {
                 Debug.LogWarning(
-                    $"[NPC] Target '{currentTask.targetObjectName}' not found for task '{currentTask.taskName}' — skipping.");
+                    $"[NPC] Target '{currentTask.targetObjectName}' not found for task '{currentTask.taskName}' - skipping.");
                 ClearCurrentTask();
             }
         }
@@ -181,7 +181,12 @@ namespace Agents.NPC
                 return;
             }
 
-            navAgent.SetDestination(currentTarget.position);
+            // navAgent.SetDestination(currentTarget.position);
+            if (NavMesh.SamplePosition(currentTarget.position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                navAgent.SetDestination(hit.position);
+            else
+                Debug.LogWarning("[NPC] No valid NavMesh position found, skipping navigation.");
+
             animationController?.PlayWalk();
 
             float dist = Vector3.Distance(transform.position, currentTarget.position);
