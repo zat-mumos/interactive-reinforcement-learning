@@ -5,37 +5,47 @@ using Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem; // ← Use this instead of Valve.VR
 
 namespace Agents.Human
 {
-
     public class VRPersonController : MonoBehaviour, IHumanAgent
     {
-        // ── Inspector ─────────────────────────────────────────────────────────
         [Header("Available Tasks")]
-        [Tooltip("Tasks the VR player can perform. Auto-collected from TaskSpots if left empty.")]
         public List<NPCTask> availableTasks = new();
 
-        [Header("Key Bindings")] public KeyCode cycleTaskKey = KeyCode.Tab;
+        [Header("VR Input Actions")]
+        [Tooltip("Left controller secondary button (B/Y) to cycle tasks")]
+        public InputActionReference cycleTaskAction;
+
+        [Tooltip("Right controller trigger to start task")]
+        public InputActionReference performTaskAction;
+
+        [Tooltip("Right controller grip = positive reward")]
+        public InputActionReference rewardPlusAction;
+
+        [Tooltip("Left controller grip = negative reward")]
+        public InputActionReference rewardMinusAction;
+
+        [Header("Keyboard Fallback (Editor)")]
+        public KeyCode cycleTaskKey = KeyCode.Tab;
         public KeyCode performTaskKey = KeyCode.Space;
         public KeyCode rewardPlusKey = KeyCode.UpArrow;
         public KeyCode rewardMinusKey = KeyCode.DownArrow;
 
-        [Header("Reward Settings")] public float rewardAmount = 1f;
+        [Header("Reward Settings")]
+        public float rewardAmount = 1f;
 
-        [Header("References")] [SerializeField]
-        private Transform vrPlayerTransform;
-
+        [Header("References")]
+        [SerializeField] private Transform vrPlayerTransform;
         [SerializeField] private TextMeshProUGUI taskPromptText;
 
-        [Header("State Events")] [SerializeField]
-        private UnityEvent<NPCController.NPCState> onStateChanged = new();
-
+        [Header("State Events")]
+        [SerializeField] private UnityEvent<NPCController.NPCState> onStateChanged = new();
         [SerializeField] private UnityEvent<NPCTask> onTaskChanged = new();
 
         public UnityEvent<NPCController.NPCState> OnStateChanged => onStateChanged;
         public UnityEvent<NPCTask> OnTaskChanged => onTaskChanged;
-
         public NPCTask CurrentTask => currentTask;
         public Transform Transform => vrPlayerTransform != null ? vrPlayerTransform : transform;
         public NPCController.NPCState CurrentState => currentState;
@@ -44,29 +54,38 @@ namespace Agents.Human
         private int selectedTaskIndex;
         private float taskTimer;
         private bool hasStartedTask;
-
         private NPCController.NPCState currentState = NPCController.NPCState.Idle;
-
-        // Set by CommunicationManager after it finds us, so we can give rewards.
         private Agents.Robot.PepperAgent pepperAgent;
+
+        private void OnEnable()
+        {
+            cycleTaskAction?.action.Enable();
+            performTaskAction?.action.Enable();
+            rewardPlusAction?.action.Enable();
+            rewardMinusAction?.action.Enable();
+        }
+
+        private void OnDisable()
+        {
+            cycleTaskAction?.action.Disable();
+            performTaskAction?.action.Disable();
+            rewardPlusAction?.action.Disable();
+            rewardMinusAction?.action.Disable();
+        }
 
         private void Start()
         {
-            // Auto-find XR Origin if transform not assigned
             if (vrPlayerTransform == null)
             {
                 var xrOrigin = FindFirstObjectByType<Unity.XR.CoreUtils.XROrigin>();
                 vrPlayerTransform = xrOrigin != null ? xrOrigin.transform : transform;
 
                 if (xrOrigin == null)
-                    Debug.LogWarning("[VRPerson] XROrigin not found - using own transform as player position.");
+                    Debug.LogWarning("[VRPerson] XROrigin not found - using own transform.");
             }
 
-            // Auto-collect tasks from TaskSpots in the scene
             if (availableTasks.Count == 0)
-            {
-                Debug.Log($"[VRPerson] There is no available task.");
-            }
+                Debug.Log("[VRPerson] No available tasks.");
 
             SetState(NPCController.NPCState.WaitingBetweenTasks);
             UpdateUI();
@@ -74,7 +93,7 @@ namespace Agents.Human
 
         private void Update()
         {
-            HandleRewardKeys();
+            HandleRewardInput();
 
             switch (currentState)
             {
@@ -87,24 +106,43 @@ namespace Agents.Human
             }
         }
 
+        // ── Input ──────────────────────────────────────────────────────────────
+
+        private bool GetCycleDown() =>
+            (cycleTaskAction != null && cycleTaskAction.action.WasPressedThisFrame())
+            || Input.GetKeyDown(cycleTaskKey);
+
+        private bool GetPerformDown() =>
+            (performTaskAction != null && performTaskAction.action.WasPressedThisFrame())
+            || Input.GetKeyDown(performTaskKey);
+
+        private bool GetRewardPlusDown() =>
+            (rewardPlusAction != null && rewardPlusAction.action.WasPressedThisFrame())
+            || Input.GetKeyDown(rewardPlusKey);
+
+        private bool GetRewardMinusDown() =>
+            (rewardMinusAction != null && rewardMinusAction.action.WasPressedThisFrame())
+            || Input.GetKeyDown(rewardMinusKey);
+
+        // ── State Updates ──────────────────────────────────────────────────────
+
         private void UpdateWaiting()
         {
             if (availableTasks.Count == 0) return;
 
-            if (Input.GetKeyDown(cycleTaskKey))
+            if (GetCycleDown())
             {
                 selectedTaskIndex = (selectedTaskIndex + 1) % availableTasks.Count;
                 UpdateUI();
                 Debug.Log($"[VRPerson] Selected: {availableTasks[selectedTaskIndex].taskName}");
             }
 
-            if (Input.GetKeyDown(performTaskKey))
+            if (GetPerformDown())
                 StartTask(availableTasks[selectedTaskIndex]);
         }
 
         private void UpdatePerforming()
         {
-            // Fire task-started events on the first frame
             if (!hasStartedTask)
             {
                 hasStartedTask = true;
@@ -119,21 +157,23 @@ namespace Agents.Human
                 FinishTask();
         }
 
-        private void HandleRewardKeys()
+        private void HandleRewardInput()
         {
             if (pepperAgent == null) return;
 
-            if (Input.GetKeyDown(rewardPlusKey))
+            if (GetRewardPlusDown())
             {
                 pepperAgent.AddReward(rewardAmount);
-                Debug.Log($"[VRPerson] Manual reward: +{rewardAmount}");
+                Debug.Log($"[VRPerson] Reward: +{rewardAmount}");
             }
-            else if (Input.GetKeyDown(rewardMinusKey))
+            else if (GetRewardMinusDown())
             {
                 pepperAgent.AddReward(-rewardAmount);
-                Debug.Log($"[VRPerson] Manual reward: -{rewardAmount}");
+                Debug.Log($"[VRPerson] Reward: -{rewardAmount}");
             }
         }
+
+        // ── Task Control ───────────────────────────────────────────────────────
 
         private void StartTask(NPCTask task)
         {
@@ -145,7 +185,7 @@ namespace Agents.Human
 
         private void FinishTask()
         {
-            Debug.Log($"[VRPerson] Finished task: {currentTask?.taskName}");
+            Debug.Log($"[VRPerson] Finished: {currentTask?.taskName}");
             currentTask = null;
             hasStartedTask = false;
             taskTimer = 0f;
@@ -168,22 +208,12 @@ namespace Agents.Human
             selectedTaskIndex = 0;
             SetState(NPCController.NPCState.WaitingBetweenTasks);
             UpdateUI();
-            Debug.Log("[VRPerson] Episode reset - Tab to cycle tasks, Space to start.");
         }
 
         public void ClearCurrentTask() => FinishTask();
-
-        public void StopMovement()
-        {
-            /* VR player moves themselves */
-        }
-
-        // Public helpers 
-
-        /// <summary>Called by CommunicationManager so we can issue rewards directly.</summary>
+        public void StopMovement() { }
         public void SetPepperAgent(Agents.Robot.PepperAgent agent) => pepperAgent = agent;
 
-        
         private void UpdateUI()
         {
             if (taskPromptText == null) return;
@@ -202,7 +232,7 @@ namespace Agents.Human
 
             var selected = availableTasks[selectedTaskIndex];
             taskPromptText.text =
-                $"[{cycleTaskKey}] Cycle   [{performTaskKey}] Start\n" +
+                $"[B Button] Cycle   [Trigger] Start\n" +
                 $"Task: {selected.taskName}  ({selectedTaskIndex + 1}/{availableTasks.Count})";
         }
     }
