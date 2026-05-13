@@ -392,7 +392,7 @@ def plot_definitive_accuracy(accuracy_data: List, output_path: str):
     # Lifetime accuracy (cumulative)
     cumulative_correct = np.cumsum([c for _, c, w in accuracy_data])
     cumulative_total = np.cumsum([c + w for _, c, w in accuracy_data])
-    lifetime_acc = np.where(cumulative_total > 0, cumulative_correct / cumulative_total, np.nan)
+    lifetime_acc = np.where(cumulative_total > 0, 100.0 * cumulative_correct / cumulative_total, np.nan)  # Convert to percentage
     lt_steps = [s for s, _, _ in accuracy_data]
 
     fig, ax = plt.subplots(figsize=(12, 5))
@@ -402,13 +402,13 @@ def plot_definitive_accuracy(accuracy_data: List, output_path: str):
             label=f'Rolling avg (last {ACCURACY_SMOOTH_WINDOW} eps)')
     ax.plot(lt_steps, lifetime_acc, color='darkorange', linewidth=1.5,
             linestyle='--', label='Cumulative lifetime (for reference only)')
-    ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.3)
-    ax.axhline(CONVERGENCE_THRESHOLD, color='green', linewidth=1,
-               linestyle=':', alpha=0.7, label=f'{CONVERGENCE_THRESHOLD} threshold')
+    ax.axhline(100, color='k', linewidth=0.5, linestyle='--', alpha=0.3)  # 100% line
+    ax.axhline(CONVERGENCE_THRESHOLD * 100, color='green', linewidth=1,
+               linestyle=':', alpha=0.7, label=f'{CONVERGENCE_THRESHOLD * 100}% threshold')
     ax.set_xlabel('Training step')
-    ax.set_ylabel('Accuracy')
+    ax.set_ylabel('Accuracy (%)')
     ax.set_title('Accuracy Curve - Definitive Run')
-    ax.set_ylim(-0.05, 1.05)
+    ax.set_ylim(0, 105)
     ax.legend()
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
