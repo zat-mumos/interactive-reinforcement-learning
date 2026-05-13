@@ -191,7 +191,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
                     ep_acc = tracker.episode_accuracy()
                     ep_correct, ep_wrong = tracker.episode_counts()
-                    accuracy_history.append((total_steps, ep_acc, ep_correct, ep_wrong))
+                    accuracy_history.append((total_steps, ep_correct, ep_wrong))
                     tracker.reset_episode()
 
                     acc_display = f"{ep_acc * 100:.1f}%" if ep_acc is not None else "N/A"

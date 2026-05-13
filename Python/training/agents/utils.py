@@ -72,7 +72,6 @@ class AccuracyTracker:
 def save_rewards_to_file(all_rewards, filepath, total_steps=0):
     """
     all_rewards: list of (step, reward) tuples.
-    Saves only Step and Reward.
     """
     with open(filepath, 'w') as f:
         f.write("Step,Reward\n")
@@ -89,15 +88,14 @@ def save_rewards_to_file(all_rewards, filepath, total_steps=0):
 
 def save_accuracy_to_file(accuracy_history, filepath):
     """
-    accuracy_history: list of (step, acc, correct, wrong) tuples.
+    accuracy_history: list of (step, correct, wrong) tuples.
     """
     if not accuracy_history:
         return
     with open(filepath, 'w') as f:
-        f.write("Step,Accuracy,Correct,Wrong\n")
-        for step, acc, correct, wrong in accuracy_history:
-            acc_str = f"{acc:.4f}" if acc is not None else "N/A"
-            f.write(f"{step},{acc_str},{correct},{wrong}\n")
+        f.write("Step,Correct,Wrong\n")
+        for step, correct, wrong in accuracy_history:
+            f.write(f"{step},{correct},{wrong}\n")
     print(f"Accuracy saved -> {filepath} (episodes={len(accuracy_history)})")
 
 
@@ -140,7 +138,7 @@ def load_rewards_from_csv(filepath):
 
 def load_accuracy_from_csv(filepath):
     """
-    Returns list of (step, acc, correct, wrong) tuples.
+    Returns list of (step, correct, wrong) tuples.
     """
     history = []
     if not os.path.exists(filepath):
@@ -151,10 +149,9 @@ def load_accuracy_from_csv(filepath):
         next(f)  # skip header
         for line in f:
             parts = line.strip().split(',')
-            if len(parts) >= 4:
+            if len(parts) >= 3:
                 try:
-                    acc = None if parts[1] == 'N/A' else float(parts[1])
-                    history.append((int(parts[0]), acc, int(parts[2]), int(parts[3])))
+                    history.append((int(parts[0]), int(parts[1]), int(parts[2])))
                 except ValueError:
                     pass
 
