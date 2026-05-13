@@ -8,7 +8,7 @@ behaviors:
       value_loss_coef: 0.5
       entropy_start: 0.1
       entropy_end: 0.02
-      lambd: 0.95
+      lambd: 0.95       #tau
     network_settings:
       hidden_units: 128
     reward_signals:
