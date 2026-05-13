@@ -365,8 +365,7 @@ def plot_definitive_reward(rewards_data: List, output_path: str):
     ax.plot(steps, avgs, color='crimson', linewidth=2,
             label=f'Rolling avg (last {ROLLING_WINDOW} eps)')
     ax.axhline(0, color='k', linewidth=0.5, linestyle='--', alpha=0.4)
-    ax.axhline(CONVERGENCE_THRESHOLD, color='green', linewidth=1,
-               linestyle=':', alpha=0.7, label=f'{CONVERGENCE_THRESHOLD} threshold')
+
     ax.set_xlabel('Training step')
     ax.set_ylabel('Episode reward')
     ax.set_title('Training Reward Curve - Definitive Run')
@@ -404,6 +403,8 @@ def plot_definitive_accuracy(accuracy_data: List, output_path: str):
     ax.plot(lt_steps, lifetime_acc, color='darkorange', linewidth=1.5,
             linestyle='--', label='Cumulative lifetime (for reference only)')
     ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.3)
+    ax.axhline(CONVERGENCE_THRESHOLD, color='green', linewidth=1,
+               linestyle=':', alpha=0.7, label=f'{CONVERGENCE_THRESHOLD} threshold')
     ax.set_xlabel('Training step')
     ax.set_ylabel('Accuracy')
     ax.set_title('Accuracy Curve - Definitive Run')
@@ -443,8 +444,6 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
             ax_reward.plot(all_steps[:min_len], mean_avg, color=color,
                            linewidth=1.5, label=config)
 
-    ax_reward.axhline(CONVERGENCE_THRESHOLD, color='k', linewidth=0.8,
-                      linestyle=':', alpha=0.6, label=f'{CONVERGENCE_THRESHOLD} threshold')
     ax_reward.set_xlabel('Step')
     ax_reward.set_ylabel(f'Rolling avg reward (last {ROLLING_WINDOW} eps)')
     ax_reward.set_title('Smoothed Reward - All Configs')
@@ -490,6 +489,8 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
             ax_accuracy.plot(all_steps[:min_len], mean_acc, color=color,
                              linewidth=1.5, label=config)
 
+    ax_accuracy.axhline(CONVERGENCE_THRESHOLD * 100, color='k', linewidth=0.8,
+             linestyle=':', alpha=0.6, label=f'{CONVERGENCE_THRESHOLD * 100}% threshold')
     ax_accuracy.set_xlabel('Step')
     ax_accuracy.set_ylabel(f'Rolling avg accuracy (%) (window={ACCURACY_SMOOTH_WINDOW})')
     ax_accuracy.set_title('Smoothed Accuracy - All Configs')
