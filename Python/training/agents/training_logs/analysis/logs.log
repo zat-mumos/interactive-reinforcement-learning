@@ -1,0 +1,68 @@
+C:\Users\User\anaconda3\envs\mlagents310\python.exe D:\jozavat\MAS\Semester4\R&D\docs\gitlab\Python\training\agents\analyse_runs.py
+
+============================================================
+ANALYSING RUNS IN: training_logs
+Convergence: rolling avg >= 0.8 for 50 consecutive episodes
+============================================================
+
+  Skipping (unrecognised folder name): analysis
+  Skipping (unrecognised folder name): plots
+  Loaded: run_seed41_config10_fresh_20260511_225946  (seed=41, episodes=5516)
+  Loaded: run_seed41_config1_fresh_20260511_225941  (seed=41, episodes=5691)
+  Loaded: run_seed41_config2_fresh_20260511_225951  (seed=41, episodes=4427)
+  Loaded: run_seed41_config3_fresh_20260511_225956  (seed=41, episodes=6392)
+  Loaded: run_seed41_config4_fresh_20260511_230001  (seed=41, episodes=5966)
+  Loaded: run_seed41_config5_fresh_20260511_234834  (seed=41, episodes=5056)
+  Loaded: run_seed41_config6_fresh_20260511_235734  (seed=41, episodes=4595)
+  Loaded: run_seed41_config7_fresh_20260511_235850  (seed=41, episodes=5798)
+  Loaded: run_seed41_config8_fresh_20260512_000145  (seed=41, episodes=5301)
+  Loaded: run_seed41_config9_fresh_20260512_000519  (seed=41, episodes=5777)
+
+Found 10 runs across 10 configs.
+
+
+Sweep results saved -> training_logs\analysis\sweep_results.csv
+
+Config           Accuracy  Steps-to-80    MaxAvg100     Post-σ  Seeds
+--------------------------------------------------------------------
+config1             54.6%           5k         6.01       1.13      1
+config2             37.7%          11k         4.49       1.09      1
+config3             63.8%           4k         6.47       0.94      1
+config4             58.6%           4k         6.36       1.02      1
+config5             46.2%           9k         5.66       1.19      1
+config6             41.0%          10k         5.18       1.05      1
+config7             55.3%           6k         6.18       1.18      1
+config8             49.6%           7k         6.23       1.17      1
+config9             55.8%           3k         6.28       1.06      1
+config10            52.4%           5k         5.96       1.12      1
+
+Best config (highest mean final accuracy): config3
+Seed variance table configs: ['config3', 'config4', 'config9']
+Seed variance saved -> training_logs\analysis\seed_variance.csv
+Definitive summary saved -> training_logs\analysis\definitive_summary.csv
+
+=======================================================
+DEFINITIVE RUN SUMMARY  (run_seed41_config3_fresh_20260511_225956)
+=======================================================
+  Final task accuracy (lifetime)                63.8%
+  Final rolling avg reward (last 100)           5.94
+  Steps to 80% accuracy                         4k
+  Episode of first 80% accuracy                 123
+  Max episode reward                            10.80
+  Min episode reward                            -4.30
+  Post-convergence reward std dev               0.94
+  Total episodes                                6392
+  Total steps                                   100k
+  Seed                                          41
+  Folder                                        run_seed41_config3_fresh_20260511_225956
+=======================================================
+
+Reward curve saved -> training_logs\analysis\training_logs/plots\reward_curve_config3.png
+Accuracy curve saved -> training_logs\analysis\training_logs/plots\accuracy_curve_config3.png
+Comparison plot saved -> training_logs\analysis\training_logs/plots\all_configs_comparison.png
+
+All outputs saved to: training_logs\analysis/
+Done.
+
+
+Process finished with exit code 0
