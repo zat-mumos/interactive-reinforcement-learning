@@ -1,7 +1,17 @@
+"""
+analyse_runs.py
+===============
+Post-processing script -- reads training_logs/ and produces:
+
+  1. sweep_results.csv        - one row per config, metrics averaged across seeds
+  2. seed_variance.csv        - mean ± std for configs 1, 4, 8
+  3. definitive_summary.csv   - detailed metrics for the best config run
+  4. Re-generated plots       - reward curve, accuracy curve, comparison plot
+"""
+
 import os
 import re
 import csv
-import argparse
 import numpy as np
 import matplotlib
 
@@ -17,6 +27,7 @@ CONVERGENCE_WINDOW = 50        # for this many consecutive episodes
 ROLLING_WINDOW = 100           # episodes for rolling average
 ACCURACY_SMOOTH_WINDOW = 50    # episodes for accuracy rolling average
 FINAL_ACCURACY_FRACTION = 0.05
+LOGS_DIR = "training_logs"  # Change this if needed
 
 
 def load_rewards_csv(filepath: str) -> List[Tuple[int, float]]:
@@ -60,13 +71,14 @@ def rolling_average(values: List[float], window: int) -> List[float]:
     """Returns list of rolling averages (same length as input)."""
     return [np.mean(values[max(0, i - window + 1): i + 1]) for i in range(len(values))]
 
+
 def compute_accuracy(correct: int, wrong: int) -> Optional[float]:
     """Calculate accuracy percentage from correct and wrong counts."""
     total = correct + wrong
     return 100.0 * correct / total if total > 0 else None
 
 def compute_final_accuracy(accuracy_data: List, recent_fraction:float = 0.1) -> Optional[float]:
-    """Compute accuracy over most recent 20% of episodes."""
+    """Compute accuracy over most recent fraction of episodes."""
     if not accuracy_data:
         return None
 
@@ -77,10 +89,8 @@ def compute_final_accuracy(accuracy_data: List, recent_fraction:float = 0.1) -> 
     total_wrong = sum(w for _, c, w in recent_data)
     return compute_accuracy(total_correct, total_wrong)
 
-def find_convergence(
-    rolling_avgs: List[float],
-    steps: List[int]
-) -> Tuple[Optional[int], Optional[int]]:
+
+def find_convergence(rolling_avgs: List[float], steps: List[int]) -> Tuple[Optional[int], Optional[int]]:
     """Find step and episode where convergence occurs."""
     consecutive = 0
     for i, avg in enumerate(rolling_avgs):
@@ -94,10 +104,7 @@ def find_convergence(
     return None, None
 
 
-def compute_metrics(
-    rewards_data: List[Tuple[int, float]],
-    accuracy_data: List
-) -> Optional[Dict[str, Any]]:
+def compute_metrics(rewards_data: List, accuracy_data: List) -> Optional[Dict[str, Any]]:
     """Compute all metrics for a single run."""
     if not rewards_data:
         return None
@@ -106,13 +113,9 @@ def compute_metrics(
     rewards = [r for _, r in rewards_data]
     rolling_avgs = rolling_average(rewards, ROLLING_WINDOW)
 
-    # Final accuracy
     final_accuracy = compute_final_accuracy(accuracy_data, recent_fraction=FINAL_ACCURACY_FRACTION)
-
-    # Convergence
     steps_to_80, convergence_episode = find_convergence(rolling_avgs, steps)
 
-    # Post-convergence std
     post_convergence_std = None
     if convergence_episode is not None:
         post_avgs = rolling_avgs[convergence_episode:]
@@ -315,7 +318,8 @@ def save_definitive_summary(run_list: List[Dict], output_path: str):
     m = best_run['metrics']
 
     rows = [
-        (f'Final task accuracy (last {FINAL_ACCURACY_FRACTION * 100}% of episodes)', fmt_number(m['final_accuracy'], 1, suffix='%')),
+        (f'Final task accuracy (last {FINAL_ACCURACY_FRACTION * 100}% of episodes)',
+         fmt_number(m['final_accuracy'], 1, suffix='%')),
         ('Final rolling avg reward (last 100)', fmt_number(m['final_avg100_reward'], 2)),
         ('Steps to 80% accuracy', fmt_steps(m['steps_to_80'])),
         ('Episode of first 80% accuracy', str(m['convergence_episode']) if m['convergence_episode'] else 'N/A'),
@@ -334,7 +338,6 @@ def save_definitive_summary(run_list: List[Dict], output_path: str):
         writer.writerows(rows)
     print(f"Definitive summary saved -> {output_path}")
 
-    # Print to console
     print(f"\n{'=' * 55}")
     print(f"DEFINITIVE RUN SUMMARY  ({best_run['folder']})")
     print(f"{'=' * 55}")
@@ -399,7 +402,7 @@ def plot_definitive_accuracy(accuracy_data: List, output_path: str):
     ax.plot(steps, smoothed, color='crimson', linewidth=2,
             label=f'Rolling avg (last {ACCURACY_SMOOTH_WINDOW} eps)')
     ax.plot(lt_steps, lifetime_acc, color='darkorange', linewidth=1.5,
-            linestyle='--', label='Cumulative lifetime (for reference only, NOT final metric)')
+            linestyle='--', label='Cumulative lifetime (for reference only)')
     ax.axhline(1.0, color='k', linewidth=0.5, linestyle='--', alpha=0.3)
     ax.set_xlabel('Training step')
     ax.set_ylabel('Accuracy')
@@ -421,7 +424,7 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
     fig, (ax_reward, ax_accuracy) = plt.subplots(1, 2, figsize=(16, 6))
     fig.suptitle('All Configs - Performance Comparison', fontsize=14, fontweight='bold')
 
-    # Reward comparison (unchanged, works fine)
+    # Reward comparison
     for i, config in enumerate(configs):
         color = colors[i % len(colors)]
         run_list = runs_dict[config]
@@ -448,7 +451,7 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
     ax_reward.legend(fontsize=8, ncol=2)
     ax_reward.grid(True, alpha=0.3)
 
-    # Accuracy comparison - FIXED VERSION
+    # Accuracy comparison
     for i, config in enumerate(configs):
         color = colors[i % len(colors)]
         run_list = runs_dict[config]
@@ -464,13 +467,12 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
                 total = correct + wrong
                 if total > 0:
                     steps.append(step)
-                    accuracies.append(100.0 * correct / total)  # Force percentage
+                    accuracies.append(100.0 * correct / total)
 
             if not steps:
                 print(f"  WARNING: No valid accuracy data for {config}")
                 continue
 
-            # Smooth with window (ensure window not larger than data)
             smooth_window = min(ACCURACY_SMOOTH_WINDOW, len(accuracies) // 2 or 1)
             if smooth_window > 1:
                 smoothed = rolling_average(accuracies, smooth_window)
@@ -491,7 +493,7 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
     ax_accuracy.set_xlabel('Step')
     ax_accuracy.set_ylabel(f'Rolling avg accuracy (%) (window={ACCURACY_SMOOTH_WINDOW})')
     ax_accuracy.set_title('Smoothed Accuracy - All Configs')
-    ax_accuracy.set_ylim(0, 105)  # Changed from -0.05 to 0
+    ax_accuracy.set_ylim(0, 105)
     ax_accuracy.legend(fontsize=8, ncol=2)
     ax_accuracy.grid(True, alpha=0.3)
 
@@ -503,36 +505,17 @@ def plot_comparison_all_configs(runs_dict: Dict, output_path_prefix: str):
 
 # Main
 def main():
-    global CONVERGENCE_THRESHOLD, CONVERGENCE_WINDOW
-
-    parser = argparse.ArgumentParser(description='Analyse PPO training runs.')
-    parser.add_argument('--logs', default='training_logs',
-                        help='Path to training_logs directory')
-    parser.add_argument('--best', default=None,
-                        help='Config name for definitive summary (e.g. config4).')
-    parser.add_argument('--variance_configs', default=None,
-                        help='Comma-separated config names for seed variance table.')
-    parser.add_argument('--convergence_threshold', type=float, default=CONVERGENCE_THRESHOLD)
-    parser.add_argument('--convergence_window', type=int, default=CONVERGENCE_WINDOW)
-    args = parser.parse_args()
-
-    # Apply CLI overrides
-    CONVERGENCE_THRESHOLD = args.convergence_threshold
-    CONVERGENCE_WINDOW = args.convergence_window
-
-    logs_dir = args.logs
-    output_dir = os.path.join(logs_dir, 'analysis')
-    plots_dir = os.path.join(output_dir, 'training_logs/plots')
-    os.makedirs(plots_dir, exist_ok=True)
-
     print(f"\n{'=' * 60}")
-    print(f"ANALYSING RUNS IN: {logs_dir}")
+    print(f"ANALYSING RUNS IN: {LOGS_DIR}")
     print(f"Convergence: rolling avg >= {CONVERGENCE_THRESHOLD} "
           f"for {CONVERGENCE_WINDOW} consecutive episodes")
     print(f"{'=' * 60}\n")
 
-    # Discover and load all runs
-    runs_dict = find_runs(logs_dir)
+    output_dir = os.path.join(LOGS_DIR, 'analysis')
+    plots_dir = os.path.join(output_dir, 'training_logs/plots')
+    os.makedirs(plots_dir, exist_ok=True)
+
+    runs_dict = find_runs(LOGS_DIR)
     if not runs_dict:
         print("No valid runs found. Check your logs directory and folder naming.")
         return
@@ -561,52 +544,25 @@ def main():
               f"{fmt_number(agg['post_convergence_std_mean'], 2):>10} "
               f"{agg['final_accuracy_n']:>6}")
 
-    # Determine best config
-    if args.best:
-        best_config = args.best
-    else:
-        valid = {c: agg for c, agg in aggregated.items()
-                 if agg and agg['final_accuracy_mean'] is not None}
-        best_config = max(valid, key=lambda c: valid[c]['final_accuracy_mean']) if valid else None
+    valid = {c: agg for c, agg in aggregated.items() if agg and agg['final_accuracy_mean'] is not None}
+    best_config = max(valid, key=lambda c: valid[c]['final_accuracy_mean']) if valid else None
 
     if best_config:
         print(f"\nBest config (highest mean final accuracy): {best_config}")
 
-    # Seed variance table
-    if args.variance_configs:
-        variance_configs = [c.strip() for c in args.variance_configs.split(',')]
-    else:
-        valid = {c: agg for c, agg in aggregated.items()
-                 if agg and agg['final_accuracy_mean'] is not None}
-        variance_configs = sorted(valid, key=lambda c: valid[c]['final_accuracy_mean'],
-                                  reverse=True)[:3]
-
+    variance_configs = sorted(valid, key=lambda c: valid[c]['final_accuracy_mean'], reverse=True)[:3]
     print(f"Seed variance table configs: {variance_configs}")
-    save_seed_variance(aggregated, variance_configs,
-                       os.path.join(output_dir, 'seed_variance.csv'))
+    save_seed_variance(aggregated, variance_configs, os.path.join(output_dir, 'seed_variance.csv'))
 
-    # Definitive summary and plots
     if best_config and best_config in runs_dict:
-        save_definitive_summary(runs_dict[best_config],
-                                os.path.join(output_dir, 'definitive_summary.csv'))
+        save_definitive_summary(runs_dict[best_config], os.path.join(output_dir, 'definitive_summary.csv'))
 
-        # Plots for the best run
-        best_run = max(
-            runs_dict[best_config],
-            key=lambda r: (r['metrics'] or {}).get('final_accuracy') or 0
-        )
-        plot_definitive_reward(
-            best_run['rewards_data'],
-            os.path.join(plots_dir, f'reward_curve_{best_config}.png')
-        )
-        plot_definitive_accuracy(
-            best_run['accuracy_data'],
-            os.path.join(plots_dir, f'accuracy_curve_{best_config}.png')
-        )
+        best_run = max(runs_dict[best_config], key=lambda r: (r['metrics'] or {}).get('final_accuracy') or 0)
+        plot_definitive_reward(best_run['rewards_data'], os.path.join(plots_dir, f'reward_curve_{best_config}.png'))
+        plot_definitive_accuracy(best_run['accuracy_data'], os.path.join(plots_dir, f'accuracy_curve_{best_config}.png'))
     else:
         print("WARNING: best config not found - skipping definitive plots.")
 
-    # Comparison plot across all configs
     if len(runs_dict) > 1:
         plot_comparison_all_configs(runs_dict, os.path.join(plots_dir, 'all_configs'))
 
