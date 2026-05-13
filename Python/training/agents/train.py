@@ -140,8 +140,8 @@ def train(config_path = "../../configs/config1", worker_id = 0):
     # Output directory
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_label = "resumed" if RESUME_FROM else "fresh"
-    config_name = config_path.split("\\")[-1]
-    output_dir = f"training_logs/run_{timestamp}_{config_name}_{run_label}"
+    config_name = os.path.splitext(config_path.split("\\")[-1].split("/")[-1])[0]  # strip .yaml, works on both / and \
+    output_dir = f"training_logs/run_seed{run_seed}_{config_name}_{run_label}_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
 
     # Redirect each run's stdout to its own log file inside
