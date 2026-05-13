@@ -31,4 +31,4 @@ checkpoint_settings:
 algorithm: ppo
 
 reproducibility:
-  seed: 48
+  seed: 41
