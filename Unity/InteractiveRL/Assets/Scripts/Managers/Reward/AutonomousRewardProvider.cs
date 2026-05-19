@@ -3,6 +3,7 @@ using Agents.NPC;
 using Agents.Robot;
 using UnityEngine;
 using UnityEngine.Events;
+using Utilities;
 
 namespace Managers.Reward
 {
@@ -24,34 +25,31 @@ namespace Managers.Reward
         public float CheckReward(int taskId, PepperController.AgentAction action, float distance)
         {
             if (!IsEnabled) return 0;
-  
+
             bool isRetry = (taskId == lastTaskId);
             lastTaskId = taskId;
-            
+
             float reward = CalculateReward(taskId, action, distance);
-            // If it's a retry, slightly penalize it
-            // so the model doesnt learn a wrong logic of performing a wrong action then a right action
-            if (isRetry && reward > 0) {
-                reward *= 0.5f; // Better late than never reward
-            }
+            // Slightly penalise retries so the model doesn't learn wrong-then-right as a strategy
+            if (isRetry && reward > 0)
+                reward *= 0.5f;
+
             Debug.Log($"[AutoReward] {reward} for task {taskId} action {action}");
-            
+
+            FeedbackLogger.Add("Auto", reward); // ← log
             OnReward?.Invoke(reward);
             return reward;
         }
 
         private float CalculateReward(int taskId, PepperController.AgentAction action, float distance)
         {
-            // Task ID mapping (from your system)
-            // 2 = Handshake, 7 = Wave, 6 = Talk
-
+            // Task ID mapping: 2 = Handshake, 7 = Wave, 6 = Talk
             switch (taskId)
             {
                 case 2: return action == PepperController.AgentAction.HandShake ? correctReward : wrongPenalty;
                 case 7: return action == PepperController.AgentAction.Wave ? correctReward : wrongPenalty;
                 case 6: return action == PepperController.AgentAction.Talk ? correctReward : wrongPenalty;
                 default:
-                    // Default behavior: look if close, do nothing if far
                     if (distance <= interactionDistance)
                         return action == PepperController.AgentAction.Look ? correctReward : -0.1f;
                     else

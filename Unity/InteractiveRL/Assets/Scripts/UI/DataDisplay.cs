@@ -5,6 +5,7 @@ using Managers;
 using Managers.Reward;
 using TMPro;
 using UnityEngine;
+using Utilities;
 
 namespace UI
 {
@@ -47,7 +48,7 @@ namespace UI
 
             IHumanAgent person = communicationManager.HumanTransform.GetComponent<IHumanAgent>();
             string stateColor = GetNPCStateColor(person.CurrentState);
-            string taskText   = person.CurrentTask != null ? person.CurrentTask.taskName : "None";
+            string taskText = person.CurrentTask != null ? person.CurrentTask.taskName : "None";
 
             npcLogText.text =
                 $"Person State: <color={stateColor}>{person.CurrentState}</color>\n" +
@@ -74,9 +75,9 @@ namespace UI
         {
             if (communicationManager.PepperAgent == null || rewardText == null) return;
 
-            float  reward       = communicationManager.PepperAgent.GetCumulativeReward();
+            float reward = communicationManager.PepperAgent.GetCumulativeReward();
             string rewardString = reward > 0 ? "+" + reward : reward.ToString();
-            string color        = GetFeedbackColor(reward);
+            string color = GetFeedbackColor(reward);
 
             rewardText.text = $"Cumulative Reward:\n<color={color}>{rewardString}</color>";
         }
@@ -100,7 +101,7 @@ namespace UI
 
             foreach (var e in entries)
             {
-                string sign  = e.value >= 0 ? "+" : "";
+                string sign = e.value >= 0 ? "+" : "";
                 string color = e.value > 0 ? "#00FF00" : (e.value < 0 ? "#FF4444" : "#888888");
                 sb.AppendLine($"<color={color}>[{e.source}] {sign}{e.value:0.##}</color>");
             }
@@ -112,30 +113,30 @@ namespace UI
 
         private string GetNPCStateColor(NPCController.NPCState state) => state switch
         {
-            NPCController.NPCState.Idle                => "#D3D3D3", // gray
+            NPCController.NPCState.Idle => "#D3D3D3", // gray
             NPCController.NPCState.WaitingBetweenTasks => "#D3D3D3", // gray
-            NPCController.NPCState.MovingToTask        => "#FFFF00", // yellow
-            NPCController.NPCState.PerformingTask      => "#00FF00", // green
-            NPCController.NPCState.SearchingForTarget  => "#FFA500", // orange
-            NPCController.NPCState.Transitioning       => "#0000FF", // blue
-            _                                          => "#FFFFFF"
+            NPCController.NPCState.MovingToTask => "#FFFF00", // yellow
+            NPCController.NPCState.PerformingTask => "#00FF00", // green
+            NPCController.NPCState.SearchingForTarget => "#FFA500", // orange
+            NPCController.NPCState.Transitioning => "#0000FF", // blue
+            _ => "#FFFFFF"
         };
 
         private string GetPepperStateColor(PepperController.PepperState state) => state switch
         {
-            PepperController.PepperState.Idle             => "#D3D3D3", // gray
-            PepperController.PepperState.Looking          => "#00FFFF", // cyan
-            PepperController.PepperState.Waving           => "#FF00FF", // magenta
-            PepperController.PepperState.Handshaking      => "#0000FF", // blue
+            PepperController.PepperState.Idle => "#D3D3D3", // gray
+            PepperController.PepperState.Looking => "#00FFFF", // cyan
+            PepperController.PepperState.Waving => "#FF00FF", // magenta
+            PepperController.PepperState.Handshaking => "#0000FF", // blue
             PepperController.PepperState.PerformingAction => "#FFFF00", // yellow
-            _                                             => "#FFFFFF"
+            _ => "#FFFFFF"
         };
 
         private string GetFeedbackColor(float v) => v switch
         {
             > 0 => "#00FF00",
             < 0 => "#FF4444",
-            _   => "#D3D3D3"
+            _ => "#D3D3D3"
         };
     }
 }

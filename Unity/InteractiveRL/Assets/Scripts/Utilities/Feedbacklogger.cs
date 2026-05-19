@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.Events;
 
-namespace Managers.Reward
+namespace Utilities
 {
     /// Static feedback log. Any reward provider calls FeedbackLogger.Add(source, value).
     /// DataDisplay reads GetEntries() every frame to update the UI.
