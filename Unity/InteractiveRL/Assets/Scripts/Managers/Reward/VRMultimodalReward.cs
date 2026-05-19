@@ -127,7 +127,7 @@ namespace Managers.Reward
             }
         }
 
-        private void Update()
+        private void FixedUpdate()
         {
             if (!IsEnabled) return;
 
@@ -206,9 +206,9 @@ namespace Managers.Reward
         {
             if (Time.time - lastRewardTime < cooldownSeconds) return;
 
-            bool isNod = (upMovement > 15f && downMovement > 10f);
-            bool isShake = (leftMovement > 15f && rightMovement > 10f) ||
-                           (rightMovement > 15f && leftMovement > 10f);
+            bool isNod = (upMovement > 10f && downMovement > 10f);
+            bool isShake = (leftMovement > 10f && rightMovement > 10f) ||
+                           (rightMovement > 10f && leftMovement > 10f);
 
             if (isNod)
             {
