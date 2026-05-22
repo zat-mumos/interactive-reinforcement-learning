@@ -92,7 +92,7 @@ namespace Agents.Human
             }
         }
 
-        // ── Input ──────────────────────────────────────────────────────────────
+        // Input
 
         private bool GetCycleDown() =>
             (cycleTaskAction != null && cycleTaskAction.action.WasPressedThisFrame())
@@ -102,15 +102,8 @@ namespace Agents.Human
             (performTaskAction != null && performTaskAction.action.WasPressedThisFrame())
             || Input.GetKeyDown(performTaskKey);
 
-        private bool GetRewardPlusDown() =>
-            (rewardPlusAction != null && rewardPlusAction.action.WasPressedThisFrame())
-            || Input.GetKeyDown(rewardPlusKey);
 
-        private bool GetRewardMinusDown() =>
-            (rewardMinusAction != null && rewardMinusAction.action.WasPressedThisFrame())
-            || Input.GetKeyDown(rewardMinusKey);
-
-        // ── State Updates ──────────────────────────────────────────────────────
+        // State Updates
 
         private void UpdateWaiting()
         {
@@ -143,7 +136,7 @@ namespace Agents.Human
                 FinishTask();
         }
 
-        // ── Task Control ───────────────────────────────────────────────────────
+        // Task Control
 
         private void StartTask(NPCTask task)
         {
