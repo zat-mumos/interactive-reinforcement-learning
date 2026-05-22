@@ -21,20 +21,10 @@ namespace Agents.Human
         [Tooltip("Right controller trigger to start task")]
         public InputActionReference performTaskAction;
 
-        [Tooltip("Right controller grip = positive reward")]
-        public InputActionReference rewardPlusAction;
-
-        [Tooltip("Left controller grip = negative reward")]
-        public InputActionReference rewardMinusAction;
-
         [Header("Keyboard Fallback (Editor)")]
         public KeyCode cycleTaskKey = KeyCode.Tab;
         public KeyCode performTaskKey = KeyCode.Space;
-        public KeyCode rewardPlusKey = KeyCode.UpArrow;
-        public KeyCode rewardMinusKey = KeyCode.DownArrow;
 
-        [Header("Reward Settings")]
-        public float rewardAmount = 1f;
 
         [Header("References")]
         [SerializeField] private Transform vrPlayerTransform;
@@ -61,16 +51,12 @@ namespace Agents.Human
         {
             cycleTaskAction?.action.Enable();
             performTaskAction?.action.Enable();
-            rewardPlusAction?.action.Enable();
-            rewardMinusAction?.action.Enable();
         }
 
         private void OnDisable()
         {
             cycleTaskAction?.action.Disable();
             performTaskAction?.action.Disable();
-            rewardPlusAction?.action.Disable();
-            rewardMinusAction?.action.Disable();
         }
 
         private void Start()
@@ -93,7 +79,7 @@ namespace Agents.Human
 
         private void Update()
         {
-            HandleRewardInput();
+
 
             switch (currentState)
             {
@@ -155,22 +141,6 @@ namespace Agents.Human
             taskTimer += Time.deltaTime;
             if (taskTimer >= currentTask.taskDuration)
                 FinishTask();
-        }
-
-        private void HandleRewardInput()
-        {
-            if (pepperAgent == null) return;
-
-            if (GetRewardPlusDown())
-            {
-                pepperAgent.AddReward(rewardAmount);
-                Debug.Log($"[VRPerson] Reward: +{rewardAmount}");
-            }
-            else if (GetRewardMinusDown())
-            {
-                pepperAgent.AddReward(-rewardAmount);
-                Debug.Log($"[VRPerson] Reward: -{rewardAmount}");
-            }
         }
 
         // ── Task Control ───────────────────────────────────────────────────────
