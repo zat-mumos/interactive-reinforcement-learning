@@ -142,13 +142,15 @@ namespace Managers.Reward
 
             if (leftController.isValid || rightController.isValid)
             {
+                rightController.TryGetFeatureValue(CommonUsages.gripButton, out bool rightGrip);
                 leftController.TryGetFeatureValue(CommonUsages.primaryButton, out bool leftA);
                 rightController.TryGetFeatureValue(CommonUsages.primaryButton, out bool rightA);
-                goodPressed = goodPressed || leftA || rightA;
+                goodPressed = goodPressed || leftA || rightA || rightGrip;
 
+                leftController.TryGetFeatureValue(CommonUsages.gripButton, out bool leftGrip);
                 leftController.TryGetFeatureValue(CommonUsages.secondaryButton, out bool leftB);
                 rightController.TryGetFeatureValue(CommonUsages.secondaryButton, out bool rightB);
-                badPressed = badPressed || leftB || rightB;
+                badPressed = badPressed || leftB || rightB || leftGrip;
             }
 
             if (goodPressed && Time.time - lastRewardTime >= cooldownSeconds)
