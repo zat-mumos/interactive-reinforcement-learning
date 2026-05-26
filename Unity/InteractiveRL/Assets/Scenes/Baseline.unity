@@ -2892,6 +2892,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 959752518}
     m_Modifications:
     - target: {fileID: 457964838486176530, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: robotTransform
+      value: 
+      objectReference: {fileID: 6747602875816051992}
+    - target: {fileID: 457964838486176530, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
       propertyPath: allTasks.Array.size
       value: 6
       objectReference: {fileID: 0}

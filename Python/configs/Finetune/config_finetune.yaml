@@ -39,7 +39,7 @@ env_settings:
   act_size: 5
 
 engine_settings:
-  time_scale: 1.0
+  time_scale: 0.1
 
 checkpoint_settings:
   run_id: PepperTrain_VR_finetune

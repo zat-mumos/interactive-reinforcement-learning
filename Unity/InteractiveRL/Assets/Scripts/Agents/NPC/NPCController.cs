@@ -12,25 +12,29 @@ namespace Agents.NPC
     {
         [Header("Tasks")] public List<NPCTask> allTasks = new();
 
-        [Header("Settings")]
-        [Tooltip("Seconds to wait before picking the next task.")]
+        [Header("Settings")] [Tooltip("Seconds to wait before picking the next task.")]
         public float timeBetweenTasks = 1f;
 
         [Header("Reproducibility")]
         [Tooltip("Master seed for this run. Same seed = identical task sequence across runs.")]
         public int masterSeed = -1;
-        
+
         // This is the actual random generator for this run - never reinitialized
         private System.Random runRandom;
-        
+
         // Episode counter - tracks how many episodes have occurred
         private int episodeCount;
-        
+
         // Track tasks selected in current episode
         private int tasksSelectedThisEpisode;
 
         [Header("References")] [SerializeField]
         private NPCAnimationController animationController;
+
+        [Tooltip("The robot transform — used as the look-at point for random position tasks.")] [SerializeField]
+        private Transform robotTransform;
+
+        private GameObject _dummy; // hidden GO used as currentTarget for random/noisy positions
 
         [Header("State Events")] [SerializeField]
         private UnityEvent<NPCState> onStateChanged = new();
@@ -105,7 +109,7 @@ namespace Agents.NPC
 
             // Initialize with master seed - this stays constant for the entire run
             // InitializeRandom(masterSeed);
-            
+
             CurrentState = NPCState.WaitingBetweenTasks;
             episodeCount = 0;
             tasksSelectedThisEpisode = 0;
@@ -119,7 +123,7 @@ namespace Agents.NPC
             runRandom = seed == -1 ? new System.Random() : new System.Random(seed);
             Debug.Log($"[NPC] Random initialized with seed: {seed}");
         }
-        
+
 
         // Called at the beginning of each episode to reset episode-specific counters.
         public void OnEpisodeBegin(int episodeNumber)
@@ -129,7 +133,7 @@ namespace Agents.NPC
         }
 
         private void FixedUpdate()
-        {   
+        {
             switch (CurrentState)
             {
                 case NPCState.WaitingBetweenTasks:
@@ -181,6 +185,29 @@ namespace Agents.NPC
                 return;
             }
 
+            if (currentTask.randomPosition)
+            {
+                // Find a random NavMesh point within [minRange, maxRange] of the robot
+                Vector3 centre = robotTransform != null ? robotTransform.position : transform.position;
+                if (TryGetRandomNavMeshPoint(centre, currentTask.minRange, currentTask.maxRange, out Vector3 point))
+                {
+                    currentTarget = PlaceDummyFacingRobot(point);
+                    CurrentState = NPCState.MovingToTask;
+                }
+                else
+                {
+                    searchTimer += Time.deltaTime;
+                    if (searchTimer > 5f)
+                    {
+                        Debug.LogWarning($"[NPC] No NavMesh point found for '{currentTask.taskName}' - skipping.");
+                        ClearCurrentTask();
+                    }
+                }
+
+                return;
+            }
+
+            // Fixed target with small position noise
             if (string.IsNullOrEmpty(currentTask.targetObjectName))
             {
                 CurrentState = NPCState.PerformingTask;
@@ -190,7 +217,10 @@ namespace Agents.NPC
             var targetObj = GameObject.Find(currentTask.targetObjectName);
             if (targetObj != null)
             {
-                currentTarget = targetObj.transform;
+                float angle = (float)(runRandom.NextDouble() * System.Math.PI * 2.0);
+                float radius = (float)(runRandom.NextDouble() * currentTask.positionNoise);
+                Vector3 noise = new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                currentTarget = PlaceDummyFacingRobot(targetObj.transform.position + noise);
                 CurrentState = NPCState.MovingToTask;
                 return;
             }
@@ -201,6 +231,43 @@ namespace Agents.NPC
                 Debug.LogWarning($"[NPC] Target '{currentTask.targetObjectName}' not found - skipping.");
                 ClearCurrentTask();
             }
+        }
+
+        // Moves (or creates) the dummy GO to position, rotated to face the robot.
+        // This gives RotateToTargetCoroutine the correct direction to align the NPC.
+        private Transform PlaceDummyFacingRobot(Vector3 position)
+        {
+            if (_dummy == null)
+                _dummy = new GameObject("_NPC_Dummy") { hideFlags = HideFlags.HideInHierarchy };
+
+            _dummy.transform.position = position;
+
+            if (robotTransform != null)
+            {
+                Vector3 dir = (robotTransform.position - position).normalized;
+                if (dir != Vector3.zero)
+                    _dummy.transform.rotation = Quaternion.LookRotation(dir);
+            }
+
+            return _dummy.transform;
+        }
+
+        private bool TryGetRandomNavMeshPoint(Vector3 centre, float minRange, float maxRange, out Vector3 result)
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                float angle = (float)(runRandom.NextDouble() * System.Math.PI * 2.0);
+                float radius = Mathf.Lerp(minRange, maxRange, (float)runRandom.NextDouble());
+                Vector3 candidate = centre + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas))
+                {
+                    result = hit.position;
+                    return true;
+                }
+            }
+
+            result = Vector3.zero;
+            return false;
         }
 
         private void UpdateMoving()
@@ -252,7 +319,7 @@ namespace Agents.NPC
                 ClearCurrentTask();
             }
         }
-        
+
         // Pick a random task using runRandom generator.
         // This produces a deterministic sequence across episodes for a given seed.
         private void PickRandomTask()
@@ -262,7 +329,7 @@ namespace Agents.NPC
                 CurrentState = NPCState.Idle;
                 return;
             }
-            
+
             int taskIndex = runRandom.Next(0, allTasks.Count);
             currentTask = allTasks[taskIndex];
             currentTarget = null;
@@ -270,10 +337,11 @@ namespace Agents.NPC
             hasStartedTask = false;
             tasksSelectedThisEpisode++;
 
-            Debug.Log($"[NPC] Episode {episodeCount}, Task #{tasksSelectedThisEpisode}: {currentTask.taskName} (index {taskIndex})");
+            Debug.Log(
+                $"[NPC] Episode {episodeCount}, Task #{tasksSelectedThisEpisode}: {currentTask.taskName} (index {taskIndex})");
             CurrentState = NPCState.Transitioning;
         }
-        
+
         /// Force-start a task, skipping the wait timer.
         public void ForceStartTask()
         {
@@ -293,7 +361,8 @@ namespace Agents.NPC
             taskTimer = 0f;
             tasksSelectedThisEpisode++;
 
-            Debug.Log($"[NPC] Episode {episodeCount}, Force-starting task #{tasksSelectedThisEpisode}: {currentTask.taskName}");
+            Debug.Log(
+                $"[NPC] Episode {episodeCount}, Force-starting task #{tasksSelectedThisEpisode}: {currentTask.taskName}");
             CurrentState = NPCState.Transitioning;
         }
 
