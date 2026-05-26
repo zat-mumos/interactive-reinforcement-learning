@@ -129,5 +129,5 @@ def run(model_path):
 
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/old/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
     run(model_path)

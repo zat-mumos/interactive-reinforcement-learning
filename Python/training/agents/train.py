@@ -45,11 +45,14 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    UNITY_BUILD_PATH = None
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
 
-    RESUME_FROM = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
-    RESUME_ACCURACY_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/accuracy_final.csv"
-    RESUME_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/rewards_final.csv"
+    # RESUME_FROM = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
+    # RESUME_ACCURACY_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/accuracy_final.csv"
+    # RESUME_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/rewards_final.csv"
+    RESUME_FROM = None
+    RESUME_ACCURACY_CSV = None
+    RESUME_CSV = None
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)
@@ -324,7 +327,7 @@ if __name__ == '__main__':
     
     else:
         multiprocessing.set_start_method('spawn', force=True)
-        config_files = find_config_files('../../configs/Finetune')
+        config_files = find_config_files('../../configs')
         if not config_files:
             print("No config files found in configs/ directory!")
             exit(1)
