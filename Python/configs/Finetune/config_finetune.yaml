@@ -1,10 +1,15 @@
 behaviors:
   PepperGreeting:
     hyperparameters:
-      learning_rate: 0.0003
-      epsilon: 0.2
-      num_epoch: 4
-      num_mini_batch: 4
+      learning_rate: 0.0001      # conservative — preserve baseline knowledge
+      epsilon: 0.1               # tight clip — small policy updates only
+
+      # With only ~15-23 PPO updates in the whole session, squeeze more signal
+      # from each rollout by running more passes over the same data.
+      num_epoch: 8               # up from 4 - data is too precious to use once
+
+      num_mini_batch: 2          # rollout_steps/2 = 32 steps per mini-batch (no smaller)
+
       value_loss_coef: 0.5
       entropy_start: 0.01  # Lower entropy for fine-tuning
       entropy_end: 0.001
