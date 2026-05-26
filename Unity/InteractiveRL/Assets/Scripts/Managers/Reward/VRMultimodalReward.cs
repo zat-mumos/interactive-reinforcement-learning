@@ -165,6 +165,7 @@ namespace Managers.Reward
         }
 
         // Voice
+
         private void OnVoiceCommand(PhraseRecognizedEventArgs args)
         {
             if (!IsEnabled) return;
@@ -172,10 +173,22 @@ namespace Managers.Reward
             string text = args.text.ToLower();
 
             foreach (string word in _goodWords)
-                if (text.Contains(word)) { TryFireReward(voiceReward, $"Voice:'{text}'"); return; }
+            {
+                if (text.Contains(word))
+                {
+                    TryFireReward(voiceReward, $"Voice:'{text}'");
+                    return;
+                }
+            }
 
             foreach (string word in _badWords)
-                if (text.Contains(word)) { TryFireReward(voicePenalty, $"Voice:'{text}'"); return; }
+            {
+                if (text.Contains(word))
+                {
+                    TryFireReward(voicePenalty, $"Voice:'{text}'");
+                    return;
+                }
+            }
         }
 
         // Head gesture
