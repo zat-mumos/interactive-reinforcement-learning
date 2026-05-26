@@ -1,3 +1,6 @@
+# VR IRL Fine-tune config
+# Steps are human-paced (~2-3s each) so the total budget is ~30-40 minutes
+
 behaviors:
   PepperGreeting:
     hyperparameters:
@@ -11,16 +14,25 @@ behaviors:
       num_mini_batch: 2          # rollout_steps/2 = 32 steps per mini-batch (no smaller)
 
       value_loss_coef: 0.5
-      entropy_start: 0.01  # Lower entropy for fine-tuning
-      entropy_end: 0.001
-      lambd: 0.95       #tau
+
+      entropy_start: 0.005       # near-zero: policy already knows the task
+      entropy_end:   0.0005      # keep a tiny floor to allow small corrections
+
+      lambd: 0.95
+
     network_settings:
-      hidden_units: 128
+      hidden_units: 128          # must match baseline checkpoint exactly
     reward_signals:
       extrinsic:
-        gamma: 0.0
-    max_steps: 100000
-    rollout_steps: 256
+        gamma: 0.99
+    # ~42 min session at 2.5s/step → ~23 PPO updates with rollout_steps=64.
+    # Enough to nudge a near-converged policy without exhausting the teacher.
+    max_steps: 1000
+
+    # Short rollout = frequent updates = faster response to human feedback.
+    # rollout_steps=64 means a PPO update every ~2.5 minutes of real VR time.
+    rollout_steps: 64
+
     max_grad_norm: 0.5
 
 env_settings:
@@ -31,7 +43,7 @@ engine_settings:
   time_scale: 1.0
 
 checkpoint_settings:
-  run_id: PepperTrain_baseline
+  run_id: PepperTrain_VR_finetune
 
 algorithm: ppo
 
