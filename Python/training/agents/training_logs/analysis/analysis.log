@@ -1,0 +1,109 @@
+C:\Users\User\anaconda3\envs\mlagents310\python.exe D:\jozavat\MAS\Semester4\R&D\docs\gitlab\Python\training\agents\analyse_runs.py
+
+============================================================
+ANALYSING RUNS IN: training_logs
+Convergence: rolling avg >= 0.8 for 50 consecutive episodes
+============================================================
+
+  Skipping (unrecognised folder name): analysis
+  Skipping (unrecognised folder name): old
+  Skipping (unrecognised folder name): plots
+  Loaded: run_seed41_config10_fresh_20260522_230054 (seed=41, episodes=8556)
+  Loaded: run_seed41_config1_fresh_20260522_214023 (seed=41, episodes=9098)
+  Loaded: run_seed41_config2_fresh_20260522_214054 (seed=41, episodes=7201)
+  Loaded: run_seed41_config3_fresh_20260523_013141 (seed=41, episodes=9864)
+  Loaded: run_seed41_config4_fresh_20260523_002001 (seed=41, episodes=9305)
+  Loaded: run_seed41_config5_fresh_20260523_014050 (seed=41, episodes=8252)
+  Loaded: run_seed41_config6_fresh_20260523_024655 (seed=41, episodes=7373)
+  Loaded: run_seed41_config7_fresh_20260523_042238 (seed=41, episodes=8488)
+  Loaded: run_seed41_config8_fresh_20260523_030600 (seed=41, episodes=8204)
+  Loaded: run_seed41_config9_fresh_20260523_044341 (seed=41, episodes=9159)
+  Loaded: run_seed42_config1 (2)_fresh_20260522_214013 (seed=42, episodes=8883)
+  Loaded: run_seed42_config10 (2)_fresh_20260522_230132 (seed=42, episodes=8891)
+  Loaded: run_seed42_config2 (2)_fresh_20260522_214043 (seed=42, episodes=7335)
+  Loaded: run_seed42_config3 (2)_fresh_20260522_224849 (seed=42, episodes=10105)
+  Loaded: run_seed42_config4 (2)_fresh_20260523_001909 (seed=42, episodes=9464)
+  Loaded: run_seed42_config5 (2)_fresh_20260523_014828 (seed=42, episodes=8477)
+  Loaded: run_seed42_config6 (2)_fresh_20260523_002331 (seed=42, episodes=7415)
+  Loaded: run_seed42_config7 (2)_fresh_20260523_035722 (seed=42, episodes=9515)
+  Loaded: run_seed42_config8 (2)_fresh_20260523_025947 (seed=42, episodes=8517)
+  Loaded: run_seed42_config9 (2)_fresh_20260523_042246 (seed=42, episodes=8747)
+  Loaded: run_seed43_config1 (3)_fresh_20260522_225954 (seed=43, episodes=8907)
+  Loaded: run_seed43_config10 (3)_fresh_20260522_214033 (seed=43, episodes=8920)
+  Loaded: run_seed43_config2 (3)_fresh_20260522_224911 (seed=43, episodes=7171)
+  Loaded: run_seed43_config3 (3)_fresh_20260522_235638 (seed=43, episodes=9997)
+  Loaded: run_seed43_config4 (3)_fresh_20260523_014829 (seed=43, episodes=9526)
+  Loaded: run_seed43_config5 (3)_fresh_20260523_002219 (seed=43, episodes=8021)
+  Loaded: run_seed43_config6 (3)_fresh_20260523_013743 (seed=43, episodes=7370)
+  Loaded: run_seed43_config7 (3)_fresh_20260523_025641 (seed=43, episodes=9452)
+  Loaded: run_seed43_config8 (3)_fresh_20260523_041825 (seed=43, episodes=8590)
+  Loaded: run_seed43_config9 (3)_fresh_20260523_031435 (seed=43, episodes=9476)
+
+Found 30 runs across 30 configs.
+
+
+Sweep results saved -> training_logs\analysis\sweep_results.csv
+
+Config           Accuracy  Steps-to-80    MaxAvg100     Post-σ  Seeds
+--------------------------------------------------------------------
+config1             80.2%           5k         6.56       1.08      1
+config1 (2)         76.0%           7k         6.27       1.01      1
+config1 (3)         75.3%           6k         6.37       1.03      1
+config2             60.6%          10k         5.35       1.21      1
+config2 (2)         62.6%          12k         5.49       1.20      1
+config2 (3)         61.6%          12k         5.34       1.09      1
+config3             78.5%           3k         6.65       0.88      1
+config3 (2)         84.4%           3k         6.55       0.83      1
+config3 (3)         88.3%           4k         6.88       0.84      1
+config4             81.3%           3k         6.66       1.05      1
+config4 (2)         82.4%           5k         6.43       0.88      1
+config4 (3)         84.2%           5k         6.64       0.95      1
+config5             69.2%           7k         6.10       1.03      1
+config5 (2)         72.4%          10k         6.12       1.20      1
+config5 (3)         67.2%          10k         5.99       1.15      1
+config6             68.9%           9k         6.00       1.14      1
+config6 (2)         66.9%          10k         5.88       1.17      1
+config6 (3)         67.9%           8k         5.70       1.14      1
+config7             63.5%           6k         5.79       0.79      1
+config7 (2)         76.5%           6k         6.37       0.99      1
+config7 (3)         77.7%           4k         6.47       1.05      1
+config8             75.3%           7k         6.12       1.14      1
+config8 (2)         70.1%           9k         6.16       1.12      1
+config8 (3)         72.9%           7k         6.15       1.13      1
+config9             80.5%           4k         6.70       1.08      1
+config9 (2)         72.1%           6k         6.25       0.98      1
+config9 (3)         78.9%           4k         6.54       1.01      1
+config10            67.3%           4k         6.20       1.04      1
+config10 (2)        79.9%           7k         6.33       1.02      1
+config10 (3)        78.7%           7k         6.28       1.03      1
+
+Best config (highest mean final accuracy): config3 (3)
+Seed variance table configs: ['config3 (3)', 'config3 (2)', 'config4 (3)']
+Seed variance saved -> training_logs\analysis\seed_variance.csv
+Definitive summary saved -> training_logs\analysis\definitive_summary.csv
+
+=======================================================
+DEFINITIVE RUN SUMMARY  (run_seed43_config3 (3)_fresh_20260522_235638)
+=======================================================
+  Final task accuracy (last 5.0% of episodes)   88.3%
+  Final rolling avg reward (last 100)           6.85
+  Steps to 80% accuracy                         4k
+  Episode of first 80% accuracy                 139
+  Max episode reward                            10.50
+  Min episode reward                            -5.30
+  Post-convergence reward std dev               0.84
+  Total episodes                                9997
+  Total steps                                   149k
+  Seed                                          43
+  Folder                                        run_seed43_config3 (3)_fresh_20260522_235638
+=======================================================
+
+Reward curve saved -> training_logs\analysis\training_logs/plots\reward_curve_config3 (3).png
+Accuracy curve saved -> training_logs\analysis\training_logs/plots\accuracy_curve_config3 (3).png
+Comparison plot saved -> training_logs\analysis\training_logs/plots\all_configs_comparison.png
+
+All outputs saved to: training_logs\analysis/
+Done.
+
+
+Process finished with exit code 0
