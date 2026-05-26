@@ -286,6 +286,8 @@ namespace Agents.NPC
             float dist = Vector3.Distance(transform.position, currentTarget.position);
             if (!hasReachedTarget && dist <= currentTask.acceptanceRadius)
             {
+                navAgent.ResetPath();                // stop NavMeshAgent steering so it doesn't drift during task
+                navAgent.velocity = Vector3.zero;
                 animationController?.PlayIdle();
                 StartCoroutine(RotateThenPerform());
             }
