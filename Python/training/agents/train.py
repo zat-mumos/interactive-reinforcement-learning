@@ -22,7 +22,7 @@ ALGORITHMS = {
     'ppo': lambda: __import__('algorithms.ppo', fromlist=['PPOAgent']).PPOAgent
 }
 
-MAX_PARALLEL = 0
+MAX_PARALLEL = 10
 WORKER_START_DELAY = 5
 
 
@@ -48,8 +48,8 @@ def train(config_path="../../configs/config1", worker_id=0):
     UNITY_BUILD_PATH = None
 
     RESUME_FROM = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
-    RESUME_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/accuracy_final.csv"
-    RESUME_ACCURACY_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/rewards_final.csv"
+    RESUME_ACCURACY_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/accuracy_final.csv"
+    RESUME_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/rewards_final.csv"
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)
@@ -79,9 +79,8 @@ def train(config_path="../../configs/config1", worker_id=0):
         side_channels=[channel, env_params_channel],
         no_graphics=True,
         worker_id=worker_id,
-        base_port=5005,
         timeout_wait=180
-    )
+    ) 
 
     env.reset()
     behavior_name = list(env.behavior_specs.keys())[0]
@@ -309,24 +308,38 @@ def train(config_path="../../configs/config1", worker_id=0):
 
 
 if __name__ == '__main__':
-    multiprocessing.set_start_method('spawn', force=True)
-    config_files = find_config_files('../../configs/Finetune')
+    VR_MODE = True
+    if VR_MODE:
+        config_files = find_config_files('../../configs/Finetune')
+        if not config_files:
+            print("No config files found in configs/Finetune/ directory!")
+            exit(1)
 
-    if not config_files:
-        print("No config files found in configs/ directory!")
-        exit(1)
+        print("\n" + "=" * 70)
+        print(f"VR MODE - config: {config_files[0]}")
+        print("=" * 70)
+        print("Waiting for Unity Editor - Press play now ... \n")
+        print("=" * 70 + "\n")
+        train(config_files[0], worker_id = 0)
+    
+    else:
+        multiprocessing.set_start_method('spawn', force=True)
+        config_files = find_config_files('../../configs')
+        if not config_files:
+            print("No config files found in configs/ directory!")
+            exit(1)
 
-    print("\n" + "=" * 70)
-    print("MULTI-CONFIG TRAINING")
-    print("=" * 70)
-    print(f"Found {len(config_files)} config files:")
-    for i, cf in enumerate(config_files, 1):
-        print(f"  {i}. {cf}")
-    print(f"Running up to {MAX_PARALLEL} configs in parallel")
-    print("=" * 70 + "\n")
+        print("\n" + "=" * 70)
+        print("MULTI-CONFIG TRAINING")
+        print("=" * 70)
+        print(f"Found {len(config_files)} config files:")
+        for i, cf in enumerate(config_files, 1):
+            print(f"  {i}. {cf}")
+        print(f"Running up to {MAX_PARALLEL} configs in parallel")
+        print("=" * 70 + "\n")
 
-    indexed_configs = [(cf, i) for i, cf in enumerate(config_files)]
+        indexed_configs = [(cf, i) for i, cf in enumerate(config_files)]
 
-    with Pool(processes=MAX_PARALLEL) as pool:
-        results = pool.map(train_worker, indexed_configs)
-        all_run_results = [r for r in results if r is not None]
+        with Pool(processes=MAX_PARALLEL) as pool:
+            results = pool.map(train_worker, indexed_configs)
+            all_run_results = [r for r in results if r is not None]
