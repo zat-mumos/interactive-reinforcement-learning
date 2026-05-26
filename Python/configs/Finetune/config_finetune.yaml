@@ -27,7 +27,7 @@ behaviors:
         gamma: 0.99
     # ~42 min session at 2.5s/step → ~23 PPO updates with rollout_steps=64.
     # Enough to nudge a near-converged policy without exhausting the teacher.
-    max_steps: 1000
+    max_steps: 50
 
     # Short rollout = frequent updates = faster response to human feedback.
     # rollout_steps=64 means a PPO update every ~2.5 minutes of real VR time.
@@ -48,4 +48,4 @@ checkpoint_settings:
 algorithm: ppo
 
 reproducibility:
-  seed: 41
+  seed: 43

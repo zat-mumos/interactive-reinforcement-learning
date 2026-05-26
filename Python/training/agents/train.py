@@ -22,7 +22,7 @@ ALGORITHMS = {
     'ppo': lambda: __import__('algorithms.ppo', fromlist=['PPOAgent']).PPOAgent
 }
 
-MAX_PARALLEL = 5
+MAX_PARALLEL = 0
 WORKER_START_DELAY = 5
 
 
@@ -45,11 +45,11 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = None
 
-    RESUME_FROM = None
-    RESUME_CSV = None
-    RESUME_ACCURACY_CSV = None
+    RESUME_FROM = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/model_final.pt"
+    RESUME_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/accuracy_final.csv"
+    RESUME_ACCURACY_CSV = "training_logs/run_seed43_config1 (3)_fresh_20260522_225954/rewards_final.csv"
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)
@@ -233,7 +233,8 @@ def train(config_path="../../configs/config1", worker_id=0):
                 rollout_step += 1
 
                 # use recent counts only, reset after display
-                if total_steps % 500 == 0:
+                # vr
+                if total_steps % 10 == 0:
                     total_acts = agent.action_counts_recent.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
@@ -309,7 +310,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
 if __name__ == '__main__':
     multiprocessing.set_start_method('spawn', force=True)
-    config_files = find_config_files('../../configs')
+    config_files = find_config_files('../../configs/Finetune')
 
     if not config_files:
         print("No config files found in configs/ directory!")
