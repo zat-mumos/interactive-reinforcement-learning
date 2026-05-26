@@ -13,7 +13,7 @@ behaviors:
       hidden_units: 128
     reward_signals:
       extrinsic:
-        gamma: 0.99
+        gamma: 0.0
     max_steps: 100000
     rollout_steps: 256
     max_grad_norm: 0.5

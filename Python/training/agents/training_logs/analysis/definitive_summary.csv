@@ -1,12 +1,12 @@
 Metric,Value
-Final task accuracy (last 5.0% of episodes),77.4%
-Final rolling avg reward (last 100),6.13
-Steps to 80% accuracy,2k
-Episode of first 80% accuracy,90
-Max episode reward,10.80
-Min episode reward,-6.00
-Post-convergence reward std dev,0.96
-Total episodes,6232
-Total steps,99k
-Seed,41
-Folder,run_seed41_config3_fresh_20260513_200911
+Final task accuracy (last 5.0% of episodes),88.3%
+Final rolling avg reward (last 100),6.85
+Steps to 80% accuracy,4k
+Episode of first 80% accuracy,139
+Max episode reward,10.50
+Min episode reward,-5.30
+Post-convergence reward std dev,0.84
+Total episodes,9997
+Total steps,149k
+Seed,43
+Folder,run_seed43_config3 (3)_resumed_20260522_235638

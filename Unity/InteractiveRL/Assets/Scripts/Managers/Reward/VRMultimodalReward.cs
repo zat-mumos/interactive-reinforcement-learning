@@ -1,8 +1,7 @@
-// VRMultimodalReward.cs
+﻿// VRMultimodalReward.cs
 
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.XR;
 using UnityEngine.Events;
 using UnityEngine.Windows.Speech;
 using UnityEngine.InputSystem;
@@ -14,17 +13,21 @@ namespace Managers.Reward
 
     public class VRMultimodalReward : MonoBehaviour, IRewardProvider
     {
+        // ─────────────────────────────────────────────────────────────
+        // Inspector fields
+        // ─────────────────────────────────────────────────────────────
+
         [Header("Reward Values")]
-        public float buttonReward = 1f;
-        public float buttonPenalty = -1f;
+        public float buttonReward = 1.00f;
+        public float buttonPenalty = -1.00f;
         public float voiceReward = 0.75f;
         public float voicePenalty = -0.75f;
-        public float nodReward = 0.5f;
-        public float shakePenalty = -0.5f;
+        public float nodReward = 0.50f;
+        public float shakePenalty = -0.50f;
 
         [Header("Timing")]
+        [Tooltip("Minimum seconds between any two reward events (all modalities share this).")]
         public float cooldownSeconds = 0.8f;
-        public float gestureWindowSeconds = 1.2f;
 
         [Header("VR Input Actions")]
         [Tooltip("Right controller grip = positive reward")]
@@ -33,42 +36,104 @@ namespace Managers.Reward
         [Tooltip("Left controller grip = negative reward")]
         public InputActionReference rewardMinusAction;
 
-        [Header("Keyboard Fallback (Editor)")]
+        [Header("Keyboard Fallback (Editor / Desktop Testing)")]
         public KeyCode rewardPlusKey = KeyCode.UpArrow;
         public KeyCode rewardMinusKey = KeyCode.DownArrow;
 
         [Header("References")]
-        public Transform headTransform; // Assign XR Camera in inspector
+        [Tooltip("Assign the XR Camera transform here, or leave empty to auto-find XROrigin.")]
+        public Transform headTransform;
+
+        // ── Gesture sensitivity ──────────────────────────────────────
+
+        [Header("Gesture Detection – Sensitivity")]
+        [Tooltip("Angular speed (deg/s) a head movement must exceed to be counted as intentional.")]
+        public float gestureVelocityThreshold = 40f;
+
+        [Tooltip("Peak angular speed (deg/s) that must be reached at least once during the gesture.")]
+        public float minimumPeakVelocity = 60f;
+
+        [Tooltip("Number of direction reversals required to confirm a nod or shake. " +
+                 "A single nod = 2 reversals (down→up→down or up→down→up).")]
+        public int requiredReversals = 2;
+
+        [Tooltip("Maximum seconds within which all reversals must occur.")]
+        public float gestureWindowSeconds = 1.4f;
+
+        [Tooltip("Seconds to ignore head movement after a gesture fires (prevents double-triggers).")]
+        public float gestureCooldownSeconds = 0.6f;
+
+        // ─────────────────────────────────────────────────────────────
+        // IRewardProvider
+        // ─────────────────────────────────────────────────────────────
 
         public bool IsEnabled { get; set; } = true;
         public UnityEvent<float> OnReward { get; } = new UnityEvent<float>();
 
-        // Voice keywords
-        private string[] goodWords = { "good", "yes", "great", "nice", "perfect" };
-        private string[] badWords = { "bad", "no", "wrong", "incorrect", "stop" };
+        // ─────────────────────────────────────────────────────────────
+        // Private state
+        // ─────────────────────────────────────────────────────────────
 
-        // Gesture detection
-        private float lastRewardTime = -999f;
-        private bool trackingGesture;
-        private float gestureStartTime;
-        private float upMovement, downMovement, leftMovement, rightMovement;
-        private Vector3 lastHeadRotation;
+        // Voice
+        private readonly string[] _goodWords = { "good", "yes", "great", "nice", "perfect" };
+        private readonly string[] _badWords = { "bad", "no", "wrong", "incorrect", "stop" };
+        private KeywordRecognizer _keywordRecognizer;
 
-        // Speech recognizer
-        private KeywordRecognizer keywordRecognizer;
+        // Shared cooldown
+        private float _lastRewardTime = -999f;
+
+        // Head tracking
+        private Vector3 _lastHeadEuler;
+
+        // Per-axis gesture state
+        private GestureAxisState _pitchState; // nod  (X rotation)
+        private GestureAxisState _yawState;   // shake (Y rotation)
+
+        // ─────────────────────────────────────────────────────────────
+        // Gesture axis state struct
+        // ─────────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Tracks ongoing gesture detection for a single rotational axis.
+        /// </summary>
+        private struct GestureAxisState
+        {
+            /// <summary>Is a gesture sequence currently being tracked?</summary>
+            public bool Active;
+
+            /// <summary>Sign of the last velocity sample that exceeded the deadzone.</summary>
+            public float LastSign;
+
+            /// <summary>Highest angular speed seen during this gesture window.</summary>
+            public float PeakVelocity;
+
+            /// <summary>Number of direction reversals counted so far.</summary>
+            public int Reversals;
+
+            /// <summary>Time the current window opened.</summary>
+            public float WindowStartTime;
+
+            /// <summary>Time of the most recent reversal (used for internal timeout).</summary>
+            public float LastReversalTime;
+
+            /// <summary>Reset all fields to defaults.</summary>
+            public void Clear() => this = default;
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // Unity lifecycle
+        // ─────────────────────────────────────────────────────────────
 
         private void OnEnable()
         {
-            // Enable Input Actions
             rewardPlusAction?.action.Enable();
             rewardMinusAction?.action.Enable();
         }
 
         private void OnDisable()
         {
-            // Disable Input Actions
-            if (rewardPlusAction != null) rewardPlusAction.action.Disable();
-            if (rewardMinusAction != null) rewardMinusAction.action.Disable();
+            rewardPlusAction?.action.Disable();
+            rewardMinusAction?.action.Disable();
         }
 
         private void Start()
@@ -76,6 +141,23 @@ namespace Managers.Reward
             SetupHeadTracking();
             SetupVoiceRecognition();
         }
+
+        private void Update()
+        {
+            if (!IsEnabled) return;
+
+            CheckButtons();
+            CheckHeadGesture();
+        }
+
+        private void OnDestroy()
+        {
+            TearDownVoiceRecognition();
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // Setup helpers
+        // ─────────────────────────────────────────────────────────────
 
         private void SetupHeadTracking()
         {
@@ -87,176 +169,261 @@ namespace Managers.Reward
             }
 
             if (headTransform != null)
-                lastHeadRotation = headTransform.eulerAngles;
+                _lastHeadEuler = headTransform.eulerAngles;
+            else
+                Debug.LogWarning("[VRMultimodalReward] No head transform found – gesture detection disabled.");
         }
 
         private void SetupVoiceRecognition()
         {
-            var allWords = new List<string>();
-            allWords.AddRange(goodWords);
-            allWords.AddRange(badWords);
+            var allWords = new List<string>(_goodWords);
+            allWords.AddRange(_badWords);
 
-            if (allWords.Count > 0)
+            try
             {
-                keywordRecognizer = new KeywordRecognizer(allWords.ToArray());
-                keywordRecognizer.OnPhraseRecognized += OnVoiceCommand;
-                keywordRecognizer.Start();
-                Debug.Log($"[VR] Voice recognition ready - {allWords.Count} words");
+                _keywordRecognizer = new KeywordRecognizer(allWords.ToArray());
+                _keywordRecognizer.OnPhraseRecognized += OnVoiceCommand;
+                _keywordRecognizer.Start();
+                Debug.Log($"[VR] Voice recognition started with {allWords.Count} keywords.");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning($"[VR] Voice recognition failed to start: {ex.Message}");
             }
         }
+
+        private void TearDownVoiceRecognition()
+        {
+            if (_keywordRecognizer == null) return;
+
+            if (_keywordRecognizer.IsRunning)
+                _keywordRecognizer.Stop();
+
+            _keywordRecognizer.OnPhraseRecognized -= OnVoiceCommand;
+            _keywordRecognizer.Dispose();
+            _keywordRecognizer = null;
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // Button / keyboard input
+        // ─────────────────────────────────────────────────────────────
+
+        private void CheckButtons()
+        {
+            bool good = false;
+            bool bad = false;
+
+            // New Input System (VR controllers)
+            if (rewardPlusAction != null) good |= rewardPlusAction.action.WasPressedThisFrame();
+            if (rewardMinusAction != null) bad |= rewardMinusAction.action.WasPressedThisFrame();
+
+            // Legacy Input / keyboard fallback
+            if (Input.GetKeyDown(rewardPlusKey)) good = true;
+            if (Input.GetKeyDown(rewardMinusKey)) bad = true;
+
+            if (good) TryFireReward(buttonReward, "Button");
+            else if (bad) TryFireReward(buttonPenalty, "Button");
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // Voice input
+        // ─────────────────────────────────────────────────────────────
 
         private void OnVoiceCommand(PhraseRecognizedEventArgs args)
         {
             if (!IsEnabled) return;
-            if (Time.time - lastRewardTime < cooldownSeconds) return;
 
             string text = args.text.ToLower();
-            float reward = 0;
 
-            foreach (string word in goodWords)
+            foreach (string word in _goodWords)
+            {
                 if (text.Contains(word))
                 {
-                    reward = voiceReward;
-                    break;
+                    TryFireReward(voiceReward, $"Voice:'{text}'");
+                    return;
                 }
+            }
 
-            foreach (string word in badWords)
+            foreach (string word in _badWords)
+            {
                 if (text.Contains(word))
                 {
-                    reward = voicePenalty;
-                    break;
+                    TryFireReward(voicePenalty, $"Voice:'{text}'");
+                    return;
                 }
-
-            if (reward != 0)
-            {
-                lastRewardTime = Time.time;
-                FeedbackLogger.Add("Voice", reward);
-                OnReward?.Invoke(reward);
-                Debug.Log($"[VR-Voice] {reward:+#;-#;0} - '{text}'");
             }
         }
 
-        private void Update()  // Changed from FixedUpdate to Update for input
-        {
-            if (!IsEnabled) return;
-
-            CheckButtons();
-            CheckHeadGesture();
-        }
-
-        private void CheckButtons()
-        {
-            bool goodPressed = false;
-            bool badPressed = false;
-
-            // Input System - Grip buttons
-            if (rewardPlusAction != null)
-                goodPressed = rewardPlusAction.action.WasPressedThisFrame();
-
-            if (rewardMinusAction != null)
-                badPressed = rewardMinusAction.action.WasPressedThisFrame();
-
-            // Keyboard fallback for testing
-            if (Input.GetKeyDown(rewardPlusKey))
-                goodPressed = true;
-            if (Input.GetKeyDown(rewardMinusKey))
-                badPressed = true;
-
-            if (goodPressed && Time.time - lastRewardTime >= cooldownSeconds)
-            {
-                lastRewardTime = Time.time;
-                FeedbackLogger.Add("Button", buttonReward);
-                OnReward?.Invoke(buttonReward);
-                Debug.Log($"[VR-Button] +{buttonReward}");
-            }
-            else if (badPressed && Time.time - lastRewardTime >= cooldownSeconds)
-            {
-                lastRewardTime = Time.time;
-                FeedbackLogger.Add("Button", buttonPenalty);
-                OnReward?.Invoke(buttonPenalty);
-                Debug.Log($"[VR-Button] {buttonPenalty}");
-            }
-        }
+        // ─────────────────────────────────────────────────────────────
+        // Head gesture detection
+        // ─────────────────────────────────────────────────────────────
 
         private void CheckHeadGesture()
         {
             if (headTransform == null) return;
 
+            float dt = Time.deltaTime;
+            if (dt <= Mathf.Epsilon)
+            {
+                _lastHeadEuler = headTransform.eulerAngles;
+                return;
+            }
+
             Vector3 current = headTransform.eulerAngles;
-            float deltaX = Mathf.DeltaAngle(lastHeadRotation.x, current.x);
-            float deltaY = Mathf.DeltaAngle(lastHeadRotation.y, current.y);
 
-            if (!trackingGesture)
-            {
-                if (Mathf.Abs(deltaX) > 10f || Mathf.Abs(deltaY) > 10f)
-                {
-                    trackingGesture = true;
-                    gestureStartTime = Time.time;
-                    upMovement = downMovement = leftMovement = rightMovement = 0;
-                }
-            }
-            else
-            {
-                if (deltaX > 0) upMovement += deltaX;
-                else downMovement += Mathf.Abs(deltaX);
+            // DeltaAngle handles the 0 ↔ 360 wrap correctly.
+            float pitchDelta = Mathf.DeltaAngle(_lastHeadEuler.x, current.x); // nod
+            float yawDelta = Mathf.DeltaAngle(_lastHeadEuler.y, current.y); // shake
 
-                if (deltaY > 0) rightMovement += deltaY;
-                else leftMovement += Mathf.Abs(deltaY);
+            float pitchVel = pitchDelta / dt;
+            float yawVel = yawDelta / dt;
 
-                if (Time.time - gestureStartTime > gestureWindowSeconds)
-                {
-                    ApplyGestureReward();
-                    trackingGesture = false;
-                }
-            }
+            ProcessAxis(pitchVel, ref _pitchState, isNod: true);
+            ProcessAxis(yawVel, ref _yawState, isNod: false);
 
-            lastHeadRotation = current;
+            _lastHeadEuler = current;
         }
 
-        private void ApplyGestureReward()
+        /// <summary>
+        /// Velocity-based direction-reversal detector for one rotational axis.
+        ///
+        /// A nod or shake is confirmed when the axis changes direction
+        /// <see cref="requiredReversals"/> times within <see cref="gestureWindowSeconds"/>,
+        /// AND the peak angular speed reached <see cref="minimumPeakVelocity"/>.
+        ///
+        /// Advantages over the previous accumulation approach:
+        ///  • Works for slow AND fast gestures.
+        ///  • Not tricked by sustained off-axis drift.
+        ///  • Self-healing: resets on timeout rather than leaving stale buckets.
+        /// </summary>
+        private void ProcessAxis(float velocity, ref GestureAxisState s, bool isNod)
         {
-            if (Time.time - lastRewardTime < cooldownSeconds) return;
+            bool moving = Mathf.Abs(velocity) >= gestureVelocityThreshold;
 
-            bool isNod = (upMovement > 10f && downMovement > 10f);
-            bool isShake = (leftMovement > 10f && rightMovement > 10f) ||
-                           (rightMovement > 10f && leftMovement > 10f);
-
-            if (isNod)
+            // Not moving fast enough
+            if (!moving)
             {
-                lastRewardTime = Time.time;
-                FeedbackLogger.Add("Gesture:Nod", nodReward);
-                OnReward?.Invoke(nodReward);
-                Debug.Log($"[VR-Gesture] Nod +{nodReward}");
+                // Allow a brief pause mid-gesture without resetting.
+                // If we have been idle too long, abandon the window.
+                if (s.Active && Time.time - s.LastReversalTime > gestureWindowSeconds * 0.5f)
+                    s.Clear();
+
+                return;
             }
-            else if (isShake)
+
+            float sign = Mathf.Sign(velocity);
+
+            // Start a new gesture window
+            if (!s.Active)
             {
-                lastRewardTime = Time.time;
-                FeedbackLogger.Add("Gesture:Shake", shakePenalty);
-                OnReward?.Invoke(shakePenalty);
-                Debug.Log($"[VR-Gesture] Shake {shakePenalty}");
+                s.Active = true;
+                s.WindowStartTime = Time.time;
+                s.LastReversalTime = Time.time;
+                s.LastSign = sign;
+                s.Reversals = 0;
+                s.PeakVelocity = Mathf.Abs(velocity);
+                return;
+            }
+
+            // Update peak speed
+            s.PeakVelocity = Mathf.Max(s.PeakVelocity, Mathf.Abs(velocity));
+
+            // Check for window expiry
+            if (Time.time - s.WindowStartTime > gestureWindowSeconds)
+            {
+                s.Clear();
+                return;
+            }
+
+            // Detect a direction reversal
+            if (sign != s.LastSign)
+            {
+                s.Reversals++;
+                s.LastSign = sign;
+                s.LastReversalTime = Time.time;
+            }
+
+            //Check for completed gesture
+            if (s.Reversals >= requiredReversals)
+            {
+                if (s.PeakVelocity >= minimumPeakVelocity)
+                {
+                    string label = isNod ? "Gesture:Nod" : "Gesture:Shake";
+                    float value = isNod ? nodReward : shakePenalty;
+                    TryFireReward(value, label);
+                }
+
+                // Always clear after a complete gesture to prevent re-triggering.
+                s.Clear();
             }
         }
 
+        // Shared reward dispatch
+
+        /// <summary>
+        /// Fires a reward if the shared cooldown has elapsed.
+        /// All modalities funnel through here.
+        /// </summary>
+        private void TryFireReward(float value, string source)
+        {
+            if (!IsEnabled) return;
+            if (Time.time - _lastRewardTime < cooldownSeconds) return;
+
+            _lastRewardTime = Time.time;
+            FeedbackLogger.Add(source, value);
+            OnReward?.Invoke(value);
+            Debug.Log($"[VRReward] {source} → {value:+0.##;-0.##;0}");
+        }
+
+        // Public API
+
+        /// <summary>
+        /// Resets all internal state and restarts voice recognition.
+        /// Call this between episodes / trials.
+        /// </summary>
         public void Reset()
         {
-            lastRewardTime = -999f;
-            trackingGesture = false;
+            _lastRewardTime = -999f;
+            _pitchState.Clear();
+            _yawState.Clear();
 
-            if (keywordRecognizer != null && keywordRecognizer.IsRunning)
+            if (_keywordRecognizer != null && _keywordRecognizer.IsRunning)
             {
-                keywordRecognizer.Stop();
-                keywordRecognizer.Start();
+                _keywordRecognizer.Stop();
+                _keywordRecognizer.Start();
             }
+
+            Debug.Log("[VRReward] Reset complete.");
         }
 
-        private void OnDestroy()
+#if UNITY_EDITOR
+        // Editor debug helpers
+
+        [Header("Debug (Editor Only)")]
+        [Tooltip("Log angular velocity every frame to help tune thresholds.")]
+        public bool debugLogVelocity = false;
+
+        private void OnGUI()
         {
-            if (keywordRecognizer != null)
-            {
-                if (keywordRecognizer.IsRunning)
-                    keywordRecognizer.Stop();
-                keywordRecognizer.Dispose();
-            }
+            if (!debugLogVelocity || headTransform == null) return;
+
+            float dt = Time.deltaTime;
+            if (dt <= Mathf.Epsilon) return;
+
+            Vector3 cur = headTransform.eulerAngles;
+            float pv = Mathf.DeltaAngle(_lastHeadEuler.x, cur.x) / dt;
+            float yv = Mathf.DeltaAngle(_lastHeadEuler.y, cur.y) / dt;
+
+            GUILayout.BeginArea(new Rect(10, 10, 340, 120));
+            GUILayout.Label($"<b>[VRReward Debug]</b>");
+            GUILayout.Label($"Pitch vel (nod):   {pv:+000.0;-000.0;000.0} deg/s  " +
+                            $"rev={_pitchState.Reversals}  peak={_pitchState.PeakVelocity:000.0}");
+            GUILayout.Label($"Yaw vel (shake): {yv:+000.0;-000.0;000.0} deg/s  " +
+                            $"rev={_yawState.Reversals}  peak={_yawState.PeakVelocity:000.0}");
+            GUILayout.Label($"Cooldown remaining: " +
+                            $"{Mathf.Max(0, cooldownSeconds - (Time.time - _lastRewardTime)):0.00}s");
+            GUILayout.EndArea();
         }
+#endif
     }
 }
