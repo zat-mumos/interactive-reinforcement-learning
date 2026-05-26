@@ -68,7 +68,7 @@ def train(config_path="../../configs/config1", worker_id=0):
     channel = EngineConfigurationChannel()
     channel.set_configuration_parameters(
         time_scale=engine_cfg['time_scale'],
-        target_frame_rate=-1,
+        target_frame_rate=60,
         capture_frame_rate=60,
     )
     env_params_channel = EnvironmentParametersChannel()
@@ -233,7 +233,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
                 # use recent counts only, reset after display
                 # vr
-                if total_steps % 10 == 0:
+                if total_steps % 500 == 0:
                     total_acts = agent.action_counts_recent.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
@@ -308,7 +308,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
 
 if __name__ == '__main__':
-    VR_MODE = True
+    VR_MODE = False
     if VR_MODE:
         config_files = find_config_files('../../configs/Finetune')
         if not config_files:
@@ -324,7 +324,7 @@ if __name__ == '__main__':
     
     else:
         multiprocessing.set_start_method('spawn', force=True)
-        config_files = find_config_files('../../configs')
+        config_files = find_config_files('../../configs/Finetune')
         if not config_files:
             print("No config files found in configs/ directory!")
             exit(1)
