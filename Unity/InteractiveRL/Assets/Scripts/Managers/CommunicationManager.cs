@@ -510,7 +510,14 @@ namespace Managers
         private void CompleteHandshake()
         {
             ResetHandshake();
-            pepperAgent?.EndEpisodeWithReason("Handshake success");
+            float taskDuration = humanAgent?.CurrentTask?.taskDuration ?? 0f;
+            StartCoroutine(EndEpisodeAfterDelay(taskDuration, "Handshake success"));
+        }
+
+        private IEnumerator EndEpisodeAfterDelay(float delay, string reason)
+        {
+            yield return new WaitForSeconds(delay);
+            pepperAgent?.EndEpisodeWithReason(reason);
         }
 
         public void ResetHandshake()
