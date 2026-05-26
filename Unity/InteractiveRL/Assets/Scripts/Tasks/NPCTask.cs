@@ -23,6 +23,12 @@ namespace Tasks
         public float minRange = 1f;
         public float maxRange = 5f;
 
+        [Header("Observation Timing")]
+        [Tooltip("Seconds to wait into the animation before collecting observations.")]
+        public float observationDelay = 1f;
+        [Tooltip("Random ± variation on the delay each episode so agent doesn't overfit to one moment.")]
+        public float observationDelayNoise = 0.2f;
+
         [Header("NPC Behavior")]
         public string animationName;
         public float taskDuration = 3f;

@@ -127,14 +127,14 @@ namespace Managers
         // Falls back to 0 when the wrist bone is not assigned.
         public float WristHeight =>
             wristBone != null
-                ? Mathf.Clamp01((wristBone.position.y - floorHeight) / maxWristHeight)
+                ? Mathf.Clamp01((wristBone.position.y - floorHeight) / maxWristHeight + Random.Range(-observationValueNoise, observationValueNoise))
                 : 0f;
 
         // Distance from the wrist to the body core, normalised to [0, 1].
         // Falls back to 0 when either bone is not assigned.
         public float WristToCoreDistance =>
             wristBone != null && bodyCoreBone != null
-                ? Mathf.Clamp01(Vector3.Distance(wristBone.position, bodyCoreBone.position) / maxWristCoreDistance)
+                ? Mathf.Clamp01(Vector3.Distance(wristBone.position, bodyCoreBone.position) / maxWristCoreDistance + Random.Range(-observationValueNoise, observationValueNoise))
                 : 0f;
 
         // Body forward direction relative to Pepper, expressed as a signed angle
@@ -475,6 +475,9 @@ namespace Managers
                 CompleteHandshake();
         }
 
+        [Header("Observation Timing")]
+        [SerializeField] private float observationValueNoise = 0.05f; // small noise added to wrist/arm values so agent generalises to real humans
+
         private void OnHumanTaskChanged(NPCTask task)
         {
             taskRewardedThisEvent = false;
@@ -484,6 +487,16 @@ namespace Managers
             Log($"New task started: {task?.taskName ?? "none"} (id={lastRewardedTaskId})");
             totalTasksPerformed++;
             if (pepperController.CurrentState != PepperController.PepperState.Idle) return;
+            StartCoroutine(RequestDecisionDelayed());
+        }
+
+        private IEnumerator RequestDecisionDelayed()
+        {
+            NPCTask task = humanAgent?.CurrentTask;
+            float delay = task != null
+                ? task.observationDelay + Random.Range(-task.observationDelayNoise, task.observationDelayNoise)
+                : 1f;
+            yield return new WaitForSeconds(Mathf.Max(0f, delay));
             pepperAgent?.RequestDecision();
         }
 
