@@ -51,9 +51,9 @@ namespace Managers.Reward
                 case 6: return action == PepperController.AgentAction.Talk ? correctReward : wrongPenalty;
                 default:
                     if (distance <= interactionDistance)
-                        return action == PepperController.AgentAction.Look ? correctReward : -0.1f;
+                        return action == PepperController.AgentAction.Look ? correctReward : wrongPenalty;
                     else
-                        return action == PepperController.AgentAction.DoNothing ? 0.001f : -0.1f;
+                        return action == PepperController.AgentAction.DoNothing ? 0.001f : wrongPenalty;
             }
         }
 
