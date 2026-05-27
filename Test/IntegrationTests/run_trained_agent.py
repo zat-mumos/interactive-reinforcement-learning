@@ -8,10 +8,7 @@ from mlagents_envs.side_channel.engine_configuration_channel import EngineConfig
 from mlagents_envs.base_env import ActionTuple
 
 
-# =========================
 # Model Definition (same as training)
-# =========================
-
 class SimplePPO(nn.Module):
     def __init__(self, obs_size=12, act_size=5, hidden_size=128):
         super().__init__()
@@ -30,10 +27,7 @@ class SimplePPO(nn.Module):
         return logits, value
 
 
-# =========================
 # Agent for Inference Only
-# =========================
-
 class PPOInferenceAgent:
     def __init__(self, model_path, obs_size=12, act_size=5, device='cuda'):
 
@@ -60,10 +54,7 @@ class PPOInferenceAgent:
         return action
 
 
-# =========================
 # Run Unity Environment
-# =========================
-
 def run(model_path):
 
     # Speed up simulation
@@ -123,10 +114,8 @@ def run(model_path):
         env.close()
 
 
-# =========================
-# Entry Point
-# =========================
 
+# Entry Point
 if __name__ == "__main__":
 
     model_path = "../../Python/training/agents/training_logs/run_seed43_config3 (3)_fresh_20260527_003257/model_final.pt"
