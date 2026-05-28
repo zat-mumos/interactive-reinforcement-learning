@@ -19,7 +19,8 @@ from utils import (
 )
 
 ALGORITHMS = {
-    'ppo': lambda: __import__('algorithms.ppo', fromlist=['PPOAgent']).PPOAgent
+    'ppo':   lambda: __import__('algorithms.ppo',   fromlist=['PPOAgent']).PPOAgent,
+    'coach': lambda: __import__('algorithms.coach', fromlist=['COACHAgent']).COACHAgent,
 }
 
 MAX_PARALLEL = 10
@@ -117,6 +118,7 @@ def train(config_path="../../configs/config1", worker_id=0):
         agent.entropy_coef = hp['entropy_start']
 
     ENTROPY_START = agent.entropy_coef
+    action_dist_interval = 50 if algo_name == 'coach' else 500
 
     # Output directory
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -236,7 +238,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
                 # use recent counts only, reset after display
                 # vr
-                if total_steps % 500 == 0:
+                if total_steps % action_dist_interval == 0:
                     total_acts = agent.action_counts_recent.sum()
                     if total_acts > 0:
                         dist_str = " | ".join(
