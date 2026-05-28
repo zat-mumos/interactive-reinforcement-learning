@@ -23,8 +23,14 @@ from mlagents_envs.side_channel.engine_configuration_channel import EngineConfig
 from mlagents_envs.base_env import ActionTuple
 
 MODELS = {
-    "Autonomous RL": "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt",
-    "IRL": "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260528_010422/model_final.pt",
+    "Autonomous RL": {
+        "path":        "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt",
+        "hidden_size": 128,
+    },
+    "IRL": {
+        "path":        "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260528_010422/model_final.pt",
+        "hidden_size": 256,
+    },
 }
 
 UNITY_BUILD = "../../Data/Build/InteractiveRL.exe"
@@ -51,12 +57,12 @@ class SimplePPO(nn.Module):
         return self.actor(x)
 
 
-def load_model(model_path, device):
-    model = SimplePPO().to(device)
+def load_model(model_path, hidden_size, device):
+    model = SimplePPO(hidden_size=hidden_size).to(device)
     checkpoint = torch.load(model_path, map_location=device)
     model.load_state_dict(checkpoint['model_state_dict'], strict=False)
     model.eval()
-    print(f"  Model loaded: {model_path}")
+    print(f"  Model loaded: {model_path}  (hidden={hidden_size})")
     return model
 
 
@@ -69,7 +75,8 @@ def pick_action(model, obs, device):
 
 
 # Evaluation loop  (runs one model, returns stats)
-def evaluate_model(model_path, device):
+def evaluate_model(model_path, hidden_size, device):
+
     """Connect to Unity, run the model for MAX_STEPS, return a stats dict."""
 
     channel = EngineConfigurationChannel()
@@ -86,7 +93,7 @@ def evaluate_model(model_path, device):
     env.reset()
 
     behavior_name = list(env.behavior_specs.keys())[0]
-    model = load_model(model_path, device)
+    model = load_model(model_path, hidden_size, device)
 
     correct_counts = defaultdict(int)  # action_id -> correct count
     wrong_counts = defaultdict(int)  # action_id -> wrong count
@@ -251,10 +258,10 @@ if __name__ == "__main__":
     print(f"Device: {device}")
 
     results = {}
-    for model_name, model_path in MODELS.items():
+    for model_name, cfg in MODELS.items():
         print(f"\n{'═' * 55}")
         print(f"  Evaluating: {model_name}")
         print(f"{'═' * 55}")
-        results[model_name] = evaluate_model(model_path, device)
+        results[model_name] = evaluate_model(cfg["path"], cfg["hidden_size"], device)
 
     print_and_save(results)
