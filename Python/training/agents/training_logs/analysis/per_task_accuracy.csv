@@ -1,6 +1,6 @@
 Action ID,Action Name,Correct,Wrong,Accuracy
-0,DoNothing,30,5,85.7%
+0,DoNothing,34,3,91.9%
 1,Talk,0,0,N/A
-2,Look,35,3,92.1%
-3,Wave,23,3,88.5%
-4,HandShake,0,0,N/A
+2,Look,32,2,94.1%
+3,Wave,18,2,90.0%
+4,HandShake,5,2,71.4%

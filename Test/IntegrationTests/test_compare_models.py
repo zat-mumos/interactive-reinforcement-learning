@@ -23,8 +23,8 @@ from mlagents_envs.side_channel.engine_configuration_channel import EngineConfig
 from mlagents_envs.base_env import ActionTuple
 
 MODELS = {
-    "Autonomous RL": "../../Python/training/agents/training_logs/run_seed43_config3 (3)_fresh_20260527_003257/model_final.pt",
-    "IRL": "../../Python/training/agents/training_logs/run_seed41_config2_fresh_20260526_220144/model_final.pt",
+    "Autonomous RL": "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt",
+    "IRL": "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260528_010422/model_final.pt",
 }
 
 UNITY_BUILD = "../../Data/Build/InteractiveRL.exe"

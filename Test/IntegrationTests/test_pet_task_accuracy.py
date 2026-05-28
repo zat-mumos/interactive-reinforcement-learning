@@ -20,7 +20,7 @@ from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
 from mlagents_envs.base_env import ActionTuple
 
-MODEL_PATH = "../../Python/training/agents/training_logs/run_seed43_config3 (3)_fresh_20260527_003257/model_final.pt"  # path to the saved model checkpoint
+MODEL_PATH = "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt"  # path to the saved model checkpoint
 UNITY_BUILD = "../../Data/Build/InteractiveRL.exe"  # path to Unity .exe, or None to use the Editor
 MAX_STEPS = 100  # how many env steps to run
 TIME_SCALE = 100.0  # simulation speed (higher = faster, less stable)
