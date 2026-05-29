@@ -2513,6 +2513,7 @@ MonoBehaviour:
   maxWristCoreDistance: 1.5
   masterSeed: -1
   logInteractions: 1
+  observationValueNoise: 0.05
 --- !u!114 &1707967907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2963,6 +2964,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 959752518}
     m_Modifications:
+    - target: {fileID: 457964838486176530, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: robotTransform
+      value: 
+      objectReference: {fileID: 6747602875816051992}
     - target: {fileID: 4057827014804685680, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
       propertyPath: m_Name
       value: Human_NPC

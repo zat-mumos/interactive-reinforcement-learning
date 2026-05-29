@@ -1,11 +1,11 @@
 behaviors:
   PepperGreeting:
     hyperparameters:
-      learning_rate: 0.0005     # higher than PPO baseline (0.0003) — COACH updates are sparse
+      learning_rate: 0.0005     # higher than PPO baseline (0.0003) - COACH updates are sparse
       entropy_start: 0.05       # reset from PPO's decayed value; keeps policy explorative
       entropy_end: 0.01         # gentle decay over the short session
 
-      # ── PPO-only keys below ─────────────────────────────────────────
+      # PPO-only keys below
       # Unused by COACHAgent but kept so train.py can parse the file
       # without KeyError (hp dict is read before the agent is created).
       epsilon: 0.2
@@ -21,7 +21,7 @@ behaviors:
       extrinsic:
         gamma: 0.99             # unused by COACH; kept for train.py parse compatibility
 
-    max_steps: 300              # ~200-300 VR event-driven interaction steps
+    max_steps: 50               # VR event-driven interaction steps
     rollout_steps: 256          # harmless for COACH (update() is a no-op); keep default
     max_grad_norm: 0.5
 

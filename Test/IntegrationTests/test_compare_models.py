@@ -28,8 +28,8 @@ MODELS = {
         "hidden_size": 128,
     },
     "IRL": {
-        "path":        "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260528_010422/model_final.pt",
-        "hidden_size": 256,
+        "path":        "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260528_214037/model_final.pt",
+        "hidden_size": 128,
     },
 }
 
