@@ -32,51 +32,42 @@ namespace Managers
         }
 
         // Inspector
-        [Header("Experiment Mode")]
-        [Tooltip("0 = Autonomous Baseline, 1 = Keyboard IRL, 2 = VR Multimodal IRL")]
+        [Header("Experiment Mode")] [Tooltip("0 = Autonomous Baseline, 1 = Keyboard IRL, 2 = VR Multimodal IRL")]
         public ExperimentMode experimentMode = ExperimentMode.Baseline;
 
-        [Header("Agent References")]
-        [SerializeField] private PepperController pepperController;
+        [Header("Agent References")] [SerializeField]
+        private PepperController pepperController;
+
         [SerializeField] private PepperAgent pepperAgent;
 
-        [Header("Interaction Settings")]
-        [SerializeField] private float interactionDistanceThreshold = 3f;
+        [Header("Interaction Settings")] [SerializeField]
+        private float interactionDistanceThreshold = 3f;
+
         [SerializeField] private float handshakeCooldown = 3f;
 
-        [Header("Reward Settings")]
-        [Tooltip("Used for debugging for non VR")]
-        [SerializeField] private float keyboardRewardAmount = 1f;
+        [Header("Reward Settings")] [Tooltip("Used for debugging for non VR")] [SerializeField]
+        private float keyboardRewardAmount = 1f;
 
         private float currentFeedback = 0.0f;
 
-        // Body-Tracking References
         [Header("Body Tracking")]
-        [Tooltip("Wrist bone of the human agent (NPC rig or XR hand anchor).")]
-        [SerializeField] private Transform wristBone;
+        [Tooltip("Wrist bone of the human agent (NPC rig or XR right hand anchor).")]
+        [SerializeField]
+        private Transform wristBone;
 
-        [Tooltip("Core / hip bone of the human agent (NPC rig or XR origin hip).")]
-        [SerializeField] private Transform bodyCoreBone;
+        [Tooltip("Head bone (NPC rig) or Main Camera (XR). Used to derive person height and gaze direction.")]
+        [SerializeField]
+        private Transform headOrGazeBone;
 
-        [Tooltip("Head bone or Main Camera transform used to derive gaze direction.")]
-        [SerializeField] private Transform headOrGazeBone;
+        [Tooltip("World-space Y position of the floor. Usually 0.")] [SerializeField]
+        private float floorHeight = 0f;
 
-        [Tooltip("World-space reference height for 'floor level' (usually 0).")]
-        [SerializeField] private float floorHeight = 0f;
+        [Header("Reproducibility")] [Tooltip("Master seed for this run - set from config file")] [SerializeField]
+        private int masterSeed = -1;
 
-        [Tooltip("Max expected wrist height above floor for normalisation (metres).")]
-        [SerializeField] private float maxWristHeight = 2.5f;
-
-        [Tooltip("Max expected wrist-to-core distance for normalisation (metres).")]
-        [SerializeField] private float maxWristCoreDistance = 1.5f;
-
-        [Header("Reproducibility")]
-        [Tooltip("Master seed for this run - set from config file")]
-        [SerializeField] private int masterSeed = -1;
         private int currentEpisodeNumber = 0;
 
-        [Header("Debug")]
-        [SerializeField] private bool logInteractions = true;
+        [Header("Debug")] [SerializeField] private bool logInteractions = true;
 
         // Runtime state
         private IHumanAgent humanAgent; // NPC or VR player - same interface
@@ -125,17 +116,51 @@ namespace Managers
 
         // Wrist height above the floor, normalised to [0, 1].
         // Falls back to 0 when the wrist bone is not assigned.
-        public float WristHeight =>
-            wristBone != null
-                ? Mathf.Clamp01((wristBone.position.y - floorHeight) / maxWristHeight + Random.Range(-observationValueNoise, observationValueNoise))
-                : 0f;
 
-        // Distance from the wrist to the body core, normalised to [0, 1].
-        // Falls back to 0 when either bone is not assigned.
-        public float WristToCoreDistance =>
-            wristBone != null && bodyCoreBone != null
-                ? Mathf.Clamp01(Vector3.Distance(wristBone.position, bodyCoreBone.position) / maxWristCoreDistance + Random.Range(-observationValueNoise, observationValueNoise))
-                : 0f;
+        private float GetPersonHeight()
+        {
+            if (headOrGazeBone == null) return 1.8f; // safe fallback if bone not assigned
+            return Mathf.Max(0.1f, headOrGazeBone.position.y - floorHeight);
+        }
+
+        // Returns the approximate hip/core position derived from head height.
+        // Hip sits at ~55 % of standing height for an average adult.
+        private Vector3 GetApproximateHipPosition()
+        {
+            if (headOrGazeBone == null) return Vector3.zero;
+            float personHeight = GetPersonHeight();
+            return new Vector3(
+                headOrGazeBone.position.x,
+                floorHeight + personHeight * 0.55f,
+                headOrGazeBone.position.z
+            );
+        }
+
+        // Wrist height as a fraction of the person's own height.
+        public float WristHeight
+        {
+            get
+            {
+                if (wristBone == null) return 0f;
+                float noise = Random.Range(-observationValueNoise, observationValueNoise);
+                return Mathf.Clamp01(
+                    (wristBone.position.y - floorHeight) / GetPersonHeight() + noise
+                );
+            }
+        }
+
+        // Wrist-to-hip distance as a fraction of the person's own height.
+        public float WristToCoreDistance
+        {
+            get
+            {
+                if (wristBone == null) return 0f;
+                float noise = Random.Range(-observationValueNoise, observationValueNoise);
+                return Mathf.Clamp01(
+                    Vector3.Distance(wristBone.position, GetApproximateHipPosition()) / GetPersonHeight() + noise
+                );
+            }
+        }
 
         // Body forward direction relative to Pepper, expressed as a signed angle
         // in [-1, 1] (normalised from [-180 deg, 180 deg]).
@@ -189,10 +214,10 @@ namespace Managers
 
             if (pepperAgent != null)
                 pepperAgent.SetCommunicationManager(this);
-    
+
             // Pass the master seed to NPC before first episode
             SetMasterSeed(masterSeed);
-    
+
             totalTasksPerformed = 0;
         }
 
@@ -224,7 +249,7 @@ namespace Managers
                 Debug.Log($"[CommManager] Master seed set to: {seed}");
             }
         }
- 
+
         /// Called at the beginning of each episode.
         public void OnEpisodeBegin()
         {
@@ -234,7 +259,7 @@ namespace Managers
                 npc.OnEpisodeBegin(currentEpisodeNumber);
             }
         }
-        
+
         //  Reward Provider Setup
         private void InitializeRewardProvider()
         {
@@ -265,7 +290,8 @@ namespace Managers
                     break;
 
                 default:
-                    Debug.LogWarning($"[CommManager] Unknown experiment mode: {experimentMode}, defaulting to Autonomous");
+                    Debug.LogWarning(
+                        $"[CommManager] Unknown experiment mode: {experimentMode}, defaulting to Autonomous");
                     var defaultProvider = GetComponent<AutonomousRewardProvider>();
                     if (defaultProvider == null)
                         defaultProvider = gameObject.AddComponent<AutonomousRewardProvider>();
@@ -387,9 +413,9 @@ namespace Managers
                 StartCoroutine(RetryRoutine());
             }
         }
-        
+
         // Reward Logic 
-        
+
         private bool EvaluateReward(PepperController.AgentAction action)
         {
             // In VR mode, rewards come directly from the human via multimodal feedback.
@@ -409,6 +435,7 @@ namespace Managers
                 float rewardResult = autoProvider.CheckReward(taskId, action, distance);
                 return rewardResult > 0;
             }
+
             if (experimentMode == ExperimentMode.Keyboard && rewardProvider is KeyboardRewardProvider)
             {
                 Log("Keyboard IRL mode - waiting for key presses");
@@ -417,6 +444,7 @@ namespace Managers
             {
                 Log("VR Multimodal mode - waiting for human feedback");
             }
+
             return true;
         }
 
@@ -439,6 +467,7 @@ namespace Managers
                     pepperController.CurrentState = PepperController.PepperState.Idle;
                     break;
                 }
+
                 yield return null;
             }
 
@@ -450,9 +479,9 @@ namespace Managers
                 pepperAgent?.RequestDecision();
             }
         }
-        
+
         // Handshake Logic
-        
+
         private void OnPepperActionPerformed(PepperController.AgentAction action)
         {
             if (action == PepperController.AgentAction.HandShake
@@ -475,8 +504,9 @@ namespace Managers
                 CompleteHandshake();
         }
 
-        [Header("Observation Timing")]
-        [SerializeField] private float observationValueNoise = 0.05f; // small noise added to wrist/arm values so agent generalises to real humans
+        [Header("Observation Timing")] [SerializeField]
+        private float
+            observationValueNoise = 0.05f; // small noise added to wrist/arm values so agent generalises to real humans
 
         private void OnHumanTaskChanged(NPCTask task)
         {
@@ -578,7 +608,7 @@ namespace Managers
         }
 
         // Debug Keyboard (Non-VR only)
-        
+
         private void HandleDebugKeys()
         {
             if (Input.GetKeyDown(KeyCode.I)) ExecutePepperAction(PepperController.AgentAction.Talk);
@@ -606,7 +636,7 @@ namespace Managers
         }
 
         //  Helpers
-        
+
         private float DistanceBetweenAgents()
         {
             if (pepperController == null || humanAgent?.Transform == null)
@@ -617,10 +647,10 @@ namespace Managers
 
         private void Log(string msg)
         {
-            #if UNITY_EDITOR
+#if UNITY_EDITOR
             if (logInteractions)
                 Debug.Log($"[CommManager] {msg}");
-            #endif
+#endif
         }
     }
 }

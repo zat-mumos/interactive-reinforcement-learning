@@ -1531,21 +1531,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 959752518}
     m_Modifications:
-    - target: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-      propertyPath: m_CameraYOffset
-      value: 2.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-      propertyPath: m_RequestedTrackingOriginMode
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Name
       value: XR Origin (XR Rig)
-      objectReference: {fileID: 0}
-    - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-      propertyPath: m_TagString
-      value: Person
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1604,11 +1592,6 @@ Transform:
 --- !u!4 &604247081 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
-  m_PrefabInstance: {fileID: 604247079}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &604247082 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2416762390546757179, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
   m_PrefabInstance: {fileID: 604247079}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &604247083 stripped
@@ -3268,11 +3251,8 @@ MonoBehaviour:
   handshakeCooldown: 3
   keyboardRewardAmount: 1
   wristBone: {fileID: 604247083}
-  bodyCoreBone: {fileID: 604247082}
   headOrGazeBone: {fileID: 604247081}
   floorHeight: 0
-  maxWristHeight: 2.5
-  maxWristCoreDistance: 1.5
   masterSeed: -1
   logInteractions: 1
   observationValueNoise: 0.05
