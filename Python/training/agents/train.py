@@ -46,15 +46,15 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    #UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    #UNITY_BUILD_PATH = "../../../Data/Builds/Baseline/InteractiveRL.exe"
     UNITY_BUILD_PATH = None
 
-    #RESUME_FROM = "training_logs/run_seed41_coach_config_resumed_20260530_151052/model_final.pt"
-    #RESUME_ACCURACY_CSV = "training_logs/run_seed41_coach_config_resumed_20260530_151052/accuracy_final.csv"
-    # RESUME_CSV = "training_logs/run_seed41_coach_config_resumed_20260530_151052/rewards_final.csv"
-    RESUME_FROM = None
-    RESUME_ACCURACY_CSV = None
-    RESUME_CSV = None
+    RESUME_FROM = "training_logs/run_seed42_config3 (2)_fresh_20260529_202921/model_final.pt"
+    RESUME_ACCURACY_CSV = "training_logs/run_seed42_config3 (2)_fresh_20260529_202921/accuracy_final.csv"
+    RESUME_CSV = "training_logs/run_seed42_config3 (2)_fresh_20260529_202921/rewards_final.csv"
+    # RESUME_FROM = None
+    # RESUME_ACCURACY_CSV = None
+    # RESUME_CSV = None
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)

@@ -1,9 +1,9 @@
 behaviors:
   PepperGreeting:
     hyperparameters:
-      learning_rate: 0.001     # higher than PPO baseline (0.0003) - COACH updates are sparse
-      entropy_start: 0.01       # reset from PPO's decayed value; keeps policy explorative
-      entropy_end: 0.005         # gentle decay over the short session
+      learning_rate: 0.0002     # higher than PPO baseline (0.0003) - COACH updates are sparse
+      entropy_start: 0.5       # reset from PPO's decayed value; keeps policy explorative
+      entropy_end: 0.2        # gentle decay over the short session
 
       # PPO-only keys below
       # Unused by COACHAgent but kept so train.py can parse the file
@@ -15,14 +15,14 @@ behaviors:
       lambd: 0.95
 
     network_settings:
-      hidden_units: 256         # MUST match the PPO checkpoint being fine-tuned
+      hidden_units: 128         # MUST match the PPO checkpoint being fine-tuned
 
     reward_signals:
       extrinsic:
         gamma: 0.99             # unused by COACH; kept for train.py parse compatibility
 
-    max_steps: 100               # VR event-driven interaction steps
-    rollout_steps: 256          # harmless for COACH (update() is a no-op); keep default
+    max_steps: 236              # VR event-driven interaction steps
+    rollout_steps: 128          # harmless for COACH (update() is a no-op); keep default
     max_grad_norm: 0.5
 
 env_settings:
@@ -30,7 +30,7 @@ env_settings:
   act_size: 5
 
 engine_settings:
-  time_scale: 1.0               # real-time — required for live VR human feedback
+  time_scale: 2              # real-time — required for live VR human feedback
                                 # (PPO used 100.0 for fast headless training)
 
 checkpoint_settings:

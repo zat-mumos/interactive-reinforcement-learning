@@ -2432,13 +2432,11 @@ MonoBehaviour:
   handshakeCooldown: 3
   keyboardRewardAmount: 1
   wristBone: {fileID: 5882563140593273655}
-  bodyCoreBone: {fileID: 5882563140593273654}
   headOrGazeBone: {fileID: 5882563140593273653}
   floorHeight: 0
-  maxWristHeight: 2.5
-  maxWristCoreDistance: 1.5
   masterSeed: -1
   logInteractions: 1
+  observationValueNoise: 0.05
 --- !u!114 &1707967907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2919,6 +2917,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Human_NPC
       objectReference: {fileID: 0}
+    - target: {fileID: 7756793511821936093, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8683210972970522000, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.79
@@ -2967,11 +2969,6 @@ PrefabInstance:
 --- !u!4 &5882563140593273653 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2704712759433336763, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
-  m_PrefabInstance: {fileID: 5882563140593273652}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5882563140593273654 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4590806116618134956, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
   m_PrefabInstance: {fileID: 5882563140593273652}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &5882563140593273655 stripped
