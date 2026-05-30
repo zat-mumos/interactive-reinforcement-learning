@@ -25,7 +25,7 @@ ALGORITHMS = {
 
 MAX_PARALLEL = 10
 WORKER_START_DELAY = 5
-
+VR_MODE = True
 
 def set_global_seeds(seed):
     import random
@@ -46,15 +46,15 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
-    #UNITY_BUILD_PATH = None
+    #UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    UNITY_BUILD_PATH = None
 
-    # RESUME_FROM = "training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt"
-    # RESUME_ACCURACY_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/accuracy_final.csv"
-    # RESUME_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/rewards_final.csv"
-    RESUME_FROM = None
-    RESUME_ACCURACY_CSV = None
-    RESUME_CSV = None
+    RESUME_FROM = "training_logs/run_seed41_config4_fresh_20260529_233648/model_final.pt"
+    RESUME_ACCURACY_CSV = "training_logsrun_seed41_config4_fresh_20260529_233648/accuracy_final.csv"
+    RESUME_CSV = "training_logs/run_seed41_config4_fresh_20260529_233648/rewards_final.csv"
+    #RESUME_FROM = None
+    #RESUME_ACCURACY_CSV = None
+    #RESUME_CSV = None
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)
@@ -79,10 +79,12 @@ def train(config_path="../../configs/config1", worker_id=0):
     env_params_channel = EnvironmentParametersChannel()
     env_params_channel.set_float_parameter("npc_seed", float(run_seed))
 
+    no_graphical_interface = False if VR_MODE else True
+
     env = UnityEnvironment(
         file_name=UNITY_BUILD_PATH,
         side_channels=[channel, env_params_channel],
-        no_graphics=True,
+        no_graphics=no_graphical_interface,
         worker_id=worker_id,
         timeout_wait=180
     ) 
@@ -92,6 +94,10 @@ def train(config_path="../../configs/config1", worker_id=0):
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     algo_name = cfg.get('algorithm', 'ppo')
+
+    if VR_MODE:
+        algo_name = cfg.get('algorithm', 'coach')
+
     AgentClass = ALGORITHMS[algo_name]()
     agent = AgentClass(cfg, device=device)
 
@@ -119,7 +125,7 @@ def train(config_path="../../configs/config1", worker_id=0):
         agent.entropy_coef = hp['entropy_start']
 
     ENTROPY_START = agent.entropy_coef
-    action_dist_interval = 50 if algo_name == 'coach' else 500
+    action_dist_interval = 10 if VR_MODE else 500
 
     # Output directory
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -314,7 +320,6 @@ def train(config_path="../../configs/config1", worker_id=0):
 
 
 if __name__ == '__main__':
-    VR_MODE = False
     if VR_MODE:
         config_files = find_config_files('../../configs/Finetune')
         if not config_files:
