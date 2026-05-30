@@ -38,10 +38,6 @@ The system follows a distributed client-server architecture with three main comp
   [GitHub](https://github.com/Unity-Technologies/ml-agents/releases)
 * **Python**: 3.10.12 (ML-Agents envs use modern Python; recent ML-Agents upgraded PyTorch 2.1.1)
 * **PyTorch**: 2.1.1 (to match ML-Agents envs updates) — used for policy nets and human model
-* **ROS2**: Alternative communication framework
-* **ZeroMQ/gRPC (or ML-Agents)**: Low-latency streaming and Real-time communication
-* **Experiment tracking**: TensorBoard + Weights & Biases.
-
 ---
 
 ## 2. Algorithmic architecture
@@ -49,12 +45,7 @@ The system follows a distributed client-server architecture with three main comp
 ### 2.1 Overall design
 We are using PPO as the main learner, a Deep-TAMER-style reward model to interpret human VR feedback, and COACH-style corrections to make the agent responsive. They are complementary, not alternatives, and together they form a robust IRL system for multimodal VR teaching.
 1. **Agent core (PPO)** trains on environment observations and a composite reward signal:
-   `r_total = α_env * r_env + α_human * r_human_model(s,a,t)`
-   * `r_env` = engineered environment reward (used for baseline)
-   * `r_human_model` = predicted scalar from the human-feedback model (see below)
-   * α coefficients are tunable and can be scheduled (warmup, annealing).
-2. **Human feedback model (Deep TAMER / reward regressor)**
-
+2. **Human feedback model (COACH / reward regressor)**
    * A lightweight neural regressor maps time-aligned multimodal feature vectors to scalar feedback. Trained online with teacher labels (controller + implicit signals mapped to “positive/negative” labels).
    * Outputs both mean prediction and confidence (e.g., Gaussian output or small Bayesian head) used to weight feedback.
 3. **Immediate corrective module (COACH-inspired, optional)**

@@ -1,9 +1,15 @@
-﻿ANALYSING RUNS IN: training_logs
+﻿C:\Users\User\anaconda3\envs\mlagents310\python.exe D:\jozavat\MAS\Semester4\R&D\docs\gitlab\Python\training\agents\analyse_runs.py 
+
+============================================================
+ANALYSING RUNS IN: training_logs
 Convergence: rolling avg >= 0.8 for 50 consecutive episodes
 ============================================================
 
+  Skipping (unrecognised folder name): Finetunes_runs
   Skipping (unrecognised folder name): analysis
   Skipping (unrecognised folder name): old
+  Skipping (unrecognised folder name): plots
+  Loaded: run_seed41_coach_config_resumed_20260530_170944 (seed=41, episodes=9586)
   Loaded: run_seed41_config10_fresh_20260529_202900 (seed=41, episodes=8831)
   Loaded: run_seed41_config1_fresh_20260529_202845 (seed=41, episodes=8811)
   Loaded: run_seed41_config2_fresh_20260529_202915 (seed=41, episodes=7894)
@@ -35,13 +41,14 @@ Convergence: rolling avg >= 0.8 for 50 consecutive episodes
   Loaded: run_seed43_config8 (3)_fresh_20260530_024112 (seed=43, episodes=8708)
   Loaded: run_seed43_config9 (3)_fresh_20260530_025333 (seed=43, episodes=9016)
 
-Found 30 runs across 30 configs.
+Found 31 runs across 31 configs.
 
 
 Sweep results saved -> training_logs\analysis\sweep_results.csv
 
 Config           Accuracy  Steps-to-80    MaxAvg100     Post-σ  Seeds
 --------------------------------------------------------------------
+coach_config        66.2%           8k         4.72       0.72      1
 config1             61.3%          11k         4.27       0.78      1
 config1 (2)         61.8%          16k         4.28       0.74      1
 config1 (3)         65.9%          10k         4.34       0.76      1
@@ -74,7 +81,7 @@ config10 (2)        58.2%          16k         4.37       0.74      1
 config10 (3)        61.5%          14k         4.22       0.75      1
 
 Best config (highest mean final accuracy): config4
-Seed variance table configs: ['config4', 'config3 (2)', 'config1 (3)']
+Seed variance table configs: ['config4', 'config3 (2)', 'coach_config']
 Seed variance saved -> training_logs\analysis\seed_variance.csv
 Definitive summary saved -> training_logs\analysis\definitive_summary.csv
 
@@ -96,3 +103,10 @@ DEFINITIVE RUN SUMMARY  (run_seed41_config4_fresh_20260529_233648)
 
 Reward curve saved -> training_logs\analysis\training_logs/plots\reward_curve_config4.png
 Accuracy curve saved -> training_logs\analysis\training_logs/plots\accuracy_curve_config4.png
+Comparison plot saved -> training_logs\analysis\training_logs/plots\all_configs_comparison.png
+
+All outputs saved to: training_logs\analysis/
+Done.
+
+
+Process finished with exit code 0
