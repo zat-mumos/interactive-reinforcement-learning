@@ -3275,8 +3275,8 @@ MonoBehaviour:
   nodReward: 0.5
   shakePenalty: -0.5
   cooldownSeconds: 0.8
-  rewardPlusAction: {fileID: -5935018662277944849, guid: 8c0a62d1d4c5a444ebf42642e2a2c430, type: 3}
-  rewardMinusAction: {fileID: -8810802834057522110, guid: 8c0a62d1d4c5a444ebf42642e2a2c430, type: 3}
+  rewardPlusAction: {fileID: -5935018662277944849, guid: a37a7e80c9dc4ea47a4ab7ce37e8606f, type: 3}
+  rewardMinusAction: {fileID: -8810802834057522110, guid: a37a7e80c9dc4ea47a4ab7ce37e8606f, type: 3}
   rewardPlusKey: 273
   rewardMinusKey: 274
   headTransform: {fileID: 604247081}
