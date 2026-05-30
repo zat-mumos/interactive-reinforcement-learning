@@ -15,13 +15,13 @@ behaviors:
       lambd: 0.95
 
     network_settings:
-      hidden_units: 128         # MUST match the PPO checkpoint being fine-tuned
+      hidden_units: 256         # MUST match the PPO checkpoint being fine-tuned
 
     reward_signals:
       extrinsic:
         gamma: 0.99             # unused by COACH; kept for train.py parse compatibility
 
-    max_steps: 50               # VR event-driven interaction steps
+    max_steps: 200               # VR event-driven interaction steps
     rollout_steps: 256          # harmless for COACH (update() is a no-op); keep default
     max_grad_norm: 0.5
 

@@ -109,8 +109,8 @@ namespace Agents.Robot
             switch (action)
             {
                 case AgentAction.Talk:
+                    // DoLook(); // Pepper looks at the person while talking
                     DoTalk();
-                    DoLook(); // Pepper looks at the person while talking
                     break;
 
                 case AgentAction.Look:
@@ -123,7 +123,7 @@ namespace Agents.Robot
                     break;
 
                 case AgentAction.HandShake:
-                    DoLook();
+                    // DoLook();
                     StartCoroutine(DoHandshake());
                     break;
 

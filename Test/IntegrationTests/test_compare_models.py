@@ -24,17 +24,17 @@ from mlagents_envs.base_env import ActionTuple
 
 MODELS = {
     "Autonomous RL": {
-        "path":        "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt",
-        "hidden_size": 128,
+        "path":        "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260529_233648/model_final.pt",
+        "hidden_size": 256,
     },
     "IRL": {
-        "path":        "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260528_214037/model_final.pt",
-        "hidden_size": 128,
+        "path":        "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260530_134534/model_final.pt",
+        "hidden_size": 256,
     },
 }
 
 UNITY_BUILD = "../../Data/Build/InteractiveRL.exe"
-MAX_STEPS = 1000
+MAX_STEPS = 5000
 TIME_SCALE = 100.0
 OUTPUT_CSV = "../../Python/training/agents/training_logs/analysis/irl_comparison.csv"
 

@@ -51,8 +51,8 @@ namespace UI
             string taskText = person.CurrentTask != null ? person.CurrentTask.taskName : "None";
 
             npcLogText.text =
-                $"Person State: <color={stateColor}>{person.CurrentState}</color>\n" +
-                $"Task: {taskText}";
+                $"Person State: <color={stateColor}>{person.CurrentState}</color> \n" +
+                $"Task: {taskText} - {communicationManager.CurrentDistance:0.#} ";
         }
 
         // Pepper
