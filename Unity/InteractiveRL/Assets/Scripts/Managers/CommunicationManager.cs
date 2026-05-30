@@ -71,6 +71,13 @@ namespace Managers
 
         // Runtime state
         private IHumanAgent humanAgent; // NPC or VR player - same interface
+
+        public IHumanAgent HumanAgent
+        {
+            get => humanAgent;
+            set => humanAgent = value;
+        }
+
         private bool isVRMode;
         private bool isHandshakeInProgress;
         private bool canHandshake = true;
@@ -203,12 +210,13 @@ namespace Managers
                 initialPepperPosition = pepperController.transform.position;
                 initialPepperRotation = pepperController.transform.rotation;
             }
+            SetupHumanAgent();
         }
 
         void Start()
         {
             AutoFillReferences();
-            SetupHumanAgent();
+    
             SubscribeToPepperEvents();
             InitializeRewardProvider();
 
