@@ -150,9 +150,8 @@ namespace Managers
             {
                 if (wristBone == null) return 0f;
                 float noise = Random.Range(-observationValueNoise, observationValueNoise);
-                return Mathf.Clamp01(
-                    (wristBone.position.y - floorHeight) / GetPersonHeight() + noise
-                );
+                return (wristBone.position.y - floorHeight) / GetPersonHeight() + noise;
+
             }
         }
 
@@ -163,9 +162,8 @@ namespace Managers
             {
                 if (wristBone == null) return 0f;
                 float noise = Random.Range(-observationValueNoise, observationValueNoise);
-                return Mathf.Clamp01(
-                    Vector3.Distance(wristBone.position, GetApproximateHipPosition()) / GetPersonHeight() + noise
-                );
+                return Vector3.Distance(wristBone.position, GetApproximateHipPosition()) / GetPersonHeight() + noise;
+               
             }
         }
 

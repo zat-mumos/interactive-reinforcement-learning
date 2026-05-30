@@ -28,13 +28,13 @@ MODELS = {
         "hidden_size": 256,
     },
     "IRL": {
-        "path":        "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260530_134534/model_final.pt",
+        "path":        "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260530_151052/model_final.pt",
         "hidden_size": 256,
     },
 }
 
 UNITY_BUILD = "../../Data/Build/InteractiveRL.exe"
-MAX_STEPS = 5000
+MAX_STEPS = 1000
 TIME_SCALE = 100.0
 OUTPUT_CSV = "../../Python/training/agents/training_logs/analysis/irl_comparison.csv"
 

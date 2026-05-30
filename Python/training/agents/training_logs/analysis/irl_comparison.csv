@@ -1,9 +1,9 @@
 Metric,Autonomous RL,IRL
-Final task accuracy (%),49.05,29.23
-Best episode reward,7.90,6.60
-Avg reward,3.39,0.50
-Action distribution entropy (bits),1.44,1.04
-HandShake occurrences (n),6,5
-HandShake task accuracy (%),100.00,80.00
-Talk occurrences (n),0,0
-Talk task accuracy (%),N/A,N/A
+Final task accuracy (%),49.05,1.82
+Best episode reward,7.90,-50.62
+Avg reward,3.39,-56.09
+Action distribution entropy (bits),1.44,0.14
+HandShake occurrences (n),6,1
+HandShake task accuracy (%),100.00,0.00
+Talk occurrences (n),0,970
+Talk task accuracy (%),N/A,1.34

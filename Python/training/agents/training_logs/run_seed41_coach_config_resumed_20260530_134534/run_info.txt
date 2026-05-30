@@ -1,8 +1,0 @@
-Run started      : 20260530_134534
-Device           : cuda
-Config file      : ..\..\configs\Finetune\coach_config.yaml
-Resumed model    : training_logs/run_seed41_config4_fresh_20260529_233648/model_final.pt
-Step offset      : 150000
-Episode offset   : 9256
-Max steps (run)  : 200
-Entropy start    : 0.0500
