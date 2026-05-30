@@ -46,7 +46,7 @@ namespace UI
         {
             if (communicationManager.HumanTransform == null || npcLogText == null) return;
 
-            IHumanAgent person = communicationManager.HumanTransform.GetComponent<IHumanAgent>();
+            IHumanAgent person = communicationManager.HumanAgent;
             string stateColor = GetNPCStateColor(person.CurrentState);
             string taskText = person.CurrentTask != null ? person.CurrentTask.taskName : "None";
 
