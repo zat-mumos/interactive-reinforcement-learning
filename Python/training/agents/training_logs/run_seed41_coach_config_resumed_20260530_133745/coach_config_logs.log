@@ -1,0 +1,7 @@
+
+Training on cuda | logs -> training_logs/run_seed41_coach_config_resumed_20260530_133745
+Config: ..\..\configs\Finetune\coach_config.yaml
+Episodes: 9256 -> ...
+Steps: 150000 -> 150200
+
+No accuracy CSV at training_logsrun_seed41_config4_fresh_20260529_233648/accuracy_final.csv — starting fresh.

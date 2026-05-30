@@ -1,0 +1,32 @@
+
+Training on cuda | logs -> training_logs/run_seed41_coach_config_resumed_20260530_134059
+Config: ..\..\configs\Finetune\coach_config.yaml
+Episodes: 9256 -> ...
+Steps: 150000 -> 150200
+
+No accuracy CSV at training_logsrun_seed41_config4_fresh_20260529_233648/accuracy_final.csv — starting fresh.
+  [Step 150010] Action dist: A0:40% | A1:0% | A2:30% | A3:30% | A4:0%
+Episode  9256 | Steps:  150013 | Reward:   5.999 | Avg(100):   4.261 | Entropy: 0.0500 | Acc: 75.0% (9+ 3-) | Lifetime: 75.0%
+
+Training error: Communicator has exited.
+  [COACH] Gradient updates performed: 13
+Final model -> training_logs/run_seed41_coach_config_resumed_20260530_134059\model_final.pt
+Rewards saved -> training_logs/run_seed41_coach_config_resumed_20260530_134059\rewards_final.csv (episodes=9257, steps=150015)
+Accuracy saved -> training_logs/run_seed41_coach_config_resumed_20260530_134059\accuracy_final.csv (episodes=1)
+
+ --- Lifetime Accuracy --------------------------
+  #######################.......  76.9%
+  Correct: 10  |  Wrong: 3  |  Total scored: 13
+------------------------------------------
+
+=======================================================
+TRAINING SUMMARY
+=======================================================
+Config file      : ..\..\configs\Finetune\coach_config.yaml
+Steps total      : 150015
+Episodes total   : 9257
+Best reward      : 9.198
+Avg reward       : 3.051
+Last 100 avg     : 4.261
+Output dir       : training_logs/run_seed41_coach_config_resumed_20260530_134059
+=======================================================
