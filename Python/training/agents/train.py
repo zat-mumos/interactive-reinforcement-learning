@@ -46,15 +46,15 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    #UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
-    UNITY_BUILD_PATH = None
+    UNITY_BUILD_PATH = "../../../Data/Build/InteractiveRL.exe"
+    #UNITY_BUILD_PATH = None
 
-    RESUME_FROM = "training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt"
-    RESUME_ACCURACY_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/accuracy_final.csv"
-    RESUME_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/rewards_final.csv"
-    # RESUME_FROM = None
-    # RESUME_ACCURACY_CSV = None
-    # RESUME_CSV = None
+    # RESUME_FROM = "training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt"
+    # RESUME_ACCURACY_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/accuracy_final.csv"
+    # RESUME_CSV = "training_logs/run_seed41_config3_fresh_20260528_003340/rewards_final.csv"
+    RESUME_FROM = None
+    RESUME_ACCURACY_CSV = None
+    RESUME_CSV = None
 
     cfg = load_config(config_path)
     run_seed = cfg.get('reproducibility', {}).get('seed', 41)
@@ -91,7 +91,7 @@ def train(config_path="../../configs/config1", worker_id=0):
     behavior_name = list(env.behavior_specs.keys())[0]
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    algo_name = cfg.get('algorithm', 'coach')
+    algo_name = cfg.get('algorithm', 'ppo')
     AgentClass = ALGORITHMS[algo_name]()
     agent = AgentClass(cfg, device=device)
 
@@ -314,7 +314,7 @@ def train(config_path="../../configs/config1", worker_id=0):
 
 
 if __name__ == '__main__':
-    VR_MODE = True
+    VR_MODE = False
     if VR_MODE:
         config_files = find_config_files('../../configs/Finetune')
         if not config_files:
