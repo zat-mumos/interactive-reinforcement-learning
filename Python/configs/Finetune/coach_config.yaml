@@ -21,7 +21,7 @@ behaviors:
       extrinsic:
         gamma: 0.99             # unused by COACH; kept for train.py parse compatibility
 
-    max_steps: 236              # VR event-driven interaction steps
+    max_steps: 136              # VR event-driven interaction steps
     rollout_steps: 128          # harmless for COACH (update() is a no-op); keep default
     max_grad_norm: 0.5
 
