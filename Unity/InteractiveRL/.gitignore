@@ -59,6 +59,7 @@ sysinfo.txt
 !/[Aa]ssets/Scripts/**/*.meta
 !/[Aa]ssets/Scripts/**/*.asset
 !/[Aa]ssets/Settings/*
+!/[Aa]ssets/**/*.asset
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # /[Aa]ssets/AssetStoreTools
 
