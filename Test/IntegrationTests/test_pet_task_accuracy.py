@@ -21,7 +21,7 @@ from mlagents_envs.side_channel.engine_configuration_channel import EngineConfig
 from mlagents_envs.base_env import ActionTuple
 
 MODEL_PATH = "../../Python/training/agents/training_logs/run_seed41_coach_config_resumed_20260530_170944/model_final.pt"  # path to the saved model checkpoint
-UNITY_BUILD = "../../Data/Builds/Baseline/InteractiveRL.exe"  # path to Unity .exe, or None to use the Editor
+UNITY_BUILD = "../../Data/Builds/BaselineHeadless/InteractiveRL.exe"  # path to Unity .exe, or None to use the Editor
 MAX_STEPS = 2000  # how many env steps to run
 TIME_SCALE = 100.0  # simulation speed (higher = faster, less stable)
 OUTPUT_CSV = "../../Python/training/agents/training_logs/analysis/per_task_accuracy.csv"  # where to save results

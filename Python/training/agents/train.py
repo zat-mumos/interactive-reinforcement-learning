@@ -46,7 +46,7 @@ def train_worker(args):
 
 
 def train(config_path="../../configs/config1", worker_id=0):
-    #UNITY_BUILD_PATH = "../../../Data/Builds/Baseline/InteractiveRL.exe"
+    #UNITY_BUILD_PATH = "../../../Data/Builds/BaselineHeadless/InteractiveRL.exe"
     UNITY_BUILD_PATH = None
 
     RESUME_FROM = "training_logs/run_seed42_config3 (2)_fresh_20260529_202921/model_final.pt"

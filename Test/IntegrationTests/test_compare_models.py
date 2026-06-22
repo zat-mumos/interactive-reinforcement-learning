@@ -33,7 +33,7 @@ MODELS = {
     },
 }
 
-UNITY_BUILD = "../../Data/Builds/Baseline/InteractiveRL.exe"
+UNITY_BUILD = "../../Data/Builds/BaselineHeadless/InteractiveRL.exe"
 MAX_STEPS = 2000
 TIME_SCALE = 100.0
 OUTPUT_CSV = "../../Python/training/agents/training_logs/analysis/irl_comparison.csv"
