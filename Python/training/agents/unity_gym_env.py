@@ -1,0 +1,129 @@
+from typing import Optional
+
+import numpy as np
+import gymnasium as gym
+from gymnasium import spaces
+
+from mlagents_envs.environment import UnityEnvironment
+from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
+from mlagents_envs.side_channel.environment_parameters_channel import EnvironmentParametersChannel
+from mlagents_envs.base_env import ActionTuple
+
+
+class PepperGreetingGymEnv(gym.Env):
+    """
+    Gymnasium wrapper around the 'PepperGreeting' Unity behavior.
+    """
+
+    metadata = {"render_modes": []}
+
+    def __init__(
+        self,
+        unity_build_path: Optional[str] = None,
+        worker_id: int = 0,
+        time_scale: float = 20.0,
+        no_graphics: bool = False,
+        seed: int = 0,
+        behavior_name: Optional[str] = None,
+        timeout_wait: int = 180,
+        render_mode: Optional[str] = None,
+    ):
+        # render_mode is stored (per the Gymnasium convention) even though
+        # Unity renders itself / runs headless
+        assert render_mode is None or render_mode in self.metadata["render_modes"]
+        self.render_mode = render_mode
+
+        self._engine_channel = EngineConfigurationChannel()
+        self._engine_channel.set_configuration_parameters(
+            time_scale=time_scale,
+            target_frame_rate=60,
+            capture_frame_rate=60,
+        )
+        self._env_params_channel = EnvironmentParametersChannel()
+        self._env_params_channel.set_float_parameter("npc_seed", float(seed))
+
+        self._env = UnityEnvironment(
+            file_name=unity_build_path,
+            side_channels=[self._engine_channel, self._env_params_channel],
+            no_graphics=no_graphics,
+            worker_id=worker_id,
+            timeout_wait=timeout_wait,
+        )
+        self._env.reset()
+
+        self._behavior_name = behavior_name or list(self._env.behavior_specs.keys())[0]
+        spec = self._env.behavior_specs[self._behavior_name]
+
+        # Observation space: assumes a single flat vector observation
+        # matching train.py's decision_steps.obs[0][0]
+        obs_shape = spec.observation_specs[0].shape
+        self.observation_space = spaces.Box(
+            low=-np.inf, high=np.inf, shape=obs_shape, dtype=np.float32
+        )
+
+        # Action space: assumes a single discrete branch, matching
+        # train.py's ActionTuple().add_discrete(np.array([[action]]))
+        n_actions = spec.action_spec.discrete_branches[0]
+        self.action_space = spaces.Discrete(n_actions)
+
+        self._current_obs = None
+
+    def _get_obs(self, decision_steps):
+        # Convert a Unity DecisionSteps batch into a Gymnasium observation
+        return decision_steps.obs[0][0].astype(np.float32)
+
+    def _get_info(self):
+        # empty
+        return {}
+
+    def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
+        super().reset(seed=seed)
+        if seed is not None:
+            self._env_params_channel.set_float_parameter("npc_seed", float(seed))
+
+        self._env.reset()
+        decision_steps, _ = self._env.get_steps(self._behavior_name)
+        if len(decision_steps) == 0:
+            raise RuntimeError("No agents found after reset().")
+
+        self._current_obs = self._get_obs(decision_steps)
+        info = self._get_info()
+        return self._current_obs, info
+
+    def step(self, action):
+        action_tuple = ActionTuple()
+        action_tuple.add_discrete(np.array([[action]]))
+        self._env.set_actions(self._behavior_name, action_tuple)
+        self._env.step()
+
+        decision_steps, terminal_steps = self._env.get_steps(self._behavior_name)
+
+        if len(terminal_steps) > 0:
+            reward = float(terminal_steps.reward[0])
+            terminated = True
+            truncated = False
+            # Unity gives no "next" observation once an episode ends;
+            observation = self._current_obs
+        else:
+            reward = float(decision_steps.reward[0])
+            terminated = False
+            truncated = False
+            observation = self._get_obs(decision_steps)
+            self._current_obs = observation
+
+        info = self._get_info()
+        return observation, reward, terminated, truncated, info
+
+    def render(self):
+        # Unity renders itself (or runs no_graphics)
+        return None
+
+    def close(self):
+        self._env.close()
+
+
+# Register the environment so it can be created with gym.make()
+gym.register(
+    id="pepper_greeting/PepperGreeting-v0",
+    entry_point=PepperGreetingGymEnv,
+)
