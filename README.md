@@ -20,7 +20,7 @@ Three training conditions are implemented:
 | COACH + VR | COACH | Human teacher via Meta Quest 3 | Implemented, not executed |
 
 The two COACH conditions independently load the same PPO checkpoint (config3, seed 42) and fine-tune without depending on each other.
-
+ 
 > **VR note:** The VR COACH interface (controller buttons, head gestures, voice commands) is fully implemented in `VRMultimodalReward.cs` and `CommunicationManager.cs`. A physical body incompatibility between the NPC's body size and the VR person controller's size prevented finetuning a learned model.
 
 ---
