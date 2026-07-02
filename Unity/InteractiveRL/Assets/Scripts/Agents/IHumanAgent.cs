@@ -13,16 +13,16 @@ namespace Agents
     /// </summary>
     public interface IHumanAgent
     {
-        // ── Current state ─────────────────────────────────────────────────────
+        // Current state 
         NPCState    CurrentState { get; }
         NPCTask     CurrentTask  { get; }
         Transform   Transform    { get; }
 
-        // ── Events ────────────────────────────────────────────────────────────
+        // Events 
         UnityEvent<NPCState> OnStateChanged { get; }
         UnityEvent<NPCTask>  OnTaskChanged  { get; }
 
-        // ── Episode control ───────────────────────────────────────────────────
+        // Episode control 
         void ForceStartTask();
         void ClearCurrentTask();
         void StopMovement();
