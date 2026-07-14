@@ -25,14 +25,14 @@ namespace Managers.Reward
         public float CheckReward(int taskId, PepperController.AgentAction action, float distance)
         {
             if (!IsEnabled) return 0;
-
-            bool isRetry = (taskId == lastTaskId);
-            lastTaskId = taskId;
+            
+            // bool isRetry = (taskId == lastTaskId);
+            // lastTaskId = taskId;
 
             float reward = CalculateReward(taskId, action, distance);
             // Slightly penalise retries so the model doesn't learn wrong-then-right as a strategy
-            if (isRetry && reward > 0)
-                reward *= 0.5f;
+            //if (isRetry && reward > 0)
+            //    reward *= 0.5f;
 
             Debug.Log($"[AutoReward] {reward} for task {taskId} action {action}");
 

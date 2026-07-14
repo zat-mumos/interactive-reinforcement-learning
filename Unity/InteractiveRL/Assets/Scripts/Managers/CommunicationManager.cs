@@ -413,11 +413,12 @@ namespace Managers
                 hasActedForCurrentTask = true;
                 Log($"Success with {action}. Locking until next task.");
             }
+            /*
             else
             {
                 Log($"Failed with {action}. Preparing retry...");
                 StartCoroutine(RetryRoutine());
-            }
+            }*/
         }
 
         // Reward Logic 
@@ -453,7 +454,7 @@ namespace Managers
 
             return true;
         }
-
+/*
         private bool isRetrying = false;
 
         private IEnumerator RetryRoutine()
@@ -485,7 +486,7 @@ namespace Managers
                 pepperAgent?.RequestDecision();
             }
         }
-
+*/
         // Handshake Logic
 
         private void OnPepperActionPerformed(PepperController.AgentAction action)
@@ -580,7 +581,7 @@ namespace Managers
             totalTasksPerformed = 0;
             hasActedForCurrentTask = false;
             rewardProvider?.Reset();
-            isRetrying = false;
+            // isRetrying = false;
         }
 
         private void ResetPepper()
