@@ -1,13 +1,16 @@
+import io
 from typing import Optional
 
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
+from PIL import Image
 
 from mlagents_envs.environment import UnityEnvironment
 from mlagents_envs.side_channel.engine_configuration_channel import EngineConfigurationChannel
 from mlagents_envs.side_channel.environment_parameters_channel import EnvironmentParametersChannel
 from mlagents_envs.base_env import ActionTuple
+from Python.training.agents.screenshot_side_channel import ScreenshotSideChannel
 
 
 class PepperGreetingGymEnv(gym.Env):
@@ -15,7 +18,7 @@ class PepperGreetingGymEnv(gym.Env):
     Gymnasium wrapper around the 'PepperGreeting' Unity behavior.
     """
 
-    metadata = {"render_modes": []}
+    metadata = {"render_modes": ["rgb_array"]}
 
     def __init__(
         self,
@@ -30,7 +33,7 @@ class PepperGreetingGymEnv(gym.Env):
     ):
         # render_mode is stored (per the Gymnasium convention) even though
         # Unity renders itself / runs headless
-        assert render_mode is None or render_mode in self.metadata["render_modes"]
+        assert render_mode is None or render_mode == "rgb_array"
         self.render_mode = render_mode
 
         self._engine_channel = EngineConfigurationChannel()
@@ -42,9 +45,12 @@ class PepperGreetingGymEnv(gym.Env):
         self._env_params_channel = EnvironmentParametersChannel()
         self._env_params_channel.set_float_parameter("npc_seed", float(seed))
 
+        # On-demand screenshots - adds zero overhead unless requested.
+        self._screenshot_channel = ScreenshotSideChannel()
+
         self._env = UnityEnvironment(
             file_name=unity_build_path,
-            side_channels=[self._engine_channel, self._env_params_channel],
+            side_channels=[self._engine_channel, self._env_params_channel, self._screenshot_channel],
             no_graphics=no_graphics,
             worker_id=worker_id,
             timeout_wait=timeout_wait,
@@ -54,8 +60,7 @@ class PepperGreetingGymEnv(gym.Env):
         self._behavior_name = behavior_name or list(self._env.behavior_specs.keys())[0]
         spec = self._env.behavior_specs[self._behavior_name]
 
-        # Observation space: assumes a single flat vector observation
-        # matching train.py's decision_steps.obs[0][0]
+        # Observation space: the agent's single vector observation
         obs_shape = spec.observation_specs[0].shape
         self.observation_space = spaces.Box(
             low=-np.inf, high=np.inf, shape=obs_shape, dtype=np.float32
@@ -114,9 +119,22 @@ class PepperGreetingGymEnv(gym.Env):
         info = self._get_info()
         return observation, reward, terminated, truncated, info
 
+    def request_screenshot(self):
+        # Queue a screenshot request. Call this before the next step()/reset()
+        # the request is only sent/answered during that exchange
+        self._screenshot_channel.request_screenshot()
+
     def render(self):
-        # Unity renders itself (or runs no_graphics)
-        return None
+        # Returns the most recently received screenshot as an (H, W, 3)
+        if self.render_mode != "rgb_array":
+            return None
+
+        png_bytes = self._screenshot_channel.get_screenshot_bytes()
+        if png_bytes is None:
+            return None
+
+        image = Image.open(io.BytesIO(png_bytes)).convert("RGB")
+        return np.array(image, dtype=np.uint8)
 
     def close(self):
         self._env.close()
