@@ -27,6 +27,7 @@ def main():
     # (reset -> step -> reset on done) against a real, live Unity session.
     obs, info = env.reset(seed=42)
     print(f"Initial obs shape: {obs.shape}")
+    print(f"Initial groundtruth: {info.get('groundtruth')}")
 
     for step in range(1, 21):
         action = env.action_space.sample()
@@ -36,6 +37,7 @@ def main():
         save_frame(frame, step)
         print(f"action={action} reward={reward:.3f} terminated={terminated}")
         print(f"obs={obs[0:5]}")
+        print(f"groundtruth={info.get('groundtruth')}")  # all -1s unless CommManager is set to Baseline
         if terminated or truncated:
             obs, info = env.reset()
     print(f"Manual rollout OK. Frames saved to '{IMAGE_DIR}/'.\n")

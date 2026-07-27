@@ -57,6 +57,22 @@ namespace Managers.Reward
             }
         }
 
+        // Ground-truth-only: the action that would be rewarded for this task and
+        // distance, using the exact same mapping as CalculateReward() above. 
+        public PepperController.AgentAction GetCorrectAction(int taskId, float distance)
+        {
+            switch (taskId)
+            {
+                case 2: return PepperController.AgentAction.HandShake;
+                case 7: return PepperController.AgentAction.Wave;
+                case 6: return PepperController.AgentAction.Talk;
+                default:
+                    return distance <= interactionDistance
+                        ? PepperController.AgentAction.Look
+                        : PepperController.AgentAction.DoNothing;
+            }
+        }
+
         public void Reset()
         {
             lastTaskId = -1;

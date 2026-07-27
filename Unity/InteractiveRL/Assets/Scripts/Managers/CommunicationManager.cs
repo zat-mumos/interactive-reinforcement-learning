@@ -200,6 +200,40 @@ namespace Managers
             }
         }
 
+        // Ground-truth accessors (analysis only - baseline/autonomous mode) they
+        // exist purely so GroundTruthSensorComponent can log the noiseless body
+        // values and the reward-provider's "correct" action for offline stats.
+
+        // Wrist height above floor same as WristHeight but without the noise
+        public float WristHeightTrue
+        {
+            get
+            {
+                if (wristBone == null) return 0f;
+                return (wristBone.position.y - floorHeight) / GetPersonHeight();
+            }
+        }
+
+        // Wrist-to-hip distance - same as WristToCoreDistance but without noise.
+        public float WristToCoreDistanceTrue
+        {
+            get
+            {
+                if (wristBone == null) return 0f;
+                return Vector3.Distance(wristBone.position, GetApproximateHipPosition()) / GetPersonHeight();
+            }
+        }
+
+        // The action that would earn the autonomous reward right now, using the
+        // same task/distance mapping as AutonomousRewardProvider.CalculateReward()
+        public PepperController.AgentAction GetGroundTruthCorrectAction()
+        {
+            if (rewardProvider is AutonomousRewardProvider autoProvider)
+                return autoProvider.GetCorrectAction(CurrentNPCTaskId, CurrentDistance);
+
+            return PepperController.AgentAction.DoNothing;
+        }
+
         // Unity lifecycle
         private void Awake()
         {

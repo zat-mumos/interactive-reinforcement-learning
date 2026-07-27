@@ -14,6 +14,9 @@ namespace Agents.Robot
 
         [SerializeField] private CommunicationManager communicationManager;
 
+        [Header("Ground Truth")] [SerializeField]
+        private GroundTruthSensorComponent groundTruthSensor;
+
         [Header("Episode Limits")] [SerializeField]
         private int maxDecisionSteps = 2000;
 
@@ -29,6 +32,9 @@ namespace Agents.Robot
 
             if (communicationManager == null)
                 communicationManager = FindFirstObjectByType<CommunicationManager>();
+
+            if (groundTruthSensor == null)
+                groundTruthSensor = GetComponent<GroundTruthSensorComponent>();
         }
 
         public override void OnEpisodeBegin()
@@ -90,6 +96,44 @@ namespace Agents.Robot
 
             
             // Total: 5 (PepperState) + 1 (distance) + 2 (handshake) + 4 (body data) = 12
+
+            // Ground truth goes to a SEPARATE sensor (obs[1]), written in this
+            // same pass so it's always paired with the observation above - it
+            // is never added to `sensor` and never seen by the policy.
+            WriteGroundTruth();
+        }
+
+        // Ground-truth only: fills GroundTruthSensorComponent's own sensor, not
+        // the agent's observation vector above. Only meaningful in Baseline
+        // (autonomous reward) mode - other modes get a -1 sentinel row so
+        // downstream analysis code can filter them out.
+        private void WriteGroundTruth()
+        {
+            if (groundTruthSensor == null || communicationManager == null) return;
+
+            var gt = groundTruthSensor.Sensor;
+            gt.Reset();
+
+            bool isBaseline = communicationManager.experimentMode == CommunicationManager.ExperimentMode.Baseline;
+
+            if (isBaseline)
+            {
+                var correctAction = communicationManager.GetGroundTruthCorrectAction();
+
+                gt.AddObservation(communicationManager.CurrentNPCTaskId);
+                gt.AddObservation((int)correctAction);
+                gt.AddObservation(communicationManager.CurrentDistance);
+                gt.AddObservation(communicationManager.WristHeightTrue);
+                gt.AddObservation(communicationManager.WristToCoreDistanceTrue);
+                gt.AddObservation((int)communicationManager.CurrentPepperState);
+                gt.AddObservation((int)communicationManager.CurrentNPCState);
+                gt.AddObservation(communicationManager.GetCurrentEpisodeNumber());
+            }
+            else
+            {
+                for (int i = 0; i < groundTruthSensor.observationSize; i++)
+                    gt.AddObservation(-1f);
+            }
         }
 
         public override void OnActionReceived(ActionBuffers actionBuffers)

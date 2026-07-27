@@ -12,6 +12,20 @@ from mlagents_envs.side_channel.environment_parameters_channel import Environmen
 from mlagents_envs.base_env import ActionTuple
 from Python.training.agents.screenshot_side_channel import ScreenshotSideChannel
 
+# Order matches the AddObservation() in PepperAgent.WriteGroundTruth().
+# Only works for Baseline (autonomous reward)
+# for Keyboard/VR runs every field below will be -1
+GROUNDTRUTH_FIELDS = [
+    "npc_task_id",
+    "correct_action",                   # int - PepperController.AgentAction that would be rewarded
+    "distance",
+    "wrist_height_true",                # noiseless version of the value fed to the policy
+    "wrist_to_core_true",               # noiseless version of the value fed to the policy
+    "pepper_state",                     # int - PepperController.PepperState
+    "npc_state",                       # int - NPCController.NPCState
+    "episode",
+]
+
 
 class PepperGreetingGymEnv(gym.Env):
     """
@@ -21,15 +35,15 @@ class PepperGreetingGymEnv(gym.Env):
     metadata = {"render_modes": ["rgb_array"]}
 
     def __init__(
-        self,
-        unity_build_path: Optional[str] = None,
-        worker_id: int = 0,
-        time_scale: float = 20.0,
-        no_graphics: bool = False,
-        seed: int = 0,
-        behavior_name: Optional[str] = None,
-        timeout_wait: int = 180,
-        render_mode: Optional[str] = None,
+            self,
+            unity_build_path: Optional[str] = None,
+            worker_id: int = 0,
+            time_scale: float = 20.0,
+            no_graphics: bool = False,
+            seed: int = 0,
+            behavior_name: Optional[str] = None,
+            timeout_wait: int = 180,
+            render_mode: Optional[str] = None,
     ):
         # render_mode is stored (per the Gymnasium convention) even though
         # Unity renders itself / runs headless
@@ -60,7 +74,8 @@ class PepperGreetingGymEnv(gym.Env):
         self._behavior_name = behavior_name or list(self._env.behavior_specs.keys())[0]
         spec = self._env.behavior_specs[self._behavior_name]
 
-        # Observation space: the agent's single vector observation
+        # Observation space: the agent's single vector observation (obs[0]).
+        # Unaffected by the ground-truth sensor, which lives at obs[1].
         obs_shape = spec.observation_specs[0].shape
         self.observation_space = spaces.Box(
             low=-np.inf, high=np.inf, shape=obs_shape, dtype=np.float32
@@ -77,9 +92,20 @@ class PepperGreetingGymEnv(gym.Env):
         # Convert a Unity DecisionSteps batch into a Gymnasium observation
         return decision_steps.obs[0][0].astype(np.float32)
 
-    def _get_info(self):
-        # empty
-        return {}
+    def _get_groundtruth(self, steps):
+        # obs[1] is the second sensor (GroundTruthSensorComponent). It's written
+        # in the same CollectObservations pass as obs[0], so it's guaranteed to
+        # correspond to this exact observation
+        # Only meaningful for Baseline runs; other modes will be all -1.
+
+        if len(steps.obs) < 2:
+            return None
+        raw = steps.obs[1][0]
+        return dict(zip(GROUNDTRUTH_FIELDS, raw.tolist()))
+
+    def _get_info(self, steps):
+        gt = self._get_groundtruth(steps)
+        return {"groundtruth": gt} if gt is not None else {}
 
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
         super().reset(seed=seed)
@@ -92,7 +118,7 @@ class PepperGreetingGymEnv(gym.Env):
             raise RuntimeError("No agents found after reset().")
 
         self._current_obs = self._get_obs(decision_steps)
-        info = self._get_info()
+        info = self._get_info(decision_steps)
         return self._current_obs, info
 
     def step(self, action):
@@ -109,14 +135,15 @@ class PepperGreetingGymEnv(gym.Env):
             truncated = False
             # Unity gives no "next" observation once an episode ends;
             observation = self._current_obs
+            info = self._get_info(terminal_steps)
         else:
             reward = float(decision_steps.reward[0])
             terminated = False
             truncated = False
             observation = self._get_obs(decision_steps)
             self._current_obs = observation
+            info = self._get_info(decision_steps)
 
-        info = self._get_info()
         return observation, reward, terminated, truncated, info
 
     def request_screenshot(self):
