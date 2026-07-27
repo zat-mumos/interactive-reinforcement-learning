@@ -118,5 +118,5 @@ def run(model_path):
 # Entry Point
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_seed41_config3_fresh_20260528_003340/model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/run_seed43_config10 (3)_fresh_20260529_202855/model_final.pt"
     run(model_path)

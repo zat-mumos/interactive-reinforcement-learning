@@ -35,6 +35,7 @@ def main():
         frame = env.render()  # picks up the screenshot from that step's exchange
         save_frame(frame, step)
         print(f"action={action} reward={reward:.3f} terminated={terminated}")
+        print(f"obs={obs[0:5]}")
         if terminated or truncated:
             obs, info = env.reset()
     print(f"Manual rollout OK. Frames saved to '{IMAGE_DIR}/'.\n")
