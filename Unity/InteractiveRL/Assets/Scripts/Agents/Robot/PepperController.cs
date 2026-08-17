@@ -56,9 +56,11 @@ namespace Agents.Robot
         }
 
         public AgentAction CurrentAction { get; private set; }
+        
+        // Cosmetic looking is kept separated from actual looking state
         private Transform currentLookTarget;
         private float lookEndTime;
-        private bool isLooking;
+        private bool isLookingCosmetic;
 
         private void Start()
         {
@@ -79,23 +81,26 @@ namespace Agents.Robot
             UpdateHeadLook();
         }
 
+        // Purely cosmetic: rotates headBone toward whatever DoLook() last targeted
         private void UpdateHeadLook()
         {
-            if (!isLooking) return;
+            if (!isLookingCosmetic) return;
 
-            if (Time.time < lookEndTime && currentLookTarget != null)
+            if (Time.time < lookEndTime && currentLookTarget != null && headBone != null)
             {
-                CurrentState = PepperState.Looking;
-
                 var direction = currentLookTarget.position - headBone.position;
-                var targetRotation = Quaternion.LookRotation(direction);
-                headBone.rotation = Quaternion.Slerp(
-                    headBone.rotation, targetRotation,
-                    Time.deltaTime * headRotationSpeed);
+                if (direction.sqrMagnitude > 0.0001f)
+                {
+                    var targetRotation = Quaternion.LookRotation(direction);
+                    headBone.rotation = Quaternion.Slerp(
+                        headBone.rotation, targetRotation,
+                        Time.deltaTime * headRotationSpeed);
+                }
             }
             else
             {
-                StopLooking();
+                isLookingCosmetic = false;
+                currentLookTarget = null;
             }
         }
 
@@ -109,21 +114,20 @@ namespace Agents.Robot
             switch (action)
             {
                 case AgentAction.Talk:
-                    // DoLook(); // Pepper looks at the person while talking
                     DoTalk();
                     break;
 
                 case AgentAction.Look:
-                    DoLook();
+                    DoLookAction();
                     break;
 
                 case AgentAction.Wave:
+                    // Cosmetic head-turn toward the person while waving.
                     DoLook();
                     DoWave();
                     break;
 
                 case AgentAction.HandShake:
-                    // DoLook();
                     StartCoroutine(DoHandshake());
                     break;
 
@@ -140,9 +144,8 @@ namespace Agents.Robot
 
         public void StopLooking()
         {
-            isLooking = false;
-            if (CurrentState == PepperState.Looking)
-                CurrentState = PepperState.Idle;
+            isLookingCosmetic = false;
+            currentLookTarget = null;
         }
 
         private void DoTalk()
@@ -152,14 +155,15 @@ namespace Agents.Robot
             CurrentState = PepperState.Idle;
         }
 
-        private void DoLook()
+        // The Look ML action: turns the head (cosmetic) AND owns the Looking
+        // state for lookAtDuration seconds, then reverts to Idle
+        private void DoLookAction()
         {
-            var target = FindNearestPersonHead();
-            if (target != null)
+            if (DoLook())
             {
-                currentLookTarget = target;
-                isLooking = true;
-                lookEndTime = Time.time + lookAtDuration;
+                CurrentState = PepperState.Looking;
+                Debug.Log("[Pepper] Looking");
+                StartCoroutine(ResetAfterAnimation(PepperState.Looking, lookAtDuration));
             }
             else
             {
@@ -167,12 +171,30 @@ namespace Agents.Robot
             }
         }
 
+        // head-turn toward the nearest person.
+        // Returns false if there's nobody to look at.
+        private bool DoLook()
+        {
+            var target = FindNearestPersonHead();
+            if (target != null)
+            {
+                currentLookTarget = target;
+                isLookingCosmetic = true;
+                lookEndTime = Time.time + lookAtDuration;
+                return true;
+            }
+
+            currentLookTarget = null;
+            isLookingCosmetic = false;
+            return false;
+        }
+
         private void DoWave()
         {
             animationController?.PlayWave();
             Debug.Log("[Pepper] Waving");
             CurrentState = PepperState.Waving;
-            StartCoroutine(ResetAfterAnimation(PepperState.Waving));
+            StartCoroutine(ResetAfterAnimation(PepperState.Waving, 1.5f));
         }
 
         private IEnumerator DoHandshake()
@@ -197,12 +219,14 @@ namespace Agents.Robot
                 CurrentState = PepperState.Idle;
             }
 
-            StartCoroutine(ResetAfterAnimation(PepperState.Handshaking));
+            StartCoroutine(ResetAfterAnimation(PepperState.Handshaking, 1.5f));
         }
 
-        private IEnumerator ResetAfterAnimation(PepperState stateToReset)
+        // reset used by Wave, Handshake and Look.
+        // go back to Idle after `delay` seconds, unless something else already changed the state
+        private IEnumerator ResetAfterAnimation(PepperState stateToReset, float delay)
         {
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(delay);
             if (CurrentState == stateToReset)
                 CurrentState = PepperState.Idle;
         }
