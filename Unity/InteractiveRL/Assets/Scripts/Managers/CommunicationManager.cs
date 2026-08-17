@@ -21,6 +21,14 @@ namespace Managers
     ///      - Mode 2: VR Multimodal (buttons + voice + head gestures)
     ///   4. Reset the scene at the start of every episode.
     ///   5. Expose body-signal observations for the RL policy.
+    ///
+    /// Decision cadence: PepperAgent now requests decisions both when a human
+    /// task starts (see OnHumanTaskChanged/RequestDecisionDelayed below) AND
+    /// periodically in between, via a PeriodicDecisionRequester component
+    /// attached alongside PepperAgent. Because decisions can now arrive more
+    /// than once per task, ExecutePepperAction() below locks itself to a single
+    /// scored action per task (via hasActedForCurrentTask) - no retries, exactly
+    /// one action is applied and rewarded per task.
     /// </summary>
     public class CommunicationManager : MonoBehaviour
     {
@@ -81,8 +89,6 @@ namespace Managers
         private bool isVRMode;
         private bool isHandshakeInProgress;
         private bool canHandshake = true;
-        private int lastRewardedTaskId = -1;
-        private NPCController.NPCState lastRewardedNPCState = NPCController.NPCState.Idle;
         private bool taskRewardedThisEvent;
 
         // Saved transforms for episode reset
@@ -95,6 +101,10 @@ namespace Managers
 
         // Reward Provider
         private IRewardProvider rewardProvider;
+
+        // Set once an action has been executed and scored for the current task.
+        // Gates ExecutePepperAction() so exactly one action gets applied/rewarded per task
+        // Cleared on the next OnHumanTaskChanged() / episode reset.
         private bool hasActedForCurrentTask = false;
 
         // Public accessors (read by PepperAgent for observations)
@@ -163,7 +173,7 @@ namespace Managers
                 if (wristBone == null) return 0f;
                 float noise = Random.Range(-observationValueNoise, observationValueNoise);
                 return Vector3.Distance(wristBone.position, GetApproximateHipPosition()) / GetPersonHeight() + noise;
-               
+
             }
         }
 
@@ -248,7 +258,7 @@ namespace Managers
         void Start()
         {
             AutoFillReferences();
-    
+
             SubscribeToPepperEvents();
             InitializeRewardProvider();
 
@@ -427,10 +437,15 @@ namespace Managers
         }
 
         // Action execution
-        //Called by PepperAgent every decision step.
+        // Called every time PepperAgent receives a decision from the policy.
+        // Decisions can now arrive more than once per task (task-start trigger +
+        // periodic requester), but only the FIRST accepted action is applied and scored
+        // no retries. Everything after that is ignored until the next task starts
         public void ExecutePepperAction(PepperController.AgentAction action)
         {
             if (pepperController == null) return;
+
+            if (hasActedForCurrentTask) return;
 
             // Prevent stacking actions if the robot is already performing one.
             if (pepperController.CurrentState != PepperController.PepperState.Idle &&
@@ -442,20 +457,14 @@ namespace Managers
             pepperController.ExecuteAction(action);
             bool isCorrect = EvaluateReward(action);
 
-            if (isCorrect)
-            {
-                hasActedForCurrentTask = true;
-                Log($"Success with {action}. Locking until next task.");
-            }
-            /*
-            else
-            {
-                Log($"Failed with {action}. Preparing retry...");
-                StartCoroutine(RetryRoutine());
-            }*/
+            // Single-shot: this task is resolved now, win or lose. No retries.
+            hasActedForCurrentTask = true;
+            Log(isCorrect
+                ? $"Success with {action}. Task resolved."
+                : $"Missed with {action}. Task resolved (no retry).");
         }
 
-        // Reward Logic 
+        // Reward Logic
 
         private bool EvaluateReward(PepperController.AgentAction action)
         {
@@ -488,39 +497,7 @@ namespace Managers
 
             return true;
         }
-/*
-        private bool isRetrying = false;
 
-        private IEnumerator RetryRoutine()
-        {
-            if (isRetrying) yield break;
-            isRetrying = true;
-
-            float timeout = 5f;
-            float elapsed = 0f;
-
-            while (pepperController.CurrentState != PepperController.PepperState.Idle)
-            {
-                elapsed += Time.deltaTime;
-                if (elapsed >= timeout)
-                {
-                    Log("RetryRoutine timed out - forcing Idle.");
-                    pepperController.CurrentState = PepperController.PepperState.Idle;
-                    break;
-                }
-
-                yield return null;
-            }
-
-            isRetrying = false;
-
-            if (!hasActedForCurrentTask)
-            {
-                Log("Retrying decision...");
-                pepperAgent?.RequestDecision();
-            }
-        }
-*/
         // Handshake Logic
 
         private void OnPepperActionPerformed(PepperController.AgentAction action)
@@ -551,13 +528,9 @@ namespace Managers
 
         private void OnHumanTaskChanged(NPCTask task)
         {
-            taskRewardedThisEvent = false;
             hasActedForCurrentTask = false;
-            lastRewardedTaskId = task?.id ?? -1;
-            lastRewardedNPCState = humanAgent?.CurrentState ?? NPCController.NPCState.Idle;
-            Log($"New task started: {task?.taskName ?? "none"} (id={lastRewardedTaskId})");
+            Log($"New task started: {task?.taskName ?? "none"} (id={task?.id ?? -1})");
             totalTasksPerformed++;
-            if (pepperController.CurrentState != PepperController.PepperState.Idle) return;
             StartCoroutine(RequestDecisionDelayed());
         }
 
@@ -615,7 +588,6 @@ namespace Managers
             totalTasksPerformed = 0;
             hasActedForCurrentTask = false;
             rewardProvider?.Reset();
-            // isRetrying = false;
         }
 
         private void ResetPepper()
@@ -643,8 +615,7 @@ namespace Managers
 
         public void ResetRewardGate()
         {
-            lastRewardedTaskId = -1;
-            lastRewardedNPCState = NPCController.NPCState.Idle;
+            hasActedForCurrentTask = false;
             taskRewardedThisEvent = false;
         }
 

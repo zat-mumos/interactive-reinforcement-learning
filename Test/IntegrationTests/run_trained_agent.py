@@ -10,7 +10,7 @@ from mlagents_envs.base_env import ActionTuple
 
 # Model Definition (same as training)
 class SimplePPO(nn.Module):
-    def __init__(self, obs_size=12, act_size=5, hidden_size=128):
+    def __init__(self, obs_size=12, act_size=5, hidden_size=256):
         super().__init__()
 
         self.fc1 = nn.Linear(obs_size, hidden_size)
@@ -118,5 +118,5 @@ def run(model_path):
 # Entry Point
 if __name__ == "__main__":
 
-    model_path = "../../Python/training/agents/training_logs/run_seed43_config10 (3)_fresh_20260529_202855/model_final.pt"
+    model_path = "../../Python/training/agents/training_logs/run_seed41_config4_fresh_20260529_233648/model_final.pt"
     run(model_path)
