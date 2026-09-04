@@ -777,7 +777,7 @@ Camera:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
@@ -2812,11 +2812,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2050306302}
   m_CullTransparentMesh: 1
---- !u!1 &2122676031 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4345779840986717370, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-  m_PrefabInstance: {fileID: 6747602875816051991}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5882563140593273652
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2832,6 +2827,26 @@ PrefabInstance:
     - target: {fileID: 4057827014804685680, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
       propertyPath: m_Name
       value: Human_NPC
+      objectReference: {fileID: 0}
+    - target: {fileID: 7756793511821936093, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_Radius
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8322291518121026016, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8322291518121026016, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_Constraints
+      value: 36
+      objectReference: {fileID: 0}
+    - target: {fileID: 8322291518121026016, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_Interpolate
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8322291518121026016, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8683210972970522000, guid: 8cd8daaef5f211644b7c974da7b6fa28, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2900,14 +2915,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: RobotAgent
       objectReference: {fileID: 0}
-    - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-      propertyPath: maxDecisionSteps
-      value: 2000
-      objectReference: {fileID: 0}
-    - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-      propertyPath: groundTruthSensor
+    - target: {fileID: 4557969559965730818, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
+      propertyPath: m_Camera
       value: 
-      objectReference: {fileID: 6747602875816052002}
+      objectReference: {fileID: 330585545}
+    - target: {fileID: 4557969559965730818, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
+      propertyPath: m_RuntimeCameraEnable
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
       propertyPath: communicationManager
       value: 
@@ -2955,16 +2970,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4345779840986717370, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6747602875816052006}
-    - targetCorrespondingSourceObject: {fileID: 4345779840986717370, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6747602875816052002}
-    - targetCorrespondingSourceObject: {fileID: 4345779840986717370, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6747602875816052007}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
 --- !u!4 &6747602875816051992 stripped
 Transform:
@@ -2976,7 +2982,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4516865689799223475, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
   m_PrefabInstance: {fileID: 6747602875816051991}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122676031}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be4fa189480933342871ab1cebfd8728, type: 3}
@@ -2987,61 +2993,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7277785155819243971, guid: e56544b1bab9f0b45bdba5266b723022, type: 3}
   m_PrefabInstance: {fileID: 6747602875816051991}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122676031}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f86b483737d2644e9d7a6248aecf4f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &6747602875816052002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122676031}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3534e3baa17f61a4ea7c4eba550b1dcd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  observationSize: 8
---- !u!114 &6747602875816052006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122676031}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ca3739483f9578c4489b35515315732f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  decisionPeriod: 5
-  takeActionsBetweenDecisions: 1
-  offsetByInstanceId: 0
---- !u!114 &6747602875816052007
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122676031}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 282f342c2ab144bf38be65d4d0c4e07d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Camera: {fileID: 330585545}
-  m_SensorName: zzz_ScreenshotSensor
-  m_Width: 480
-  m_Height: 360
-  m_Grayscale: 0
-  m_ObservationType: 0
-  m_RuntimeCameraEnable: 0
-  m_ObservationStacks: 1
-  m_Compression: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

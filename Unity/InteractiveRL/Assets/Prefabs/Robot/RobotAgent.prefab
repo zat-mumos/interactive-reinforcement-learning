@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 5984435420237209653}
   - component: {fileID: 4715299576254980323}
   - component: {fileID: 7277785155819243971}
+  - component: {fileID: 5138568337259864338}
+  - component: {fileID: 4557969559965730818}
   m_Layer: 0
   m_Name: RobotAgent
   m_TagString: Untagged
@@ -146,8 +148,43 @@ MonoBehaviour:
   MaxStep: 0
   pepperController: {fileID: 4516865689799223475}
   communicationManager: {fileID: 0}
-  maxDecisionSteps: 400
+  groundTruthSensor: {fileID: 5138568337259864338}
+  maxDecisionSteps: 2000
   maxEpisodeDurationSeconds: 120
+--- !u!114 &5138568337259864338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4345779840986717370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3534e3baa17f61a4ea7c4eba550b1dcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  observationSize: 8
+--- !u!114 &4557969559965730818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4345779840986717370}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 282f342c2ab144bf38be65d4d0c4e07d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Camera: {fileID: 0}
+  m_SensorName: zzz_ScreenshotSensor
+  m_Width: 480
+  m_Height: 360
+  m_Grayscale: 0
+  m_ObservationType: 0
+  m_RuntimeCameraEnable: 0
+  m_ObservationStacks: 1
+  m_Compression: 1
 --- !u!1 &6363209247641912999
 GameObject:
   m_ObjectHideFlags: 0
