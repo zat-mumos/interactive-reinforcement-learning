@@ -88,6 +88,7 @@ class PPOAgent:
         self.observations.append(obs)
         self.actions.append(action)
         self.rewards.append(reward)
+        print("reward: ", reward)
         self.values.append(value)
         self.log_probs.append(log_prob)
         self.masks.append(0.0 if done else 1.0)

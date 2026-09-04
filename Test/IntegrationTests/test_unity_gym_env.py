@@ -25,22 +25,28 @@ def main():
 
     # Manual rollout: proves the interface works end-to-end
     # (reset -> step -> reset on done) against a real, live Unity session.
+    # Screenshots now arrive automatically with every reset()/step() call via
+    # info["screenshot"] (the CameraSensorComponent on PepperAgent, captured
+    # in the same sensor pass as the vector obs/groundtruth)
     obs, info = env.reset(seed=42)
     print(f"Initial obs shape: {obs.shape}")
     print(f"Initial groundtruth: {info.get('groundtruth')}")
+    save_frame(info.get("screenshot"), 0)
 
     for step in range(1, 21):
         action = env.action_space.sample()
-        env.unwrapped.request_screenshot()  # request BEFORE stepping
         obs, reward, terminated, truncated, info = env.step(action)
-        frame = env.render()  # picks up the screenshot from that step's exchange
-        save_frame(frame, step)
+        save_frame(info.get("screenshot"), step)
         print(f"action={action} reward={reward:.3f} terminated={terminated}")
         print(f"obs={obs[0:5]}")
         print(f"groundtruth={info.get('groundtruth')}")  # all -1s unless CommManager is set to Baseline
         if terminated or truncated:
             obs, info = env.reset()
     print(f"Manual rollout OK. Frames saved to '{IMAGE_DIR}/'.\n")
+
+    # render() still works too - it just returns the frame cached from the
+    # most recent reset()/step() call, same one that landed in info["screenshot"].
+    assert env.render() is not None, "render() should return the last screenshot"
 
     try:
         check_env(env)

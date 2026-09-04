@@ -23,7 +23,7 @@ ALGORITHMS = {
     'coach': lambda: __import__('algorithms.coach', fromlist=['COACHAgent']).COACHAgent,
 }
 
-MAX_PARALLEL = 10
+MAX_PARALLEL = 1
 WORKER_START_DELAY = 5
 VR_MODE = False
 

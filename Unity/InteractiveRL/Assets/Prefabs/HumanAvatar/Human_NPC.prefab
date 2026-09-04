@@ -85,9 +85,9 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
+  m_Interpolate: 1
+  m_Constraints: 32
+  m_CollisionDetection: 2
 --- !u!195 &1219966268373942902
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -126,18 +126,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9a3cdf2271f95e5409863fd773384043, type: 2}
   - {fileID: 11400000, guid: f9c9698352991654b8371b73ee974e0e, type: 2}
   - {fileID: 11400000, guid: 53155b5c14a45e145ac8cacfc0744865, type: 2}
-  - {fileID: 11400000, guid: e1bc9741e902c0d479e803f86fe42f06, type: 2}
   - {fileID: 11400000, guid: 60eb84bff7c9f4b41a84c6bbe2a60899, type: 2}
   - {fileID: 11400000, guid: 4f2ea06ba42744843829d8db83adc2a2, type: 2}
   - {fileID: 11400000, guid: 612a566f91b719e4a9274e28de6783fd, type: 2}
   timeBetweenTasks: 2
+  masterSeed: -1
+  animationController: {fileID: 573251403664663718}
+  robotTransform: {fileID: 0}
   onStateChanged:
     m_PersistentCalls:
       m_Calls: []
   onTaskChanged:
     m_PersistentCalls:
       m_Calls: []
-  animationController: {fileID: 573251403664663718}
 --- !u!114 &573251403664663718
 MonoBehaviour:
   m_ObjectHideFlags: 0
