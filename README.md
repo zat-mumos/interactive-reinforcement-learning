@@ -405,3 +405,22 @@ The NPC's capsule collider and the VR person controller's rigid-body configurati
 **DeepSeek** — initial code scaffolding, YAML templates, LaTeX table formatting, equation formatting.  
 **Claude (Anthropic)** — COACH algorithm design, body-relative normalisation derivation, training pipeline architecture, code review.  
 All AI-generated content was reviewed, tested, and modified by the author. All training runs and experimental results are entirely the author's own work.
+
+---
+
+## License 
+
+interactive-reinforcement-learning - this program trains a Humanoid robot to perform contextually appropriate social greeting behaviours using Interactive Reinforcement Learning (IRL)
+Copyright (C) 2026  Hochschule Bonn-Rhein-Sieg
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+This license applies to all the files in this repository.
